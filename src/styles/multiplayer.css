@@ -721,3 +721,19 @@
 .multiplayer-passage-countdown p { padding: 4px 8px; border-radius: var(--border-radius); background: var(--bg-color); }
 
 .multiplayer-arena[data-phase="countdown"] .letter { color: var(--text-color); }
+
+/* Help, guide links and FAQ follow the shared kit (/components): even rhythm, no extra frames, full-contrast questions. */
+.multiplayer-learn-more { display: flex; flex-direction: column; gap: 1.5rem; }
+.multiplayer-learn-more .multiplayer-guide-link { margin: 0; font-size: .9rem; line-height: 1.7; }
+.multiplayer-learn-more .multiplayer-guide-link + .multiplayer-guide-link { margin-top: -1rem; }
+.multiplayer-learn-more .multiplayer-guide-link a { color: var(--main-color); text-decoration: underline; text-underline-offset: 3px; }
+.multiplayer-learn-more .training-guides { margin: 0; }
+.multiplayer-learn-more .accordion__trigger { color: var(--text-color); }
+.multiplayer-learn-more .faq-block { border: 0; padding: 0; }
+.multiplayer-learn-more .faq-block .accordion__body { color: var(--sub-text-color); font-size: .9rem; line-height: 1.7; }
+
+/* Page title matches /training/: accent h1, quiet lede. Compact in-room heading is unchanged. */
+.multiplayer-workspace .multiplayer-heading:not([data-in-room="true"]) h1 { margin: 0; color: var(--main-color); font-size: clamp(2rem, 1rem + 3vw, 3rem); font-weight: 600; line-height: 1.2; letter-spacing: normal; }
+.multiplayer-workspace .multiplayer-heading:not([data-in-room="true"]) h1 .multiplayer-title-dot { display: none; }
+.multiplayer-workspace .multiplayer-heading:not([data-in-room="true"]) p { max-width: 620px; margin-top: .5rem; color: var(--sub-text-color); font-size: 1rem; line-height: 1.7; }
+.multiplayer-workspace .multiplayer-heading:not([data-in-room="true"]) .multiplayer-title-row > svg { width: 2rem; height: 2rem; }

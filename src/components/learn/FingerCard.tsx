@@ -19,7 +19,7 @@ const FingerCard = ({ finger, number, recommended, locale = 'en' }: FingerCardPr
 
     return (
         <a href={fingerHrefFor(locale, finger)} className="learn-lesson-card" data-recommended={recommended}>
-            <div className="learn-lesson-top"><span className="learn-lesson-number">0{number}</span><Chip size="sm" variant="soft" color={progress.completed ? 'success' : recommended ? 'accent' : 'default'}><Chip.Label>{progress.completed ? <><Check size={12} /> {tr(locale, 'Completed', 'Abgeschlossen')}</> : recommended ? tr(locale, 'Up next', 'Als Nächstes') : started ? tr(locale, 'In progress', 'In Arbeit') : tr(locale, 'Ready when you are', 'Bereit, wenn du es bist')}</Chip.Label></Chip></div>
+            <div className="learn-lesson-top"><span className="learn-lesson-number">0{number}</span><Chip size="sm" variant="soft" color={progress.completed ? 'success' : recommended ? 'accent' : 'default'}><Chip.Label>{progress.completed ? <><Check size={12} />{tr(locale, 'Completed', 'Abgeschlossen')}</> : recommended ? tr(locale, 'Up next', 'Als Nächstes') : started ? tr(locale, 'In progress', 'In Arbeit') : tr(locale, 'Ready when you are', 'Bereit, wenn du es bist')}</Chip.Label></Chip></div>
             <div className="learn-home-keys" aria-label={tr(locale, "Home keys", "Grundstellungstasten")}>{details[finger].homeKeys.map(key => <kbd className="analytics-key" key={key}>{key}</kbd>)}</div>
             <h3>{fingerHeadingFor(locale, finger)}</h3>
             <p>{details[finger].description}</p>

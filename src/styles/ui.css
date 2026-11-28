@@ -289,3 +289,7 @@ body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { op
 .pro-pill { display: inline-flex; align-items: center; gap: .2rem; padding: .1rem .4rem; border-radius: 999px; background: var(--main-color); color: var(--bg-color); font: 700 .625rem/1.2 ui-monospace, monospace; letter-spacing: .06em; white-space: nowrap; }
 .pro-gate { position: relative; display: inline-flex; }
 .pro-pill--corner { position: absolute; inset-block-start: -.55rem; inset-inline-end: -.4rem; z-index: 1; pointer-events: none; box-shadow: 0 0 0 2px var(--bg-color); }
+
+/* Chip labels with an icon: keep icon and text on one line (icons are display:block elsewhere). */
+.chip__label { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; }
+.chip__label > svg { flex-shrink: 0; }

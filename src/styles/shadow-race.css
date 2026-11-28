@@ -191,3 +191,14 @@
 .shadow-lane-bar .progress-bar__fill, .shadow-lane-bar [data-slot="progress-bar-fill"] { background: var(--shadow-tone); }
 .shadow-lane-progress > .shadow-lane-bar { height: auto; overflow: visible; background: none; }
 .online-solo-workspace .online-panel-footer .key-btn--ghost.key-btn { color: var(--sub-text-color); }
+
+/* FAQ follows the shared kit (/components): no extra frame, full-contrast questions. */
+.shadow-faq.shadow-faq { border: 0; padding-top: 0; }
+.shadow-faq .faq-block { border: 0; padding: 0; }
+.shadow-faq .accordion__trigger { color: var(--text-color); }
+.shadow-faq .faq-block .accordion__body { color: var(--sub-text-color); font-size: .9rem; line-height: 1.7; }
+
+/* Page title matches /training/: accent h1, quiet lede. Compact racing states keep their own rules above. */
+.shadow-heading.shadow-heading h1 { margin: 0; color: var(--main-color); font-size: clamp(2rem, 1rem + 3vw, 3rem); font-weight: 600; line-height: 1.2; letter-spacing: normal; }
+.shadow-heading.shadow-heading h1 > span { display: none; }
+.shadow-heading.shadow-heading p { max-width: 620px; margin-top: .5rem; color: var(--sub-text-color); font-size: 1rem; line-height: 1.7; }
