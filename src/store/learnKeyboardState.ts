@@ -69,4 +69,11 @@ export const $learnCurrentFinger = atom<FingerType>("pinky");
 export const $learnCurrentLevel = atom<number>(1);
 export const $learnStartedAt = atom<number | null>(null);
 export const $learnKeyCapture = atom<LearnKeyCapture>(emptyLearnKeyCapture());
-export const $learnSessionResult = atom<(LessonOutcome & { finger: FingerType; wpm: number; accuracy: number }) | null>(null);
+export const $learnSessionResult = atom<(LessonOutcome & { finger: FingerType | 'custom'; wpm: number; accuracy: number }) | null>(null);
+
+/** True when Words mode was chosen but the level's drill had to mix in letter groups (too few matching words). */
+export const $learnWordsFallback = atom<boolean>(false);
+
+/** A Pro custom lesson in progress. While set, finishing a drill never touches the finger-lesson progress. */
+export interface CustomLessonSpec { title: string; keys: string[]; words: string[] | null; mode: 'letters' | 'words'; length: number }
+export const $learnCustom = atom<CustomLessonSpec | null>(null);

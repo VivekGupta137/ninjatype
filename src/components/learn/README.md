@@ -38,3 +38,10 @@ Styles are in `styles/learn.css`; shared typing and star styles are in `styles/g
 ## Verification
 
 Run `bun test src/store/learn.test.ts src/lib/learnKeyFeedback.test.ts`, `bun run check`, and `bun run build`. Browser checks should cover unlocks, fresh stars, replay/resume, key feedback and tooltips, final mastery, mobile layout, and the existing typing input.
+
+## Words mode and Pro layer
+
+- **Words mode (free).** `store/learnMode.ts` (`learn-drill-mode`, default letters) switches the drill source. `lib/learn/wordDrill.ts` builds a drill of real lowercase words containing the level's keys (greedy cover so every key appears, words made mostly of practised keys preferred, punctuation keys ride on words). Word lists load on demand via `lib/learn/wordPool.ts` (English uses `words-5k`, each locale its `words-<locale>-1k`; Japanese has none, so no toggle). When too few words match, the drill falls back to letter groups and the UI says so. Stars and unlocks count the same in both modes.
+- **Attempt log.** `store/learnAttempts.ts` (`learn-attempts`, newest 300) records every finished drill for everyone, with per-drill key results. Resetting lesson progress clears it.
+- **Pro (English hub only).** `LearnPro.tsx` shows a review list (`lib/learn/review.ts`: levels you mastered return after 1, 3, 7, 21 days; a failed check changes nothing), trends (`lib/learn/progressStats.ts`) and sync. `/learn/custom/` (`CustomLesson.tsx`) builds a lesson from chosen keys or pasted words; it earns stars and key feedback but never touches level progress. Saved custom lessons stay on the device. `/training/` shows "From your lessons" from `lib/learn/weakFromLessons.ts`.
+- **Lesson sync.** Rides on history sync: `store/historySync.ts` `syncLessons()` posts progress and attempts to `/api/learn-sync`, which merges (best-of per level, completion union, key stats taken from the copy with more samples, never summed) with `lib/learnSync.ts` and returns the merged document.

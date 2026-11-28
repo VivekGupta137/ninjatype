@@ -8,10 +8,10 @@ This policy explains how NinjaType handles information when you use its website,
 ## Information at a glance
 
 - **You do not need an account.** NinjaType does not require an email address or password to practise or join a race.
-- **Practice data is stored in your browser.** Settings, saved results, learning progress, and related statistics are kept locally. They do not sync between devices unless you turn on Pro history sync.
+- **Practice data is stored in your browser.** Settings, saved results, learning progress, and related statistics are kept locally. They do not sync between devices unless you turn on Pro history sync, which also syncs lesson progress.
 - **Accounts are optional.** If you create one, NinjaType stores your email address, display name, a protected form of your password, and sign-in session records.
 - **Pro payments go through Dodo Payments.** NinjaType never receives your card details. It stores only your subscription status and the provider's reference numbers.
-- **History sync is opt-in.** When a Pro member turns it on, practice results are copied to NinjaType's database so other signed-in devices can load them.
+- **History sync is opt-in.** When a Pro member turns it on, practice results and finger-lesson progress are copied to NinjaType's database so other signed-in devices can load them.
 - **Online multiplayer uses a server.** Room details, participant information, race submissions, and chat are transmitted to run the shared experience.
 - **Shared result cards are public by choice.** A result link contains the display name and score summary you choose to share.
 - **Sponsor placements are contextual.** Sponsors do not receive your personal information from NinjaType, and placements are not targeted using your behaviour or profile.
@@ -50,9 +50,9 @@ Dodo Payments acts as an independent controller of the payment information it co
 
 ## History sync
 
-History sync is a Pro feature that is off until you turn it on in a browser. While it is on, that browser uploads your saved practice results to NinjaType's database and downloads results uploaded from your other devices. A synced result contains what is saved locally for a test: its identifier and time, the test settings, speed, accuracy, errors, duration, and the typing statistics recorded with it. The calendar days on which you practised are synced as well, to keep streaks consistent.
+History sync is a Pro feature that is off until you turn it on in a browser. While it is on, that browser uploads your saved practice results to NinjaType's database and downloads results uploaded from your other devices. A synced result contains what is saved locally for a test: its identifier and time, the test settings, speed, accuracy, errors, duration, and the typing statistics recorded with it. The calendar days on which you practised are synced as well, to keep streaks consistent. Finger-lesson progress is synced too: your best speed, accuracy, stars and per-key timing for each level, and a log of up to 300 recent lesson drills (time, level, speed, accuracy, stars and per-key results).
 
-Synced history is linked to your account and is used only to provide sync. It is not used for advertising, sold, or shared with sponsors. Settings, lesson progress, custom themes, and training plans stay in your browser and are not uploaded. Adaptive training and the weekly review are calculated in your browser from your practice history.
+Synced history is linked to your account and is used only to provide sync. It is not used for advertising, sold, or shared with sponsors. Settings, custom themes, custom lessons, and training plans stay in your browser and are not uploaded. Adaptive training and the weekly review are calculated in your browser from your practice history.
 
 Turning sync off in a browser stops uploads from it. **Clear cloud data** in [Settings](/settings/) deletes the synced copy from the database, and your other devices drop their copy the next time they sync. If Pro ends, sync pauses and the synced copy stays with the account until you delete the account or ask for it to be removed.
 
@@ -78,7 +78,7 @@ Online room entry uses Cloudflare Turnstile to help distinguish legitimate reque
 
 These services support page delivery, connection recovery, score validation, reliability, and abuse prevention. See [Cloudflare's Privacy Policy](https://www.cloudflare.com/privacypolicy/) for its practices.
 
-Account, subscription, and synced-history records are processed by NinjaType's account service on Cloudflare and stored in a database hosted by **Turso**. Connections to it are encrypted in transit. See [Turso's Privacy Policy](https://turso.tech/privacy-policy) for its practices. No online service can be guaranteed to be perfectly secure; use a unique password for your account.
+Account, subscription, and synced history and lesson records are processed by NinjaType's account service on Cloudflare and stored in a database hosted by **Turso**. Connections to it are encrypted in transit. See [Turso's Privacy Policy](https://turso.tech/privacy-policy) for its practices. No online service can be guaranteed to be perfectly secure; use a unique password for your account.
 
 ## Analytics, cookies, and external resources
 

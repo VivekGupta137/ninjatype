@@ -1,6 +1,9 @@
 import { atom } from "nanostores";
 import { MAX_HISTORY_SESSIONS } from "@/constants/history";
-import { syncClear, syncPull, syncPush, SyncClearedError } from "@/lib/accountApi";
+import { learnSyncClear, learnSyncPost, syncClear, syncPull, syncPush, SyncClearedError } from "@/lib/accountApi";
+import { cleanDoc, mergeLearnDocs, sameDoc, type LearnDoc } from "@/lib/learnSync";
+import { $learnAttempts } from "./learnAttempts";
+import { $learnProgress, decodeLearnProgress } from "./learn";
 import { chunk, mergeDays, mergeSessions, unsent } from "@/lib/historySync";
 import { collectPracticeDays } from "@/lib/practiceJourney";
 import { personalBestSession } from "@/lib/celebrations";
@@ -66,8 +69,27 @@ async function syncOnce(): Promise<void> {
             p = { ...p, cursor: 0, sent: [], clearedSeen: e.clearedAt }; write(p);
         }
     }
+    await syncLessons();
     lastRun = Date.now();
     $syncStatus.set({ state: "idle", lastSyncedAt: lastRun });
+}
+
+const localLearnDoc = (): LearnDoc => cleanDoc({ progress: $learnProgress.get(), attempts: $learnAttempts.get() });
+
+/** Lessons ride along with history sync: merge this device's copy with the account's, then store the result on both sides. */
+async function syncLessons(): Promise<void> {
+    const local = localLearnDoc();
+    const remote = cleanDoc(await learnSyncPost(local));
+    const merged = mergeLearnDocs(local, remote);
+    if (sameDoc(merged, local)) return;
+    $learnProgress.set(decodeLearnProgress(JSON.stringify(merged.progress)));
+    $learnAttempts.set(merged.attempts);
+}
+
+/** Deletes the account's copy of lesson progress (used when lesson progress is reset on this device). */
+export function clearCloudLearn(): void {
+    if (typeof localStorage === "undefined" || !active()) return;
+    void learnSyncClear().catch(() => undefined);
 }
 
 function wipeLocal() { $history.set({ sessions: [] }); }
@@ -122,6 +144,7 @@ export function clearLocalData(): void {
 export async function clearCloudData(): Promise<void> {
     const p = active();
     if (!p) return;
+    await learnSyncClear().catch(() => undefined);
     await syncClear().then(clearedSeen => write({ ...p, clearedSeen, cursor: 0, sent: [], enabled: false }));
     $syncStatus.set({ state: "off" });
 }

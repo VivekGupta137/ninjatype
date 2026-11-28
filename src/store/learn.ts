@@ -4,6 +4,7 @@ import { FINGER_LEVEL_COUNT, LEVEL_ACCURACY_TARGET, LEVEL_STAR_TARGET } from '@/
 import { clientLocale, fingerLevelFor } from '@/lib/learnLocale';
 import { getStarRating } from '@/constants/badges';
 import { mergeLearnKeyMetrics, sanitizeLearnKeyMetrics, type LearnKeyMetrics } from '@/lib/learnKeyFeedback';
+import { $learnAttempts, clearLearnAttempts } from './learnAttempts';
 
 export interface LevelProgress {
     bestWPM: number;
@@ -121,6 +122,14 @@ export const updateFingerProgress = (finger: FingerType, wpm: number, accuracy: 
 };
 
 export const getFingerProgress = (finger: FingerType): FingerProgress => $learnProgress.get()[finger];
-export const resetFingerProgress = (finger: FingerType) => $learnProgress.set({ ...$learnProgress.get(), [finger]: emptyFinger() });
-export const resetAllLearnProgress = () => $learnProgress.set(emptyProgress());
+export const resetFingerProgress = (finger: FingerType) => {
+    $learnProgress.set({ ...$learnProgress.get(), [finger]: emptyFinger() });
+    $learnAttempts.set($learnAttempts.get().filter(attempt => attempt.finger !== finger));
+};
+export const resetAllLearnProgress = () => {
+    $learnProgress.set(emptyProgress());
+    clearLearnAttempts();
+    // Also forget the synced copy, or the next sync would bring the progress back.
+    if (typeof window !== 'undefined') void import('./historySync').then(sync => sync.clearCloudLearn()).catch(() => undefined);
+};
 export const areAllFingersCompleted = (): boolean => getAllFingers().every(finger => $learnProgress.get()[finger].completed);

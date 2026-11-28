@@ -46,7 +46,7 @@ export default defineConfig({
         react(),
         mdx(),
         sitemap({
-            filter: (page) => !page.endsWith("/hacker/") && !/\/(?:multiplayer|online|share|components|history|settings|my-material|account|pro|training|custom-themes)\/?$/.test(page),
+            filter: (page) => !page.endsWith("/hacker/") && !/\/(?:multiplayer|online|share|components|history|settings|my-material|account|pro|training|custom-themes|learn\/custom)\/?$/.test(page),
             i18n: {
                 defaultLocale: "en",
                 locales: {
@@ -101,6 +101,7 @@ export default defineConfig({
                 "/api/auth": { target: "http://127.0.0.1:8788", changeOrigin: true, },
                 "/api/billing": { target: "http://127.0.0.1:8788", changeOrigin: true },
                 "/api/sync": { target: "http://127.0.0.1:8788", changeOrigin: true },
+                "/api/learn-sync": { target: "http://127.0.0.1:8788", changeOrigin: true },
                 "/api/me": { target: "http://127.0.0.1:8788", changeOrigin: true, },
                 "/api/multiplayer": {
                     target: "http://127.0.0.1:8787",

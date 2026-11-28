@@ -25,6 +25,7 @@ beforeAll(async () => {
     await runMigrations();
     await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0002_sync.sql", import.meta.url), "utf8"));
     await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0003_pro.sql", import.meta.url), "utf8"));
+    await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0004_learn.sql", import.meta.url), "utf8"));
 });
 afterAll(() => client.close());
 
@@ -154,4 +155,25 @@ test("confirm applies a subscription pulled from Dodo, only for its own user", a
         expect(await u.me()).toMatchObject({ pro: true, source: "dodo" });
         expect((await other.me()).pro).toBe(false);
     } finally { globalThis.fetch = realFetch; }
+});
+
+test("lesson sync: Pro only, merges best-of per level and never double counts key stats", async () => {
+    expect((await call("/api/learn-sync")).status).toBe(401);
+    const free = await signUpCookie("learn-free@example.com");
+    expect((await free.as("/api/learn-sync")).status).toBe(402);
+    const pro = await signUpCookie("sync@example.com");
+    const post = (body: unknown) => pro.as("/api/learn-sync", { method: "POST", body: JSON.stringify(body) });
+    const level = (stars: number, acc: number, completed: boolean, attempts = 20) => ({ bestWPM: stars * 2, bestAccuracy: acc, stars, completed, keyStats: { f: { attempts, errors: 1, latencySamples: attempts - 1, totalLatencyMs: 4000 } } });
+    const levels = (first: ReturnType<typeof level>) => [first, level(0, 0, false, 0), level(0, 0, false, 0)];
+    const attempt = (id: string) => ({ id, finger: "pointer", level: 1, mode: "words", wpm: 20, accuracy: 97, stars: 10, at: 1_700_000_000_000 });
+    await post({ progress: { pointer: { bestWPM: 12, bestAccuracy: 90, levels: levels(level(6, 90, false, 30)) } }, attempts: [attempt("la-1")] });
+    const merged = await (await post({ progress: { pointer: { bestWPM: 20, bestAccuracy: 98, levels: levels(level(10, 98, true, 20)) } }, attempts: [attempt("la-1"), attempt("la-2")] })).json() as any;
+    expect(merged.doc.progress.pointer.levels[0]).toMatchObject({ stars: 10, bestAccuracy: 98, completed: true });
+    expect(merged.doc.progress.pointer.levels[0].keyStats.f.attempts).toBe(30); // the larger copy wins, never summed
+    expect(merged.doc.attempts.map((a: any) => a.id).sort()).toEqual(["la-1", "la-2"]);
+    expect((await post({ progress: "junk", attempts: [{ id: 1 }] })).status).toBe(200);
+    const got = await (await pro.as("/api/learn-sync")).json() as any;
+    expect(got.doc.attempts).toHaveLength(2);
+    expect((await pro.as("/api/learn-sync", { method: "DELETE" })).status).toBe(200);
+    expect((await (await pro.as("/api/learn-sync")).json() as any).doc.attempts).toEqual([]);
 });

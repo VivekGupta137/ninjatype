@@ -6,12 +6,15 @@ import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
 import { ProBadge } from "@/components/ui/ProBadge";
 import PriorityKeys from "./PriorityKeys";
+import LessonKeys from "./LessonKeys";
 import wordData from "@/data/words-1k.json";
 import priorityWordData from "@/data/words-5k.json";
 import { $account, refreshAccount } from "@/store/account";
 import { $config } from "@/store/config";
 import { $history } from "@/store/history";
 import { $keypressAnalytics } from "@/store/keypressAnalytics";
+import { $learnAttempts } from "@/store/learnAttempts";
+import { lessonWeek } from "@/lib/learn/progressStats";
 import { saveDrill } from "@/store/trainingDrill";
 import { localDayKey } from "@/lib/practiceJourney";
 import { buildPlan, type PlanStep } from "@/lib/training/plan";
@@ -97,7 +100,9 @@ function Plan() {
 
 function Review() {
     const { sessions } = useStore($history);
+    const attempts = useStore($learnAttempts);
     const review = useMemo(() => weeklyReview(sessions), [sessions]);
+    const lessons = useMemo(() => lessonWeek(attempts), [attempts]);
     return (
         <Card className="acct-card">
             <div className="acct-head">
@@ -109,6 +114,7 @@ function Review() {
                 <div><dt>Practice days</dt><dd>{review.practiceDays}<span> / 7</span></dd></div>
             </dl>
             <p className="acct-note">In the last 7 days.</p>
+            {lessons.drills > 0 && <p className="acct-note trn-lessons-week">Lessons: {lessons.drills} {lessons.drills === 1 ? "drill" : "drills"} on {lessons.practiceDays} {lessons.practiceDays === 1 ? "day" : "days"}{lessons.levelsPassed ? `, ${lessons.levelsPassed} ${lessons.levelsPassed === 1 ? "level" : "levels"} passed` : ""}{lessons.keysFaster ? `, ${lessons.keysFaster} ${lessons.keysFaster === 1 ? "key" : "keys"} getting faster` : ""}.</p>}
             {review.status === "insufficient" ? (
                 <Alert status="default"><Alert.Indicator /><Alert.Content><Alert.Title>Not enough evidence yet</Alert.Title><Alert.Description>{review.missing}</Alert.Description></Alert.Content></Alert>
             ) : (
@@ -165,5 +171,5 @@ export default function TrainingPanel() {
             </Card>
         );
     }
-    return <div className="trn-grid"><Plan /><Review /></div>;
+    return <div className="trn-grid"><Plan /><LessonKeys /><Review /></div>;
 }

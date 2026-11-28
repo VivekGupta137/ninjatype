@@ -192,7 +192,7 @@ function Signed({ id, name, email, pro, next }: { id: string; name: string; emai
                 </Card>
                 <Card className="acct-card">
                     <h2>History sync</h2>
-                    <p className="acct-note">{pro ? "Keep results, streaks and key stats in step across your devices." : "Pro members can sync practice history across devices."}</p>
+                    <p className="acct-note">{pro ? "Keep results, streaks, key stats and lesson progress in step across your devices." : "Pro members can sync practice history and lesson progress across devices."}</p>
                     <div className="acct-actions"><HistorySyncControl /></div>
                 </Card>
             </div>

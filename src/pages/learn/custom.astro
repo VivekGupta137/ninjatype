@@ -1,0 +1,27 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer";
+import CustomLesson from "@/components/learn/CustomLesson";
+import "../../styles/learn.css";
+import "../../styles/static-pages.css";
+
+const canonicalURL = new URL("/learn/custom/", Astro.site || Astro.url.origin).href;
+---
+
+<BaseLayout
+    title="NinjaType Custom Lessons - Practise Your Own Keys and Words"
+    description="Pro custom lessons let you choose the keys or paste the words you want to practise, with stars and key feedback. Finger lessons stay free."
+    canonical={canonicalURL}
+    noindex
+>
+    <div id="body-container" class="static-shell">
+        <Header />
+        <main id="main-content">
+            <div class="learn-hub cl-page">
+                <CustomLesson client:only="react" />
+            </div>
+        </main>
+        <Footer />
+    </div>
+</BaseLayout>

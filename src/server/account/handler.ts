@@ -1,6 +1,7 @@
 import { createClient } from "@libsql/client/web";
 import type { Client } from "@libsql/client";
 import { handleSync } from "./sync";
+import { handleLearnSync } from "./learnSync";
 import { getEntitlement } from "./pro";
 import { applyDodoEvent, billingConfigured, confirmSubscription, createCheckout, createPortal, customerIdFor, verifyWebhook, type Plan } from "./dodo";
 import { createAuth, isAllowedOrigin } from "./auth";
@@ -52,6 +53,12 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
         // Entitlement is server-side only: subscription rows, or PRO_GRANT_EMAILS.
         const ent = client ? await getEntitlement(client, env, session.user) : { pro: false, proUntil: null, source: null };
         return json({ user: { id, name, email }, ...ent });
+    }
+    if (pathname === "/api/learn-sync" && client) {
+        const session = await auth.api.getSession({ headers: request.headers });
+        if (!session) return json({ error: "Sign in to sync" }, 401);
+        if (!(await getEntitlement(client, env, session.user)).pro) return json({ error: "pro_required" }, 402);
+        return handleLearnSync(request, client, session.user.id);
     }
     if (pathname === "/api/sync" && client) {
         const session = await auth.api.getSession({ headers: request.headers });

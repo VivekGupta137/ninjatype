@@ -6,7 +6,7 @@
 
 [![NinjaType: free online typing tests, touch typing lessons, and typing games](https://www.ninjatype.com/images/og-image.png)](https://www.ninjatype.com/)
 
-![Version](https://img.shields.io/badge/version-4.2.0-blue.svg)
+![Version](https://img.shields.io/badge/version-4.3.0-blue.svg)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![GitHub Sponsors](https://img.shields.io/github/sponsors/VivekGupta137?label=Sponsor&logo=github&color=EA4AAA)](https://github.com/sponsors/VivekGupta137)
 
@@ -65,6 +65,8 @@ The learning path has **four finger pairs with three focused levels each**. Each
 Earn **10 stars with at least 95% accuracy in one completed session** to unlock the next level. A new level starts at zero stars and keeps earlier keys in the drill. Retake any unlocked level to review difficult movements without losing your progress.
 
 The keyboard guide includes **key latency and accuracy views**. Theme-based key colors highlight movements that need practice; hover over a key to see measured values and sample counts. Completed-drill feedback is saved separately for each level.
+
+**Words mode** (free) swaps the random key strings for real words that contain the level's keys; stars and unlocks count the same. **NinjaType Pro** adds a coaching layer to the English lessons: progress over time, a review schedule that brings mastered levels back after 1, 3, 7 and 21 days, custom lessons (`/learn/custom/`) built from chosen keys or pasted words, a "From your lessons" key drill on `/training/`, and lesson sync with history sync (`/api/learn-sync`). Every finger lesson stays free.
 
 Master all twelve levels to unlock TypeNinja. [Start the touch typing lessons](https://www.ninjatype.com/learn/) and work at a pace that keeps your movements consistent.
 

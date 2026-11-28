@@ -10,6 +10,7 @@ import { fingerHeadingFor, fingerHrefFor, fingerLevelFor, fingerShortLabelFor, l
 import { ArrowRight, Check, Info, Settings2 } from "lucide-react";
 import FingerCard from "./FingerCard";
 import LessonKeyboard from "./LessonKeyboard";
+import LearnPro from "./LearnPro";
 import { FINGER_LEVEL_COUNT, LEVEL_STAR_TARGET, LEVEL_ACCURACY_TARGET } from '@/constants/fingerLessons';
 
 const FingerSelection = ({ locale = 'en' }: { locale?: LearnLocale }) => {
@@ -64,6 +65,8 @@ const FingerSelection = ({ locale = 'en' }: { locale?: LearnLocale }) => {
                 <div className="learn-section-heading"><h2 id="learn-lessons-title">{tr(locale, "Your practice path", "Dein Übungsplan")}</h2><span>{tr(locale, "Four finger pairs. Three focused levels each.", "Vier Fingerpaare. Drei fokussierte Level pro Paar.")}</span></div>
                 <div className="learn-lesson-grid">{fingers.map((finger, index) => <FingerCard key={finger} finger={finger} number={index + 1} locale={locale} recommended={finger === nextFinger && completed < 4} />)}</div>
             </section>
+
+            {locale === 'en' && <LearnPro />}
 
             <aside className="learn-guidance" aria-label={tr(locale, "Practice tips", "Übungstipps")}>
                 <div><Check size={16} /><p><strong>{tr(locale, "Accuracy before speed.", "Genauigkeit vor Tempo.")}</strong> {tr(locale, "Keep your eyes on the screen and let your fingers find their way.", "Halte die Augen auf dem Bildschirm und lass die Finger ihren Weg finden.")}</p></div>

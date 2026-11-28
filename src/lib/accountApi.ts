@@ -85,3 +85,14 @@ export async function syncClear(): Promise<number> {
     if (!res.ok) throw new Error("Could not clear cloud history.");
     return ((await res.json()) as { clearedAt: number }).clearedAt;
 }
+
+/** Lesson sync (`/api/learn-sync`): send this device's progress and attempts, get the merged copy back. */
+export async function learnSyncPost(doc: unknown): Promise<unknown> {
+    const res = await fetch(apiPath("/api/learn-sync"), { method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify(doc) });
+    if (!res.ok) throw new Error(res.status === 402 ? "Lesson sync is a Pro feature." : "Could not sync lessons.");
+    return ((await res.json()) as { doc: unknown }).doc;
+}
+export async function learnSyncClear(): Promise<void> {
+    const res = await fetch(apiPath("/api/learn-sync"), { method: "DELETE", credentials: "include" });
+    if (!res.ok) throw new Error("Could not clear cloud lessons.");
+}

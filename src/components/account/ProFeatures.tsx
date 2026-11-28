@@ -1,5 +1,5 @@
 import { Card } from "@heroui/react";
-import { Check, CloudUpload, Dumbbell, Palette } from "lucide-react";
+import { Check, CloudUpload, Dumbbell, GraduationCap, Palette } from "lucide-react";
 import { FREE_FOREVER } from "./proContent";
 import KeyLink from "@/components/ui/KeyLink";
 import "@/styles/ui.css";
@@ -8,6 +8,7 @@ import "@/styles/pro.css";
 const FEATURES = [
     { icon: CloudUpload, name: "History sync", text: "Start on your laptop, continue on your phone. Results, streaks and key stats follow your account.", href: "/history/", linkLabel: "Open history" },
     { icon: Dumbbell, name: "Adaptive training", text: "A daily routine built from your weakest keys, plus a weekly review that compares like-for-like tests.", href: "/training/", linkLabel: "Open training" },
+    { icon: GraduationCap, name: "Lesson coaching", text: "See your lesson progress over time, get a review schedule for levels you have mastered, build custom lessons and sync lessons across devices.", href: "/learn/", linkLabel: "Open lessons" },
     { icon: Palette, name: "Custom themes", text: "Build your own colour theme, check its contrast, and import or export it as a file.", href: "/custom-themes/", linkLabel: "Open custom themes" },
 ];
 
@@ -18,7 +19,7 @@ export default function ProFeatures() {
             <section aria-labelledby="pro-includes">
                 <div className="pro-intro">
                     <h2 id="pro-includes">What you get</h2>
-                    <p className="pro-lede">Three things that keep your practice in step across devices and point you at what to work on next.</p>
+                    <p className="pro-lede">Four things that keep your practice in step across devices and point you at what to work on next.</p>
                 </div>
                 <div className="pro-cats">
                     {FEATURES.map(({ icon: Icon, name, text, href, linkLabel }) => (

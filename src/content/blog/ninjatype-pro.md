@@ -1,6 +1,6 @@
 ---
 title: "NinjaType Pro: What You Get and What Stays Free"
-description: "NinjaType Pro adds history sync, adaptive daily training, a like-for-like weekly review and custom themes. Typing tests, lessons and races stay free."
+description: "NinjaType Pro adds history sync, adaptive daily training, a like-for-like weekly review, lesson coaching and custom themes. Typing tests, lessons and races stay free."
 publishDate: "2026-11-28"
 app: "practice"
 category: "NinjaType news"
@@ -39,6 +39,10 @@ That makes it a good partner for accuracy work. If you are unsure where your err
 
 Comparing a one-minute test with a five-minute test, or an easy word list with a hard one, tells you very little. The weekly review compares tests under the same conditions, so a change in your numbers is more likely to reflect your typing than the setup. If your speed seems stuck, it complements the advice in [how to break a typing speed plateau](/blog/typing-speed-plateau/).
 
+### Lesson coaching
+
+Every finger lesson is free, including a Words mode that practises each level's keys inside real words. Pro adds a coaching layer on top: your lesson progress over time, a review schedule that brings mastered levels back after 1, 3, 7 and 21 days, custom lessons built from the keys or words you choose, and a link from slow lesson keys to a targeted drill. Lesson progress can sync across devices with history sync. Start from [Learn](/learn/).
+
 ### Custom themes
 
 Pro lets you build your own colour theme, check its contrast, and import or export it as a file. Pro also unlocks the extra preset themes in the theme picker. Contrast warnings help keep text readable, which matters if you type for long sessions. Start in [Custom themes](/custom-themes/).
@@ -48,6 +52,7 @@ Pro lets you build your own colour theme, check its contrast, and import or expo
 Pro makes sense if you:
 
 - practise on more than one device and want a single history;
+- are working through the finger lessons and want to see the trend and keep mastered levels fresh;
 - have a goal, such as a higher WPM or cleaner accuracy, and want a routine that adapts;
 - like to track progress week by week without comparing unlike tests;
 - want the app to match your setup and taste.
