@@ -30,7 +30,7 @@ const pageTitle = `${FINGER_NAMES_SV[fingerType]}-träning: Svenska lektioner | 
 const pageDescription = `Lär dig tangentbordsträning med ${FINGER_NAMES_SV[fingerType]}: QWERTY-lektioner för det svenska tio-fingersystemet — grundställning, övre och nedre grepp, med framsteg per nivå.`;
 const schemaMarkup = createSchemaGraph(
     getOrganizationSchema(),
-    getWebsiteSchema(),
+    getWebsiteSchema("sv"),
     getWebPageSchema({ url: canonicalURL, name: pageTitle, description: pageDescription, inLanguage: "sv" }),
 );
 ---

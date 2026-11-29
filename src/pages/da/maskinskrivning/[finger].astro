@@ -30,7 +30,7 @@ const pageTitle = `${FINGER_NAMES_DA[fingerType]}-træning: dansk QWERTY maskins
 const pageDescription = `Lær maskinskrivning med ${FINGER_NAMES_DA[fingerType]}: dansk QWERTY-lektioner til 10-fingersystemet — grundstilling, øvre og nedre greb, med fremskridt pr. niveau.`;
 const schemaMarkup = createSchemaGraph(
     getOrganizationSchema(),
-    getWebsiteSchema(),
+    getWebsiteSchema("da"),
     getWebPageSchema({ url: canonicalURL, name: pageTitle, description: pageDescription, inLanguage: "da" }),
 );
 ---

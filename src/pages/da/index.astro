@@ -9,8 +9,10 @@ const description =
 <LocaleLayout locale="da" title={title} description={description}>
     <section class="da-hero">
         <div>
-            <p class="da-kicker">SKRIVEHASTIGHEDSTEST · MASKINSKRIVNING · SPIL</p>
-            <h1>Skrive hurtigere.<br />Uden at kigge ned.</h1>
+            <h1>
+                <span class="da-kicker">SKRIVEHASTIGHEDSTEST · MASKINSKRIVNING · SPIL</span>
+                Skrive hurtigere.<br />Uden at kigge ned.
+            </h1>
             <p class="da-lede">
                 NinjaType er en minimalistisk skrivehastighedstest med 10-finger-lektioner på dansk QWERTY,
                 Ghost Race og konkurrencer med venner. Mål ord pr. minut og præcision — gratis, direkte i browseren.
@@ -83,6 +85,11 @@ const description =
         align-items: center;
     }
     .da-kicker {
+        display: block;
+        font-weight: 400;
+        line-height: 1.5;
+        letter-spacing: 0.16em;
+        text-transform: none;
         font-size: 11px;
         letter-spacing: 0.16em;
         color: var(--muted);

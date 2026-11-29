@@ -16,6 +16,8 @@ import {
     getWebPageSchema,
     getFAQPageSchema,
     createSchemaGraph,
+    getOrganizationSchema,
+    getWebsiteSchema,
 } from "@/lib/schema-templates";
 
 const title = "Skrivehastighedstest: mål ord pr. minut og præcision | NinjaType";
@@ -52,6 +54,8 @@ const faqs = [
 ];
 
 const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema("da"),
     getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "da" }),
     getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["Ord- og tidstilstand", "OPM- og præcisionsmåling", "Lokalt skrivehistorik", "Tilpasselige temaer", "Dansk ordbog"] }),
     getFAQPageSchema(faqs),

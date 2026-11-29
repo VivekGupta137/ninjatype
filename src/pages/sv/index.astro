@@ -9,8 +9,10 @@ const description =
 <LocaleLayout locale="sv" title={title} description={description}>
     <section class="sv-hero">
         <div>
-            <p class="sv-kicker">SKRIVHASTIGHETSTEST · TANGENTBORDSTRÄNING · UTAN KONTO</p>
-            <h1>Skriva snabbare.<br />Utan att titta ner.</h1>
+            <h1>
+                <span class="sv-kicker">SKRIVHASTIGHETSTEST · TANGENTBORDSTRÄNING · UTAN KONTO</span>
+                Skriva snabbare.<br />Utan att titta ner.
+            </h1>
             <p class="sv-lede">
                 NinjaType är ett minimalistiskt skrivhastighetstest med lektioner per finger, Ghost Race och
                 tävlingar med kompisar. Mät ord per minut och träffsäkerhet — gratis, direkt i webbläsaren.
@@ -76,6 +78,11 @@ const description =
         align-items: center;
     }
     .sv-kicker {
+        display: block;
+        font-weight: 400;
+        line-height: 1.5;
+        letter-spacing: 0.16em;
+        text-transform: none;
         font-size: 11px;
         letter-spacing: 0.16em;
         color: var(--muted);

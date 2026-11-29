@@ -14,11 +14,13 @@ import {
     getWebPageSchema,
     getFAQPageSchema,
     createSchemaGraph,
+    getOrganizationSchema,
+    getWebsiteSchema,
 } from "@/lib/schema-templates";
 
-const title = "Blind typen oefenen: typ tegen je bestwert | NinjaType";
+const title = "Blind typen oefenen: typ tegen je eigen record | NinjaType";
 const description =
-    "Blind typen oefenen met Ghost Race: typ gratis tegen je beste opgeslagen WPM-waarde — over 15, 30 of 50 woorden, met nauwkeurigheidscontrole en dagelijkse bestwerten.";
+    "Blind typen oefenen met Ghost Race: typ gratis tegen je beste opgeslagen WPM-waarde — over 15, 30 of 50 woorden, met nauwkeurigheidscontrole en dagelijkse records.";
 const canonicalURL = new URL("/nl/blind-typen-oefenen/", Astro.site).href;
 const faqs = [
     {
@@ -27,9 +29,9 @@ const faqs = [
             "Ghost Race is een solo typspel: je beste geldige poging van vandaag wordt een schaduw die zijn gemiddelde tempo op een nieuwe tekst projecteert. Je ziet live of je voor of achter je schaduw typt — zonder live tegenstanders.",
     },
     {
-        question: "Wanneer wordt mijn dagbestwert opnieuw ingesteld?",
+        question: "Wanneer wordt mijn dagrecord opnieuw ingesteld?",
         answer:
-            "Om middernacht in je lokale tijd. Kies „Allertijden bestwert“ om tegen je levenslange record te typen — dat blijft permanent opgeslagen.",
+            "Om middernacht in je lokale tijd. Kies „Persoonlijk record“ om tegen je levenslange record te typen — dat blijft permanent opgeslagen.",
     },
     {
         question: "Hoe lang duurt een Ghost Race?",
@@ -43,6 +45,8 @@ const faqs = [
     },
 ];
 const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema("nl"),
     getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "nl" }),
     getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["Solo-race tegen dagelijks of allertijden bestwert", "15-, 30- en 50-woordstrecken", "Lokale typgeschiedenis"] }),
     getFAQPageSchema(faqs),

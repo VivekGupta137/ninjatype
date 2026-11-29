@@ -8,6 +8,8 @@ import {
     getWebApplicationSchema,
     getWebPageSchema,
     createSchemaGraph,
+    getOrganizationSchema,
+    getWebsiteSchema,
 } from "@/lib/schema-templates";
 
 const title = "Blind typen leren: QWERTY-lessen voor Nederlands | NinjaType";
@@ -16,6 +18,8 @@ const description =
 const canonicalURL = new URL("/nl/blind-typen/", Astro.site).href;
 
 const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema("nl"),
     getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "nl" }),
     getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["Vier vingerlessen", "QWERTY-vingertoewijzing", "Lokale leervoortgang met sterren"] }),
 );

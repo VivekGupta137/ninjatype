@@ -16,6 +16,8 @@ import {
     getWebPageSchema,
     getFAQPageSchema,
     createSchemaGraph,
+    getOrganizationSchema,
+    getWebsiteSchema,
 } from "@/lib/schema-templates";
 
 const title = "Typsnelheidstest: woorden per minuut meten | NinjaType";
@@ -52,6 +54,8 @@ const faqs = [
 ];
 
 const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema("nl"),
     getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "nl" }),
     getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["Woord- en tijdtest", "WPM- en nauwkeurigheidsmeting", "Lokale typgeschiedenis", "Aanpasbare thema's", "Nederlands woordenboek"] }),
     getFAQPageSchema(faqs),

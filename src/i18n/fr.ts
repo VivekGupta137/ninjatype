@@ -42,7 +42,7 @@ export const fr = {
         indexTitle: "Blog NinjaType en français — vitesse de frappe, cours & guides",
         indexDescription:
             "Guides en français sur la dactylographie : test de vitesse de frappe, cours de dactylographie gratuit, exercices et jeux pour progresser au clavier.",
-        indexHeading: "Taper sans se presser.<br />Progréder sans improviser.",
+        indexHeading: "Taper sans se presser.<br />Progresser sans improviser.",
         indexIntro:
             "Guides en français : mesurer sa vitesse de frappe, apprendre la dactylographie et comparer honnêtement.",
         practiceNote: "Mettez un guide en pratique.",

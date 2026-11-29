@@ -8,6 +8,8 @@ import {
     getWebApplicationSchema,
     getWebPageSchema,
     createSchemaGraph,
+    getOrganizationSchema,
+    getWebsiteSchema,
 } from "@/lib/schema-templates";
 
 const title = "Tangentbordsträning: Svenska lektioner | NinjaType";
@@ -16,6 +18,8 @@ const description =
 const canonicalURL = new URL("/sv/tangentbordstraning/", Astro.site).href;
 
 const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema("sv"),
     getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "sv" }),
     getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["Fyra fingerlektioner", "Svensk QWERTY-fingerplacering", "Lokalt träningsframsteg med stjärnor"] }),
 );

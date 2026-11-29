@@ -9,8 +9,10 @@ const description =
 <LocaleLayout locale="ja" title={title} description={description}>
     <section class="ja-hero">
         <div>
-            <p class="ja-kicker">タイピングテスト · タイピング練習 · 登録不要</p>
-            <h1>速く正確に。<br />あせらず、うまく。</h1>
+            <h1>
+                <span class="ja-kicker">タイピングテスト · タイピング練習 · 登録不要</span>
+                速く正確に。<br />あせらず、うまく。
+            </h1>
             <p class="ja-lede">
                 NinjaTypeは、シンプルなタイピングテストとローマ字入力の練習ガイド。WPMとKPMで自分の速度を測り、
                 毎日の練習メニューで確実に上達させましょう。ブラウザだけで完結、無料です。
@@ -86,6 +88,11 @@ const description =
         align-items: center;
     }
     .ja-kicker {
+        display: block;
+        font-weight: 400;
+        line-height: 1.5;
+        letter-spacing: 0.16em;
+        text-transform: none;
         font-size: 11px;
         letter-spacing: 0.16em;
         color: var(--muted);

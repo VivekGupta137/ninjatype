@@ -30,7 +30,7 @@ const pageTitle = `درس ${FINGER_NAMES_AR[fingerType]}: تعلّم الطبا�
 const pageDescription = `تعلّم الطباعة باللمس بدرس ${FINGER_NAMES_AR[fingerType]} على لوحة المفاتيح العربية 101: ثلاثة مستويات من وضع البداية إلى بقية الأزرار. مجانًا وبدون تسجيل، ويُحفظ تقدّمك في متصفحك.`;
 const schemaMarkup = createSchemaGraph(
     getOrganizationSchema(),
-    getWebsiteSchema(),
+    getWebsiteSchema("ar"),
     getWebPageSchema({ url: canonicalURL, name: pageTitle, description: pageDescription, inLanguage: "ar" }),
 );
 ---

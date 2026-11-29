@@ -9,8 +9,10 @@ const description =
 <LocaleLayout locale="nl" title={title} description={description}>
     <section class="nl-hero">
         <div>
-            <p class="nl-kicker">TYPSNELHEIDSTEST · BLIND TYPEN · ZONDER ACCOUNT</p>
-            <h1>Sneller typen.<br />Zonder te hoeven kijken.</h1>
+            <h1>
+                <span class="nl-kicker">TYPSNELHEIDSTEST · BLIND TYPEN · ZONDER ACCOUNT</span>
+                Sneller typen.<br />Zonder te hoeven kijken.
+            </h1>
             <p class="nl-lede">
                 NinjaType is een rustige typsnelheidstest met lessen per vinger, Ghost Race en typraces met
                 vrienden. Meet je woorden per minuut en nauwkeurigheid — gratis, direct in de browser.
@@ -74,6 +76,11 @@ const description =
         align-items: center;
     }
     .nl-kicker {
+        display: block;
+        font-weight: 400;
+        line-height: 1.5;
+        letter-spacing: 0.16em;
+        text-transform: none;
         font-size: 11px;
         letter-spacing: 0.16em;
         color: var(--muted);

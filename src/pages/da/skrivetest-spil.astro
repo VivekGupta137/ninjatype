@@ -14,6 +14,8 @@ import {
     getWebPageSchema,
     getFAQPageSchema,
     createSchemaGraph,
+    getOrganizationSchema,
+    getWebsiteSchema,
 } from "@/lib/schema-templates";
 
 const title = "Skrivetest-spil: Træn mod din egen rekord | NinjaType";
@@ -29,7 +31,7 @@ const faqs = [
     {
         question: "Hvornår nulstilles min dags-rekord?",
         answer:
-            "Ved midnat i din lokale tid. Vælg „tidsbestwert“, hvis du vil skrive mod din livstidsrekord — den forbliver permanent gemt.",
+            "Ved midnat i din lokale tid. Vælg „tidsrekord“, hvis du vil skrive mod din livstidsrekord — den forbliver permanent gemt.",
     },
     {
         question: "Hvor lang er en Ghost Race-runde?",
@@ -43,8 +45,10 @@ const faqs = [
     },
 ];
 const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema("da"),
     getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "da" }),
-    getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["Solo-løb mod dagens eller tidsbestwert", "15-, 30- eller 50-ords stræk", "Lokalt skrivehistorik"] }),
+    getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["Solo-løb mod dagens eller tidsrekord", "15-, 30- eller 50-ords stræk", "Lokalt skrivehistorik"] }),
     getFAQPageSchema(faqs),
 );
 ---

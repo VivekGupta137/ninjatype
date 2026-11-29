@@ -30,7 +30,7 @@ const pageTitle = `${FINGER_NAMES_NL[fingerType]}-training: QWERTY blind-typenle
 const pageDescription = `Blind typen leren met de ${FINGER_NAMES_NL[fingerType]}: QWERTY-lessen voor het tien-vingerssysteem — basishouding, bovenste en onderste toetsen, met voortgang per niveau.`;
 const schemaMarkup = createSchemaGraph(
     getOrganizationSchema(),
-    getWebsiteSchema(),
+    getWebsiteSchema("nl"),
     getWebPageSchema({ url: canonicalURL, name: pageTitle, description: pageDescription, inLanguage: "nl" }),
 );
 ---

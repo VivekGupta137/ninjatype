@@ -30,7 +30,7 @@ const pageTitle = `${FINGER_NAMES_JA[fingerType]}トレーニング：ローマ�
 const pageDescription = `タイピング練習：${FINGER_NAMES_JA[fingerType]}のレッスンで正確な入力を習得。ホームポジションから上段・下段へ段階的に進める実践的なレッスン。QWERTY ローマ字入力対応、進捗ローカル保存、無料・登録不要。正確さを優先し、速さは後から伸ばします。`;
 const schemaMarkup = createSchemaGraph(
     getOrganizationSchema(),
-    getWebsiteSchema(),
+    getWebsiteSchema("ja"),
     getWebPageSchema({ url: canonicalURL, name: pageTitle, description: pageDescription, inLanguage: "ja" }),
 );
 ---

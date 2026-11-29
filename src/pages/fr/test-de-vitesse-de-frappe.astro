@@ -16,6 +16,8 @@ import {
     getWebPageSchema,
     getFAQPageSchema,
     createSchemaGraph,
+    getOrganizationSchema,
+    getWebsiteSchema,
 } from "@/lib/schema-templates";
 
 const title = "Test de vitesse de frappe : mots/minute et précision | NinjaType";
@@ -52,6 +54,8 @@ const faqs = [
 ];
 
 const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema("fr"),
     getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "fr" }),
     getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["Test mots et temps", "Mesure mots/minute et précision", "Historique local", "Thèmes adaptables", "Dictionnaire français"] }),
     getFAQPageSchema(faqs),

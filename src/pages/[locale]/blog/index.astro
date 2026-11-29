@@ -30,7 +30,7 @@ const schema = {
     <BreadcrumbSchema items={[{ name: `NinjaType (${locale.toUpperCase()})`, url: `https://www.ninjatype.com/${locale}/` }, { name: 'Blog', url: canonical }]} />
     <main id="main-content" class="blog-shell locale-blog-shell">
         <header class="blog-heading">
-            <h1>{strings.blog.indexHeading}</h1>
+            <h1>{strings.blog.indexHeading.split("<br />").map((line, i) => (i ? [<br />, line] : line))}</h1>
             <p>{strings.blog.indexIntro}</p>
         </header>
         <section class="blog-posts locale-blog-posts" aria-label={strings.blog.allPosts}>

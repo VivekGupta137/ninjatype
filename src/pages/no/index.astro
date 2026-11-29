@@ -9,8 +9,10 @@ const description =
 <LocaleLayout locale="no" title={title} description={description}>
     <section class="no-hero">
         <div>
-            <p class="no-kicker">SKRIVETEST · TOUCH TYPING · UTEN KONTO</p>
-            <h1>Skrive raskere.<br />Uten å se ned.</h1>
+            <h1>
+                <span class="no-kicker">SKRIVETEST · TOUCH TYPING · UTEN KONTO</span>
+                Skrive raskere.<br />Uten å se ned.
+            </h1>
             <p class="no-lede">
                 NinjaType er en minimalistisk skrivetest med leksjoner pr. finger, ord i minuttet-race og konkurranser med
                 venner. Mål ord per minutt og presisjon — gratis, direkte i nettleseren. Og for deg som vil
@@ -87,6 +89,11 @@ const description =
         align-items: center;
     }
     .no-kicker {
+        display: block;
+        font-weight: 400;
+        line-height: 1.5;
+        letter-spacing: 0.16em;
+        text-transform: none;
         font-size: 11px;
         letter-spacing: 0.16em;
         color: var(--muted);

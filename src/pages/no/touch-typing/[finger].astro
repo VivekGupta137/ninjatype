@@ -30,7 +30,7 @@ const pageTitle = `${FINGER_NAMES_NO[fingerType]}-trening: Touch typing-øvelser
 const pageDescription = `Lær touch typing med ${FINGER_NAMES_NO[fingerType]}: QWERTY-leksjoner for det norske 10-fingersystemet — grunnstilling, øvre og nedre griper, med framgang per nivå.`;
 const schemaMarkup = createSchemaGraph(
     getOrganizationSchema(),
-    getWebsiteSchema(),
+    getWebsiteSchema("no"),
     getWebPageSchema({ url: canonicalURL, name: pageTitle, description: pageDescription, inLanguage: "no" }),
 );
 ---

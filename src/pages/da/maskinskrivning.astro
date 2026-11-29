@@ -8,6 +8,8 @@ import {
     getWebApplicationSchema,
     getWebPageSchema,
     createSchemaGraph,
+    getOrganizationSchema,
+    getWebsiteSchema,
 } from "@/lib/schema-templates";
 
 const title = "Maskinskrivning: 10-finger-lektioner til dansk QWERTY | NinjaType";
@@ -16,6 +18,8 @@ const description =
 const canonicalURL = new URL("/da/maskinskrivning/", Astro.site).href;
 
 const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema("da"),
     getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "da" }),
     getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["Fire fingerlektioner", "Dansk QWERTY-fingerkortlægning", "Lokalt læringsfortschrift med stjerner"] }),
 );

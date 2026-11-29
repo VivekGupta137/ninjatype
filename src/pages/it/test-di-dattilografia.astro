@@ -16,6 +16,8 @@ import {
     getWebPageSchema,
     getFAQPageSchema,
     createSchemaGraph,
+    getOrganizationSchema,
+    getWebsiteSchema,
 } from "@/lib/schema-templates";
 
 const title = "Test di dattilografia: velocità e precisione | NinjaType";
@@ -52,6 +54,8 @@ const faqs = [
 ];
 
 const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema("it"),
     getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "it" }),
     getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["Test di parole e durata", "Misurazione PAM e precisione", "Cronologia di dattilografia locale", "Temi personalizzabili", "Dizionario italiano"] }),
     getFAQPageSchema(faqs),

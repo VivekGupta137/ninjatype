@@ -30,7 +30,7 @@ const pageTitle = `${FINGER_NAMES_DE[fingerType]}-Training: QWERTZ-Tipp-Lektione
 const pageDescription = `Tippen lernen mit dem ${FINGER_NAMES_DE[fingerType]}: QWERTZ-Lektionen für das deutsche 10-Finger-System — Grundstellung, obere und untere Griffe, mit Fortschritt pro Level.`;
 const schemaMarkup = createSchemaGraph(
     getOrganizationSchema(),
-    getWebsiteSchema(),
+    getWebsiteSchema("de"),
     getWebPageSchema({ url: canonicalURL, name: pageTitle, description: pageDescription, inLanguage: "de" }),
 );
 ---

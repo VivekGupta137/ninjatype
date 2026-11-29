@@ -31,7 +31,7 @@ const pageTitle = `Dattilografia QWERTY: lezioni per ${fingerPhrase} | NinjaType
 const pageDescription = `Impara con ${fingerPhrase}: lezioni QWERTY per il metodo italiano — posizione di base, tasti superiori e inferiori, con progressi per livello.`;
 const schemaMarkup = createSchemaGraph(
     getOrganizationSchema(),
-    getWebsiteSchema(),
+    getWebsiteSchema("it"),
     getWebPageSchema({ url: canonicalURL, name: pageTitle, description: pageDescription, inLanguage: "it" }),
 );
 ---

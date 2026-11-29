@@ -7,7 +7,7 @@ import HowToRace from '@/components/multiplayer/HowToRace';
 import MultiplayerContainer from '@/components/multiplayer/MultiplayerContainer';
 import TrainingGuides from '@/components/blog/TrainingGuides.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getWebApplicationSchema, getWebPageSchema, getFAQPageSchema, createSchemaGraph } from '@/lib/schema-templates';
+import { getOrganizationSchema, getWebsiteSchema, getWebApplicationSchema, getWebPageSchema, getFAQPageSchema, createSchemaGraph } from '@/lib/schema-templates';
 import '../../styles/online.css';
 import '../../styles/multiplayer.css';
 
@@ -38,6 +38,8 @@ const faqs = [
     },
 ];
 const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema(),
     getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: 'ar' }),
     getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ['دعوة الأصدقاء برابط', 'وضع الكلمات أو الوقت', 'نص مشترك وعدّ تنازلي', 'مقارنة السرعة والدقة', 'إعادة السباق', 'قائمة كلمات عربية'] }),
     getFAQPageSchema(faqs),

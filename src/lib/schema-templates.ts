@@ -28,7 +28,7 @@ export const getOrganizationSchema = (): Organization => ({
  * Website schema for NinjaType
  * Represents the website itself
  */
-export const getWebsiteSchema = (): WebSite => ({
+export const getWebsiteSchema = (inLanguage = "en-US"): WebSite => ({
     "@type": "WebSite",
     "@id": "https://www.ninjatype.com/#website",
     url: "https://www.ninjatype.com/",
@@ -37,7 +37,7 @@ export const getWebsiteSchema = (): WebSite => ({
     description:
         "Improve your typing speed and accuracy with NinjaType. A minimalist, distraction-free typing interface with real-time WPM tracking, performance analytics, and customizable themes.",
     publisher: { "@id": "https://www.ninjatype.com/#organization" },
-    inLanguage: "en-US",
+    inLanguage,
 });
 
 /**

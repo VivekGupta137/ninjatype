@@ -9,8 +9,10 @@ const description =
 <LocaleLayout locale="it" title={title} description={description}>
     <section class="it-hero">
         <div>
-            <p class="it-kicker">TEST DI DATTILOGRAFIA · GUIDE IN ITALIANO · SENZA REGISTRAZIONE</p>
-            <h1>Digitare meglio.<br />Con metodo, non a caso.</h1>
+            <h1>
+                <span class="it-kicker">TEST DI DATTILOGRAFIA · GUIDE IN ITALIANO · SENZA REGISTRAZIONE</span>
+                Digitare meglio.<br />Con metodo, non a caso.
+            </h1>
             <p class="it-lede">
                 NinjaType è un test di battitura con lezioni per dito, esercizi in solitaria (Ghost Race) e gare con gli
                 amici. Misura parole al minuto e precisione — completamente in italiano, gratis, nel browser.
@@ -88,6 +90,11 @@ const description =
         align-items: center;
     }
     .it-kicker {
+        display: block;
+        font-weight: 400;
+        line-height: 1.5;
+        letter-spacing: 0.16em;
+        text-transform: none;
         font-size: 11px;
         letter-spacing: 0.16em;
         color: var(--muted);

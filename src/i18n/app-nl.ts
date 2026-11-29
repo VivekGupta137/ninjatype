@@ -21,7 +21,7 @@ export default {
     "your next step": "je volgende stap",
     "explore a lesson": "verken een les",
     "Level": "Niveau",
-    "this level's best": "bestwert van dit niveau",
+    "this level's best": "record van dit niveau",
     "Practice again": "Opnieuw oefenen",
     "Continue learning": "Doorgaan met leren",
     "Start practicing": "Begin met oefenen",
@@ -119,7 +119,7 @@ export default {
 
     // Ghost race
     "Ghost race": "Schaduwrace",
-    "All-time best": "Allertijden bestwert",
+    "All-time best": "Persoonlijk record",
     "All-time best speed": "Allertijden beste snelheid",
 
     // Streaks and daily practice

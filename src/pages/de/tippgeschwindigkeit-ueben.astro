@@ -14,6 +14,8 @@ import {
     getWebPageSchema,
     getFAQPageSchema,
     createSchemaGraph,
+    getOrganizationSchema,
+    getWebsiteSchema,
 } from "@/lib/schema-templates";
 
 const title = "Tippgeschwindigkeit üben: Tippen gegen deine Bestzeit | NinjaType";
@@ -43,6 +45,8 @@ const faqs = [
     },
 ];
 const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema("de"),
     getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "de" }),
     getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["Solo-Rennen gegen den heutigen oder allzeit besten gespeicherten WPM", "15-, 30- oder 50-Wörter-Strecken", "Lokaler Tipp-Verlauf"] }),
     getFAQPageSchema(faqs),

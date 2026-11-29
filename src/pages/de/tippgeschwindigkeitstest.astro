@@ -16,6 +16,8 @@ import {
     getWebPageSchema,
     getFAQPageSchema,
     createSchemaGraph,
+    getOrganizationSchema,
+    getWebsiteSchema,
 } from "@/lib/schema-templates";
 
 const title = "Tippgeschwindigkeitstest: WPM & Anschläge pro Minute | NinjaType";
@@ -52,6 +54,8 @@ const faqs = [
 ];
 
 const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema("de"),
     getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "de" }),
     getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["Wort- und Zeittest", "WPM- und Genauigkeitsmessung", "Lokaler Tipp-Verlauf", "Anpassbare Themen", "Deutsches Wörterbuch"] }),
     getFAQPageSchema(faqs),

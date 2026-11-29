@@ -31,7 +31,7 @@ const pageTitle = `Dactylographie : leçons pour ${fingerPhrase} | NinjaType`;
 const pageDescription = `Apprendre avec ${fingerPhrase} : leçons AZERTY 10 doigts français, position de base, prises supérieures et inférieures avec progrès.`;
 const schemaMarkup = createSchemaGraph(
     getOrganizationSchema(),
-    getWebsiteSchema(),
+    getWebsiteSchema("fr"),
     getWebPageSchema({ url: canonicalURL, name: pageTitle, description: pageDescription, inLanguage: "fr" }),
 );
 ---

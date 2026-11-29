@@ -14,6 +14,8 @@ import {
     getWebPageSchema,
     getFAQPageSchema,
     createSchemaGraph,
+    getOrganizationSchema,
+    getWebsiteSchema,
 } from "@/lib/schema-templates";
 
 const title = "タイピングゲーム：自分の記録に挑む | NinjaType";
@@ -43,6 +45,8 @@ const faqs = [
     },
 ];
 const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema("ja"),
     getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "ja" }),
     getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["本日ベストまたはオールタイムベストに挑戦", "15・30・50 語レース", "ローカル成績保存"] }),
     getFAQPageSchema(faqs),

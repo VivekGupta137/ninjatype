@@ -9,8 +9,10 @@ const description =
 <LocaleLayout locale="fr" title={title} description={description}>
     <section class="fr-hero">
         <div>
-            <p class="fr-kicker">TEST DE FRAPPE · DACTYLOGRAPHIE · SANS INSCRIPTION</p>
-            <h1>Taper plus vite.<br />Taper plus calmement.</h1>
+            <h1>
+                <span class="fr-kicker">TEST DE FRAPPE · DACTYLOGRAPHIE · SANS INSCRIPTION</span>
+                Taper plus vite.<br />Taper plus calmement.
+            </h1>
             <p class="fr-lede">
                 NinjaType est un test de vitesse de frappe minimaliste avec historique local, leçons par
                 doigt et courses entre amis. Mesurez votre vitesse en mots par minute et votre précision —
@@ -87,6 +89,11 @@ const description =
         align-items: center;
     }
     .fr-kicker {
+        display: block;
+        font-weight: 400;
+        line-height: 1.5;
+        letter-spacing: 0.16em;
+        text-transform: none;
         font-size: 11px;
         letter-spacing: 0.16em;
         color: var(--muted);

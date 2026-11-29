@@ -14,6 +14,8 @@ import {
     getWebPageSchema,
     getFAQPageSchema,
     createSchemaGraph,
+    getOrganizationSchema,
+    getWebsiteSchema,
 } from "@/lib/schema-templates";
 
 const title = "Öva skrivhastighet: Tävla mot ditt eget rekord | NinjaType";
@@ -43,6 +45,8 @@ const faqs = [
     },
 ];
 const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema("sv"),
     getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "sv" }),
     getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["Solo-race mot dagens eller alltime-bästa sparade ord/min", "15-, 30- eller 50-ords stretchor", "Lokal skrivhistorik"] }),
     getFAQPageSchema(faqs),

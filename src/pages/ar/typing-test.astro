@@ -16,6 +16,8 @@ import {
     getWebPageSchema,
     getFAQPageSchema,
     createSchemaGraph,
+    getOrganizationSchema,
+    getWebsiteSchema,
 } from "@/lib/schema-templates";
 
 const title = "اختبار سرعة الكتابة بالعربي على الكيبورد | NinjaType";
@@ -52,6 +54,8 @@ const faqs = [
 ];
 
 const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema("ar"),
     getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "ar" }),
     getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["اختبار بنص عربي بدون حركات", "قياس كلمة في الدقيقة والدقة", "حفظ النتائج في المتصفح", "مجاني وبدون تسجيل"] }),
     getFAQPageSchema(faqs),

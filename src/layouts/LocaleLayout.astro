@@ -43,7 +43,7 @@ const alternates = [
 // Locale home pages have no schema of their own: emit the site graph for them.
 const isHome = Astro.url.pathname.replace(/\/+$/, "") === `/${locale}`;
 const homeSchema = isHome
-    ? createSchemaGraph(getOrganizationSchema(), getWebsiteSchema(), getWebPageSchema({ url: canonical, name: title, description, inLanguage: locale }))
+    ? createSchemaGraph(getOrganizationSchema(), getWebsiteSchema(locale), getWebPageSchema({ url: canonical, name: title, description, inLanguage: locale }))
     : null;
 ---
 

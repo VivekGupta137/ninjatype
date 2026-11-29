@@ -8,19 +8,33 @@ import { SCHOOLS_EMAIL, SCHOOLS_MAILTO } from "./teacherFaqs";
 import "@/styles/ui.css";
 import "@/styles/teacher-marketing.css";
 
-const STATS = [
-    { value: "$0", label: "to start, no card" },
-    { value: String(TEACHER_LIMITS.freeStudents), label: "students on Teacher Free" },
-    { value: String(TEACHER_LIMITS.premiumStudents), label: "students max on Premium (fair use)" },
+const SAMPLE_ROWS = [
+    { name: "Student A", wpm: 52, acc: 97, trend: "Improving", color: "success" as const },
+    { name: "Student B", wpm: 38, acc: 91, trend: "Steady", color: "default" as const },
+    { name: "Student C", wpm: 29, acc: 84, trend: "Needs practice", color: "warning" as const },
+    { name: "Student D", wpm: 61, acc: 98, trend: "Improving", color: "success" as const },
 ];
 
-export function TeacherStats() {
+/** Static, clearly-labelled illustration of the roster; no real data. */
+export function TeacherPreview() {
     return (
-        <ul className="tmk-stats" aria-label="Teacher plan facts">
-            {STATS.map(s => (
-                <li key={s.label}><Card className="tmk-stat"><div className="tmk-stat-value">{s.value}</div><div className="tmk-stat-label">{s.label}</div></Card></li>
-            ))}
-        </ul>
+        <figure className="tmk-preview" aria-label="Sample classroom dashboard">
+            <Card className="tmk-preview-card">
+                <div className="tmk-preview-head"><strong>Period 3 · Keyboarding</strong><Chip size="sm" variant="soft"><Chip.Label>Join code · ABC-123</Chip.Label></Chip></div>
+                <table className="tmk-preview-table">
+                    <thead><tr><th scope="col">Student</th><th scope="col">WPM</th><th scope="col">Accuracy</th><th scope="col">Trend</th></tr></thead>
+                    <tbody>
+                        {SAMPLE_ROWS.map(r => (
+                            <tr key={r.name}>
+                                <th scope="row">{r.name}</th><td>{r.wpm}</td><td>{r.acc}%</td>
+                                <td><Chip size="sm" variant="soft" color={r.color}><Chip.Label>{r.trend}</Chip.Label></Chip></td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </Card>
+            <figcaption>Sample classroom with made-up data, for illustration.</figcaption>
+        </figure>
     );
 }
 
@@ -111,7 +125,7 @@ function Plan({ name, price, per, chip, featured, items, action, id }: { name: s
     return (
         <Card className="tmk-plan" data-featured={featured ? "true" : undefined} id={id}>
             <div className="tmk-plan-head"><h3>{name}</h3>{chip && <Chip size="sm" variant="soft" color="accent"><Chip.Label>{chip}</Chip.Label></Chip>}</div>
-            <p className="tmk-price">{price}{per && <small> {per}</small>}</p>
+            <p className={`tmk-price${price.length > 6 ? " tmk-price--text" : ""}`}>{price}{per && <small> {per}</small>}</p>
             <ul className="tmk-checks">{items.map(i => <li key={i}><Check size={16} aria-hidden="true" />{i}</li>)}</ul>
             <div className="tmk-plan-action">{action}</div>
         </Card>

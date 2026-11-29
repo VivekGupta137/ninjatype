@@ -9,8 +9,10 @@ const description =
 <LocaleLayout locale="de" title={title} description={description}>
     <section class="de-hero">
         <div>
-            <p class="de-kicker">TIPPTEST · TIPPTRAINING · OHNE ANMELDUNG</p>
-            <h1>Schneller tippen.<br />Ruhiger tippen.</h1>
+            <h1>
+                <span class="de-kicker">TIPPTEST · TIPPTRAINING · OHNE ANMELDUNG</span>
+                Schneller tippen.<br />Ruhiger tippen.
+            </h1>
             <p class="de-lede">
                 NinjaType ist ein minimalistischer Tippgeschwindigkeitstest mit lokalem Verlauf, Finger-Lektionen und
                 Rennen gegen Freunde. Miss deine Geschwindigkeit in WPM und Anschlägen pro Minute (APM) — direkt im
@@ -75,6 +77,11 @@ const description =
         align-items: center;
     }
     .de-kicker {
+        display: block;
+        font-weight: 400;
+        line-height: 1.5;
+        letter-spacing: 0.16em;
+        text-transform: none;
         font-size: 11px;
         letter-spacing: 0.16em;
         color: var(--muted);
