@@ -48,6 +48,10 @@ const blog = defineCollection({
         image: z.string().default('/images/og-image.png'),
         tags: z.array(z.string()).default([]),
         featured: z.boolean().default(false),
+        // Draft: built only at the unlisted, noindex /blog/preview/<slug>/ and left out of every listing, feed and sitemap.
+        draft: z.boolean().default(false),
+        // Sponsored review: shows the disclosure above the article.
+        sponsor: z.object({ name: z.string(), url: z.string().url() }).optional(),
     }),
 });
 

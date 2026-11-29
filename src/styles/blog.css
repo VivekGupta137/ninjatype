@@ -70,3 +70,7 @@
 @media (max-width: 800px) { .blog-grid--related { grid-template-columns: minmax(0, 1fr); } }
 .blog-article-content a { color: var(--main-color); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--main-color) 45%, transparent); }
 .blog-article-content a:hover { text-decoration-color: var(--main-color); }
+.blog-notice { display: flex; align-items: flex-start; gap: 12px; max-width: 720px; margin: 18px auto 0; padding: 12px 14px; border: 1px solid var(--blog-border); border-radius: 6px; background: color-mix(in srgb, var(--alt-bg-color) 35%, var(--bg-color)); color: var(--sub-text-color); font-size: 13px; line-height: 1.7; }
+.blog-notice a { color: var(--main-color); text-decoration: underline; }
+.blog-notice--draft { margin: 0 auto 22px; border-color: color-mix(in srgb, var(--main-color) 45%, transparent); }
+@media (max-width: 480px) { .blog-notice { flex-direction: column; gap: 8px; } }

@@ -46,7 +46,7 @@ export default defineConfig({
         react(),
         mdx(),
         sitemap({
-            filter: (page) => !page.endsWith("/hacker/") && !/\/(?:multiplayer|online|share|components|history|settings|my-material|account|pro|training|custom-themes|learn\/custom)\/?$/.test(page),
+            filter: (page) => !page.endsWith("/hacker/") && !page.includes("/blog/preview/") && !/\/(?:multiplayer|online|share|components|history|settings|my-material|account|pro|training|custom-themes|learn\/custom)\/?$/.test(page),
             i18n: {
                 defaultLocale: "en",
                 locales: {

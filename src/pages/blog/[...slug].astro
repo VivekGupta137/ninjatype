@@ -5,7 +5,7 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer';
 import Prose from '@/components/common/Prose.astro';
 import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema.astro';
-import { getBlogPosts } from '@/lib/blog';
+import { blogPostPath, getBlogPosts } from '@/lib/blog';
 import GuideCountdown from '@/components/common/GuideCountdown.astro';
 import { GUIDE_APPS } from '@/lib/guideApps';
 import { webStories, storyURL } from '@/data/web-stories';
@@ -15,15 +15,17 @@ import { Card, Chip } from '@heroui/react';
 import '../../styles/blog.css';
 
 export async function getStaticPaths() {
-    return (await getCollection('blog')).map(post => ({ params: { slug: post.id }, props: { post } }));
+    return (await getCollection('blog')).map(post => ({ params: { slug: blogPostPath(post).slice('/blog/'.length, -1) }, props: { post } }));
 }
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
-const canonical = new URL(`/blog/${post.id}/`, Astro.site || Astro.url.origin).href;
+const path = blogPostPath(post);
+const { draft, sponsor } = post.data;
+const canonical = new URL(path, Astro.site || Astro.url.origin).href;
 const image = new URL(post.data.image, canonical).href;
 const app = GUIDE_APPS[post.data.app];
-const story = webStories.find(story => story.article === `/blog/${post.id}/`);
-const related = (await getBlogPosts()).filter(p => p.url !== `/blog/${post.id}/`).sort((a, b) => {
+const story = webStories.find(story => story.article === path);
+const related = (await getBlogPosts()).filter(p => p.url !== path).sort((a, b) => {
     const relevance = (p: typeof a) => Number(p.app === post.data.app) * 10 + p.tags.filter(tag => post.data.tags.includes(tag)).length;
     return relevance(b) - relevance(a);
 }).slice(0, 3);
@@ -39,19 +41,21 @@ const schema = {
 };
 ---
 <BaseLayout title={`${post.data.title} | NinjaType`} description={post.data.description} canonical={canonical}
-    type="article" image={post.data.image} author={post.data.author} publishDate={post.data.publishDate} includeApplicationSchema={false}>
-    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    type="article" image={post.data.image} author={post.data.author} publishDate={post.data.publishDate} includeApplicationSchema={false} noindex={draft}>
+    {!draft && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
     <BreadcrumbSchema items={[{ name: 'Home', url: 'https://www.ninjatype.com/' }, { name: 'Blog', url: 'https://www.ninjatype.com/blog/' }, { name: post.data.title, url: canonical }]} />
     <GuideCountdown href={app.href} label={app.label} />
     <div id="body-container">
         <Header informationPage />
         <main id="main-content" class="blog-shell blog-article-shell">
             <nav class="blog-breadcrumbs" aria-label="Breadcrumb"><TextLink variant="muted" size="sm" href="/">Home</TextLink><span aria-hidden="true">/</span><TextLink variant="muted" size="sm" href="/blog/">Blog</TextLink><span aria-hidden="true">/</span><span>{post.data.category}</span></nav>
+            {draft && <p class="blog-notice blog-notice--draft" role="note"><Chip size="sm" variant="soft" color="warning"><Chip.Label>Draft preview</Chip.Label></Chip><span>This post is not published. It is unlisted and hidden from search engines; anyone with the link can read it.</span></p>}
             <article>
                 <header class="blog-article-heading">
                     <Chip size="sm" variant="soft"><Chip.Label>{post.data.category}</Chip.Label></Chip><h1>{post.data.title}</h1>
                     <div class="blog-guide-action"><KeyLink variant="primary" href={app.href}>{app.cta}<span aria-hidden="true">→</span></KeyLink>{story && <KeyLink href={storyURL(story)} data-astro-reload>Watch the Web Story<span aria-hidden="true">↗</span></KeyLink>}</div>
                     <p class="blog-deck">{post.data.description}</p>
+                    {sponsor && <p class="blog-notice" role="note"><Chip size="sm" variant="soft" color="accent"><Chip.Label>Sponsored</Chip.Label></Chip><span>{sponsor.name} paid for NinjaType’s time to write this review. The opinions are ours, {sponsor.name} did not approve them, and links to <a href={sponsor.url} target="_blank" rel="sponsored nofollow noopener">{new URL(sponsor.url).hostname}</a> are marked as sponsored.</span></p>}
                     <div class="blog-meta"><Chip size="sm" variant="soft"><Chip.Label>By {post.data.author}</Chip.Label></Chip><Chip size="sm" variant="soft"><Chip.Label><time datetime={post.data.publishDate}>{published}</time></Chip.Label></Chip><Chip size="sm" variant="soft"><Chip.Label>{post.data.readTime}</Chip.Label></Chip></div>
                 </header>
                 {headings.some(h => h.depth === 2) && <nav class="blog-contents" aria-label="Guide contents"><span class="blog-eyebrow">IN THIS GUIDE</span><ol>{headings.filter(h => h.depth === 2).map(h => <li><TextLink variant="muted" size="sm" href={`#${h.slug}`}>{h.text}</TextLink></li>)}</ol></nav>}
