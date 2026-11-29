@@ -6,8 +6,12 @@ import { it } from "./it";
 import { sv } from "./sv";
 import { da } from "./da";
 import { no } from "./no";
+import { ar } from "./ar";
 
-export type LocaleCode = "de" | "fr" | "ja" | "nl" | "it" | "sv" | "da" | "no";
+export type LocaleCode = "de" | "fr" | "ja" | "nl" | "it" | "sv" | "da" | "no" | "ar";
+
+/** Locales written right-to-left; BaseLayout renders dir="rtl" for them. */
+export const RTL_LOCALES: readonly LocaleCode[] = ["ar"];
 
 /** Widened strings shape shared by every locale file. */
 export interface LocaleStrings {
@@ -44,7 +48,7 @@ export interface LocaleStrings {
 }
 
 /** Strings for the localized content trees (Phase A pages). */
-export const LOCALE_STRINGS: Record<LocaleCode, LocaleStrings> = { de, fr, ja, nl, it, sv, da, no };
+export const LOCALE_STRINGS: Record<LocaleCode, LocaleStrings> = { de, fr, ja, nl, it, sv, da, no, ar };
 
 /** og:locale per content locale. */
 export const OG_LOCALES: Record<LocaleCode, string> = {
@@ -56,6 +60,8 @@ export const OG_LOCALES: Record<LocaleCode, string> = {
     sv: "sv_SE",
     da: "da_DK",
     no: "nb_NO",
+    // One MSA tree serves every Arab market; Saudi Arabia is the largest typing market in the research.
+    ar: "ar_SA",
 };
 
 /**
@@ -71,11 +77,12 @@ export const EXTRA_HREFLANG: Record<LocaleCode, string[]> = {
     sv: [],
     da: [],
     no: [],
+    ar: [],
 };
 
 /** Content-collection + locale settings for the generic blog routes. */
 export const BLOG_CONFIG: Record<LocaleCode, {
-    collection: "blogDe" | "blogFr" | "blogJa" | "blogNl" | "blogIt" | "blogSv" | "blogDa" | "blogNo";
+    collection: "blogDe" | "blogFr" | "blogJa" | "blogNl" | "blogIt" | "blogSv" | "blogDa" | "blogNo" | "blogAr";
     dateLocale: string;
 }> = {
     de: { collection: "blogDe", dateLocale: "de-DE" },
@@ -86,4 +93,6 @@ export const BLOG_CONFIG: Record<LocaleCode, {
     sv: { collection: "blogSv", dateLocale: "sv-SE" },
     da: { collection: "blogDa", dateLocale: "da-DK" },
     no: { collection: "blogNo", dateLocale: "nb-NO" },
+    // Latin (Western) digits in dates, per the Arabic research decision.
+    ar: { collection: "blogAr", dateLocale: "ar-u-nu-latn" },
 };

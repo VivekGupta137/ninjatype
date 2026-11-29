@@ -1,0 +1,115 @@
+---
+import Footer from "@/components/Footer";
+import Header from "@/components/Header.astro";
+import { FaqList } from "@/components/ui/Faq";
+import PracticeHelp from "@/components/seo/PracticeHelp.astro";
+import OnlineKeyboardContainer from "@/components/online/OnlineKeyboardContainer";
+import "../../styles/online.css";
+import "../../styles/shadow-race.css";
+import "../../styles/multiplayer.css";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import TrainingGuides from "@/components/blog/TrainingGuides.astro";
+import {
+    getWebApplicationSchema,
+    getWebPageSchema,
+    getFAQPageSchema,
+    createSchemaGraph,
+} from "@/lib/schema-templates";
+
+const title = "سباق الكتابة بالعربي: تحدَّ أفضل نتيجة لك | NinjaType";
+const description =
+    "سباق كتابة مجاني تتنافس فيه مع أفضل نتيجة سابقة لك بنص عربي: اختر 15 أو 30 أو 50 كلمة، وتابع دقتك، وتُحفظ أرقامك في متصفحك دون حساب أو تسجيل.";
+const canonicalURL = new URL("/ar/typing-race/", Astro.site).href;
+const faqs = [
+    {
+        question: "ما سباق الكتابة (Ghost Race)؟",
+        answer:
+            "وضع فردي تتسابق فيه مع «شبحك»: وهو سرعة أفضل محاولة محفوظة لك. لا منافس حقيقيًا هنا، بل رقمك السابق الذي تحاول تجاوزه في كل مرة.",
+    },
+    {
+        question: "متى تُعاد أفضل نتيجة لليوم؟",
+        answer:
+            "تُعاد نتيجة اليوم عند منتصف الليل بتوقيت جهازك. اختر «أفضل نتيجة على الإطلاق» لتتسابق مع رقمك القياسي الذي لا يُمسح.",
+    },
+    {
+        question: "كم تستغرق الجولة؟",
+        answer:
+            "يمكنك اختيار 15 أو 30 أو 50 كلمة عربية. يجب تصحيح كل كلمة قبل الانتقال إلى التالية، لتتدرّب على الدقة مع السرعة.",
+    },
+    {
+        question: "هل أحتاج إلى حساب؟",
+        answer:
+            "لا. السباق يعمل بالكامل في المتصفح، وتُحفظ أفضل نتائجك على هذا الجهاز فقط. الاختبار والدروس والألعاب كلها بلا حساب.",
+    },
+];
+const schemaMarkup = createSchemaGraph(
+    getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "ar" }),
+    getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["التسابق مع أفضل نتيجة اليوم أو على الإطلاق", "سباقات 15 و30 و50 كلمة", "حفظ النتائج في المتصفح"] }),
+    getFAQPageSchema(faqs),
+);
+---
+
+<BaseLayout
+    title={title}
+    description={description}
+    canonical={canonicalURL}
+    lang="ar"
+    dir="rtl"
+    ogLocale="ar_SA"
+    includeApplicationSchema={false}
+    alternates={[
+        { lang: "en", href: "https://www.ninjatype.com/ghost-race/" },
+        { lang: "ar", href: canonicalURL },
+    ]}
+>
+    <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(schemaMarkup)}
+    />
+
+    <div id="body-container">
+        <Header locale="ar" />
+
+        <main id="main-content" class="shadow-page">
+            <OnlineKeyboardContainer client:load locale="ar" />
+            <PracticeHelp>
+                <h3>سباق الكتابة: أسئلة شائعة</h3>
+                <FaqList client:visible faqs={faqs} />
+            </PracticeHelp>
+            <p class="multiplayer-guide-link ar-shadow-links">
+                ابدأ بالأساس: <a href="/ar/typing-test/">اختبار سرعة الكتابة</a>، وقوِّ أصابعك في
+                <a href="/ar/learn-typing/">دروس الأصابع</a>، أو تحدَّ أصدقاءك في <a href="/ar/multiplayer-typing-race/">لعبة الكتابة السريعة</a>.
+            </p>
+            <TrainingGuides app="ghost-race" />
+        </main>
+
+        <Footer locale="ar" />
+    </div>
+</BaseLayout>
+
+<script>
+    // The help link opens its disclosure as well as navigating to it.
+    const revealHelp = () => {
+        if (window.location.hash === '#how-to-race') {
+            const help = document.querySelector<HTMLDetailsElement>('#how-to-race');
+            if (help) help.open = true;
+        }
+    };
+    revealHelp();
+    window.addEventListener('hashchange', revealHelp);
+
+    // Validate pathname to prevent stale cache from de/ pages loading here.
+    if (window.location.pathname !== "/ar/typing-race/") {
+        window.location.href = "/ar/typing-race/";
+    }
+</script>
+
+<style>
+    .ar-shadow-links {
+        color: var(--muted);
+    }
+    .ar-shadow-links a {
+        color: var(--accent);
+    }
+</style>

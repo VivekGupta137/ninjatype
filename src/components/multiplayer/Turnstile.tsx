@@ -3,7 +3,7 @@ import KeyButton from '@/components/ui/KeyButton';
 import TextLink from '@/components/ui/TextLink';
 import { useEffect, useRef, useState } from 'react';
 import { Check, ShieldCheck } from 'lucide-react';
-import { practiceHrefFor, type LearnLocale } from '@/lib/learnLocale';
+import { practiceHrefFor, tr, type LearnLocale } from '@/lib/learnLocale';
 
 interface TurnstileAPI {
     render(container: HTMLElement, options: { sitekey: string; action: string; callback: (token: string) => void;
@@ -73,8 +73,8 @@ export default function Turnstile({ siteKey, action, attempt, onToken, locale = 
         setRetry(n => n + 1);
     };
     return <div className="multiplayer-security">
-        <div className="multiplayer-security-status" role="status"><span><ShieldCheck size={14} />Security check</span><Chip size="sm" variant="soft" color={status === 'verified' ? 'success' : status === 'failed' || status === 'expired' ? 'warning' : 'default'}><Chip.Label>{status === 'verified' ? <><Check size={12} /> Verified</> : status === 'loading' ? 'Loading…' : status === 'checking' ? 'Verifying…' : status === 'expired' ? 'Expired' : 'Needs attention'}</Chip.Label></Chip></div>
+        <div className="multiplayer-security-status" role="status"><span><ShieldCheck size={14} />{tr(locale, 'Security check', 'Security check')}</span><Chip size="sm" variant="soft" color={status === 'verified' ? 'success' : status === 'failed' || status === 'expired' ? 'warning' : 'default'}><Chip.Label>{status === 'verified' ? <><Check size={12} /> {tr(locale, 'Verified', 'Verified')}</> : status === 'loading' ? tr(locale, 'Loading…', 'Loading…') : status === 'checking' ? tr(locale, 'Verifying…', 'Verifying…') : status === 'expired' ? tr(locale, 'Expired', 'Expired') : tr(locale, 'Needs attention', 'Needs attention')}</Chip.Label></Chip></div>
         <div ref={container} className="multiplayer-turnstile-widget" />
-        {(status === 'failed' || status === 'expired') && <p>Complete a fresh check. <KeyButton size="sm" onPress={retryChallenge}>Try again</KeyButton> or <TextLink variant="accent" size="sm" href={practiceHrefFor(locale)}>practice</TextLink>.</p>}
+        {(status === 'failed' || status === 'expired') && <p>{tr(locale, 'Complete a fresh check.', 'Complete a fresh check.')} <KeyButton size="sm" onPress={retryChallenge}>{tr(locale, 'Try again', 'Try again')}</KeyButton>{tr(locale, ' or ', ' or ')}<TextLink variant="accent" size="sm" href={practiceHrefFor(locale)}>{tr(locale, 'practice', 'practice')}</TextLink>.</p>}
     </div>;
 }

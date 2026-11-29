@@ -1,0 +1,12 @@
+{
+    "$schema": "../../node_modules/wrangler/config-schema.json",
+    "name": "ninjatype-email",
+    "main": "index.ts",
+    "compatibility_date": "2026-10-24",
+    "workers_dev": false,
+    "routes": [
+        { "pattern": "ninjatype.com/api/email/*", "zone_name": "ninjatype.com" },
+        { "pattern": "www.ninjatype.com/api/email/*", "zone_name": "ninjatype.com" }
+    ]
+    // Stateless; Resend stores and schedules everything. Secrets: `wrangler secret put <NAME> --config workers/email/wrangler.jsonc` for RESEND_API_KEY, EMAIL_ADMIN_TOKEN
+}

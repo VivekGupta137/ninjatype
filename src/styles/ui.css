@@ -318,3 +318,19 @@ body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { op
 }
 .input.input::placeholder, .chl-input::placeholder, .chl-textarea::placeholder, .tdt-field textarea::placeholder { color: color-mix(in srgb, var(--text-color) 55%, transparent); }
 .input.input[aria-invalid="true"], .chl-input[aria-invalid="true"], .chl-textarea[aria-invalid="true"] { border-color: var(--error-color); }
+
+/* ── Mode icon motion (each icon animates like what it depicts) ───────── */
+.mode-icon polyline, .mode-icon path { transform-box: view-box; transform-origin: 12px 12px; }
+/* clock: hands sweep a full turn */
+.config-key:hover .mode-icon--clock polyline,
+.config-key[data-selected="true"] .mode-icon--clock polyline { animation: mode-clock-hands .9s ease-in-out; }
+/* words: letters hop one after another */
+.config-key:hover .mode-icon--words,
+.config-key[data-selected="true"] .mode-icon--words { animation: mode-words-hop .45s ease; }
+/* quotes: marks swing like a speech bubble tick */
+.config-key:hover .mode-icon--quote,
+.config-key[data-selected="true"] .mode-icon--quote { animation: mode-quote-swing .55s ease; transform-origin: 50% 100%; }
+@keyframes mode-clock-hands { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes mode-words-hop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-3px) scale(1.1); } 60% { transform: translateY(1px); } }
+@keyframes mode-quote-swing { 0% { transform: rotate(0) scale(1); } 30% { transform: rotate(-14deg) scale(1.15); } 65% { transform: rotate(8deg) scale(1.05); } 100% { transform: rotate(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .mode-icon, .mode-icon * { animation: none !important; } }

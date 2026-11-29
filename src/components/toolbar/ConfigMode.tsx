@@ -6,9 +6,9 @@ import "@/styles/ui.css";
 
 type Mode = typeof defaultConfig.mode;
 const MODES: { id: Mode; en: string; de: string; icon: React.ReactNode }[] = [
-    { id: "time", en: "Time", de: "Zeit", icon: <Clock4 /> },
-    { id: "words", en: "Words", de: "Wörter", icon: <CaseSensitive /> },
-    { id: "quotes", en: "Quotes", de: "Zitate", icon: <Quote /> },
+    { id: "time", en: "Time", de: "Zeit", icon: <Clock4 className="mode-icon mode-icon--clock" /> },
+    { id: "words", en: "Words", de: "Wörter", icon: <CaseSensitive className="mode-icon mode-icon--words" /> },
+    { id: "quotes", en: "Quotes", de: "Zitate", icon: <Quote className="mode-icon mode-icon--quote" /> },
 ];
 
 const ConfigMode = ({ config, locale = "en" }: { config: ReturnType<typeof $config.get> | null; locale?: LearnLocale }) => (

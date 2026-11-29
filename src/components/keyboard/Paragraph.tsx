@@ -1,5 +1,6 @@
 import { useState, useRef, useMemo, useEffect, memo } from "react";
 import Word from "./Word";
+import { clientLocale } from "@/lib/learnLocale";
 
 const Paragraph = ({
     paragraphText,
@@ -13,6 +14,9 @@ const Paragraph = ({
     ghostTypedChars?: number
 }) => {
     
+
+    const [kana, setKana] = useState(false);
+    useEffect(() => { setKana(clientLocale() === "ja"); }, []);
 
     const words = useMemo(() => paragraphText.split(" "), [paragraphText]);
     const typedWords = useMemo(() => typedText.split(/\s+/).slice(0, words.length), [typedText, words.length]);
@@ -30,9 +34,9 @@ const Paragraph = ({
             const typed = typedWords[index] || "";
             const ghostChars = Math.max(0, Math.min(word.length + (index < words.length - 1 ? 1 : 0), ghostTypedChars - offset));
             offset += word.length + 1;
-            return <Word key={index} text={word} typed={typed} ghostTypedChars={ghostChars} isActive={isActive && (index === typedWords.length - 1)} />;
+            return <Word key={index} text={word} typed={typed} ghostTypedChars={ghostChars} kana={kana} isActive={isActive && (index === typedWords.length - 1)} />;
         });
-    }, [words, typedWords, isActive, ghostTypedChars]);
+    }, [words, typedWords, isActive, ghostTypedChars, kana]);
 
     useEffect(() => {        
         // Cancel any pending calculation

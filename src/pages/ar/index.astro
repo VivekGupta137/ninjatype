@@ -1,0 +1,214 @@
+---
+import LocaleLayout from "@/layouts/LocaleLayout.astro";
+
+const title = "اختبار سرعة الكتابة وتعلم الطباعة على الكيبورد | NinjaType";
+const description =
+    "اختبار سرعة الكتابة بالعربي مجانًا: قِس كلمات الدقيقة والدقة، ثم تدرّب على دروس الأصابع ولوحة المفاتيح العربية 101. بدون تسجيل، وتعمل في متصفحك.";
+import { getFAQPageSchema, createSchemaGraph } from "@/lib/schema-templates";
+
+const faqs = [
+    {
+        question: "كيف أقيس سرعة الكتابة بالعربي؟",
+        answer:
+            "ابدأ اختبار السرعة في NinjaType واكتب نصًا عربيًا بدون حركات لمدة محددة. تظهر لك كلمات الدقيقة ونسبة الدقة فور انتهاء الاختبار، ويمكنك تكراره لمقارنة نتائجك.",
+    },
+    {
+        question: "هل NinjaType مجاني وبدون تسجيل؟",
+        answer: "نعم، الاختبار والدروس مجانية وتعمل في المتصفح بدون إنشاء حساب، وتُحفظ نتائجك على جهازك.",
+    },
+    {
+        question: "أي تخطيط للوحة المفاتيح تعتمد عليه الدروس؟",
+        answer:
+            "تعتمد الدروس على تخطيط العربية 101 المنتشر في الإمارات ومصر والسعودية وبقية الدول العربية، مع صف الارتكاز ش س ي ب ل ا ت ن م ك.",
+    },
+    {
+        question: "هل يمكنني التدرب على الكتابة باللمس بالأصابع العشرة؟",
+        answer: "نعم، توجد أربعة دروس حسب الأصابع، كل درس بثلاثة مستويات، لتتعلم موضع كل إصبع خطوة بخطوة.",
+    },
+    {
+        question: "ما السرعة الجيدة في الكتابة على الكيبورد؟",
+        answer:
+            "تختلف الأهداف، لكن الأفضل أن تبحث عن سرعة ثابتة بدقة 95% أو أكثر. تدرّب يوميًا عشر دقائق وقارن نتيجتك بالطريقة نفسها كل مرة.",
+    },
+];
+const faqSchema = createSchemaGraph(getFAQPageSchema(faqs));
+---
+
+<LocaleLayout locale="ar" title={title} description={description}>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+    <section class="ar-hero">
+        <div>
+            <p class="ar-kicker">اختبار سرعة · تعلّم الطباعة · بدون تسجيل</p>
+            <h1>اختبار سرعة الكتابة بالعربي وتعلّم الطباعة على الكيبورد</h1>
+            <p class="ar-lede">
+                NinjaType أداة مجانية لقياس سرعة الكتابة على الكيبورد بالعربية: عدد الكلمات في الدقيقة ونسبة الدقة،
+                ثم دروس منظمة لكل إصبع لتتعلم الكتابة باللمس خطوة بخطوة.
+            </p>
+            <div class="ar-actions">
+                <a class="ar-primary" href="/ar/typing-test/">ابدأ اختبار السرعة <span aria-hidden="true">↗</span></a>
+                <a class="ar-text-link" href="/ar/learn-typing/">دروس تعلّم الطباعة ←</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="ar-grid">
+        <article>
+            <h2><a href="/ar/typing-test/">اختبار سرعة الكتابة</a></h2>
+            <p>قِس كلمات الدقيقة والدقة بنص عربي بدون حركات، بالمدة أو بعدد الكلمات.</p>
+            <b><a href="/ar/typing-test/">ابدأ الاختبار ←</a></b>
+        </article>
+        <article>
+            <h2><a href="/ar/learn-typing/">دروس الأصابع</a></h2>
+            <p>أربعة دروس حسب الأصابع، كل درس بثلاثة مستويات على تخطيط العربية 101.</p>
+            <b><a href="/ar/learn-typing/">افتح الدروس ←</a></b>
+        </article>
+        <article>
+            <h2><a href="/ar/typing-race/">سباق الكتابة</a></h2>
+            <p>تنافس مع نتيجتك السابقة في سباق قصير يعتمد على كلمات عربية.</p>
+            <b><a href="/ar/typing-race/">ابدأ السباق ←</a></b>
+        </article>
+        <article>
+            <h2><a href="/ar/multiplayer-typing-race/">لعبة مع الأصدقاء</a></h2>
+            <p>أنشئ غرفة وادعُ أصدقاءك لسباق كتابة مباشر.</p>
+            <b><a href="/ar/multiplayer-typing-race/">افتح اللعبة ←</a></b>
+        </article>
+    </section>
+
+    <section class="ar-guides">
+        <div>
+            <p class="ar-kicker">دليل عربي</p>
+            <h2>كم كلمة في الدقيقة يكتب الشخص العادي؟</h2>
+            <p>
+                المتوسط يختلف حسب الهدف والتدريب، والأهم أن تقيس نفسك بالطريقة نفسها كل مرة. اقرأ الدليل الكامل
+                لفهم الأرقام قبل أن تقارن نتيجتك بغيرك.
+            </p>
+        </div>
+        <a class="ar-primary" href="/ar/blog/">اقرأ المدونة <span aria-hidden="true">↗</span></a>
+    </section>
+    <section class="ar-faq" aria-labelledby="ar-faq-title">
+        <h2 id="ar-faq-title">أسئلة شائعة</h2>
+        {faqs.map((f) => (
+            <details>
+                <summary>{f.question}</summary>
+                <p>{f.answer}</p>
+            </details>
+        ))}
+    </section>
+</LocaleLayout>
+
+<style>
+    .ar-faq {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 24px 24px 64px;
+    }
+    .ar-faq h2 {
+        margin-block-end: 16px;
+    }
+    .ar-faq details {
+        border-block-start: 1px solid var(--border);
+        padding-block: 14px;
+    }
+    .ar-faq summary {
+        cursor: pointer;
+        font-weight: 700;
+    }
+    .ar-faq details p {
+        margin-block-start: 8px;
+        color: var(--muted);
+    }
+    .ar-hero {
+        max-width: 1100px;
+        margin-inline: auto;
+        padding: 96px 24px 56px;
+    }
+    .ar-kicker {
+        font-size: 14px;
+        color: var(--accent);
+        margin-block-end: 14px;
+    }
+    .ar-hero h1 {
+        font-size: clamp(32px, 5vw, 52px);
+        line-height: 1.3;
+    }
+    .ar-lede {
+        margin-block-start: 18px;
+        max-width: 640px;
+        color: var(--muted);
+        font-size: 17px;
+        line-height: 1.8;
+    }
+    .ar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 18px;
+        margin-block-start: 28px;
+    }
+    .ar-primary {
+        display: inline-flex;
+        gap: 8px;
+        background: var(--accent);
+        color: var(--accent-foreground);
+        padding: 14px 22px;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .ar-text-link {
+        color: var(--accent);
+    }
+    .ar-grid {
+        max-width: 1100px;
+        margin-inline: auto;
+        padding: 0 24px 48px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+    .ar-grid article {
+        border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+        border-radius: 10px;
+        padding: 24px;
+        background: var(--surface);
+    }
+    .ar-grid h2 {
+        font-size: 19px;
+        margin-block-end: 8px;
+    }
+    .ar-grid p {
+        color: var(--muted);
+        line-height: 1.7;
+    }
+    .ar-grid b {
+        display: inline-block;
+        margin-block-start: 10px;
+    }
+    .ar-guides {
+        max-width: 1100px;
+        margin-inline: auto;
+        padding: 24px 24px 80px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+    }
+    .ar-guides h2 {
+        font-size: 24px;
+        margin-block-end: 8px;
+    }
+    .ar-guides p {
+        max-width: 640px;
+        color: var(--muted);
+        line-height: 1.7;
+    }
+    @media (max-width: 720px) {
+        .ar-hero {
+            padding-block: 56px 32px;
+        }
+        .ar-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

@@ -106,6 +106,23 @@ const blogJa = defineCollection({
     }),
 });
 
+const blogAr = defineCollection({
+    loader: glob({ pattern: '*.(md|mdx)', base: './src/content/blog-ar/' }),
+    schema: z.object({
+        title: z.string(),
+        description: z.string(),
+        publishDate: z.string(),
+        modifiedDate: z.string().optional(),
+        category: z.string().default('الكتابة السريعة'),
+        app: z.enum(['practice', 'learn', 'multiplayer', 'ghost-race', 'hacker-typer']).default('practice'),
+        author: z.string().default('NinjaType'),
+        readTime: z.string().default('5 min read'),
+        image: z.string().default('/images/og-image.png'),
+        tags: z.array(z.string()).default([]),
+        featured: z.boolean().default(false),
+    }),
+});
+
 const blogNl = defineCollection({
     loader: glob({ pattern: '*.(md|mdx)', base: './src/content/blog-nl/' }),
     schema: z.object({
@@ -192,4 +209,4 @@ const blogNo = defineCollection({
 });
 
 // 4. Export a single `collections` object to register your collection(s)
-export const collections = { content, hackerBlog, blog, blogDe, blogFr, blogJa, blogNl, blogIt, blogSv, blogDa, blogNo };
+export const collections = { content, hackerBlog, blog, blogDe, blogFr, blogJa, blogNl, blogIt, blogSv, blogDa, blogNo, blogAr };

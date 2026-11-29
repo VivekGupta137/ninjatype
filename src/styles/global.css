@@ -3508,3 +3508,26 @@ body[data-kb-typing-state="2"] .faq-section {
         justify-content: center;
     }
 }
+
+/* Japanese: kana shown for romaji input, romaji hint underneath */
+.letter--kana {
+    text-align: center;
+    min-width: 1.1em;
+}
+.letter--kana .kana-char {
+    display: block;
+    font-size: 1em;
+}
+.letter--kana .kana-romaji {
+    display: block;
+    font-size: 0.34em;
+    line-height: 1;
+    margin-top: -0.35em;
+    margin-bottom: 0.2em;
+    opacity: 0.7;
+    letter-spacing: 0.04em;
+}
+.letter--kana .kana-romaji span[data-s="ok"] { color: var(--main-color); opacity: 1; font-weight: 700; }
+.letter--kana .kana-romaji span[data-s="bad"] { color: var(--error-color); opacity: 1; font-weight: 700; }
+.letter--kana .kana-romaji { opacity: 1; }
+.letter--kana .kana-romaji span:not([data-s]) { opacity: 0.7; }

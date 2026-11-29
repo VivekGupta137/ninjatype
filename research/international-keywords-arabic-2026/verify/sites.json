@@ -1,0 +1,143 @@
+[
+  {
+    "url": "https://www.harmash.com/",
+    "note": "هرمش — brand seen in Google suggests (اختبار سرعة الكتابة هرمش)",
+    "fetched": "2026-11-29T16:39:45.657Z",
+    "status": 403,
+    "finalUrl": "https://www.harmash.com/",
+    "title": "Internet Security by Zscaler",
+    "htmlLang": null,
+    "htmlDir": null,
+    "digits": {
+      "easternArabicIndic": 0,
+      "western": 65
+    },
+    "bytes": 13829
+  },
+  {
+    "url": "https://harmash.com/typing-speed-test/",
+    "note": "Harmash typing-speed-test page (candidate path)",
+    "fetched": "2026-11-29T16:39:47.258Z",
+    "status": 200,
+    "finalUrl": "https://harmash.com/not-found/?url=https://harmash.com/typing-speed-test/",
+    "title": "الصفحة غير موجودة",
+    "htmlLang": "ar",
+    "htmlDir": "rtl",
+    "digits": {
+      "easternArabicIndic": 0,
+      "western": 12874
+    },
+    "bytes": 38384
+  },
+  {
+    "url": "https://www.typingstudy.com/ar/",
+    "note": "TypingStudy Arabic — confirmed 200 on 21 Nov 2026; re-check",
+    "fetched": "2026-11-29T16:39:48.796Z",
+    "status": 200,
+    "finalUrl": "https://www.typingstudy.com/ar/",
+    "title": "تعلم الكتابة باللمس عبر الإنترنت",
+    "htmlLang": null,
+    "htmlDir": null,
+    "digits": {
+      "easternArabicIndic": 0,
+      "western": 18640
+    },
+    "bytes": 70064
+  },
+  {
+    "url": "https://10fastfingers.com/ar",
+    "note": "10FastFingers Arabic — confirmed 200 on 21 Nov 2026; re-check",
+    "fetched": "2026-11-29T16:39:50.376Z",
+    "status": 200,
+    "finalUrl": "https://10fastfingers.com/ar",
+    "title": "10FastFingers - اختبار الكتابة والمسابقات والتدريب وألعاب الكتابة",
+    "htmlLang": "ar",
+    "htmlDir": "rtl",
+    "digits": {
+      "easternArabicIndic": 0,
+      "western": 5787
+    },
+    "bytes": 157405
+  },
+  {
+    "url": "https://www.ratatype.com/",
+    "note": "Ratatype — 403 on 21 Nov 2026 (Cloudflare); retry",
+    "fetched": "2026-11-29T16:39:52.021Z",
+    "status": 403,
+    "finalUrl": "https://www.ratatype.com/",
+    "title": "Just a moment...",
+    "htmlLang": "en-US",
+    "htmlDir": null,
+    "digits": {
+      "easternArabicIndic": 0,
+      "western": 46
+    },
+    "bytes": 5695
+  },
+  {
+    "url": "https://www.typing.com/ar",
+    "note": "Typing.com Arabic path probe",
+    "fetched": "2026-11-29T16:39:52.912Z",
+    "status": 404,
+    "finalUrl": "https://www.typing.com/ar",
+    "title": "Uh Oh, 404 Error! Page Not Found",
+    "htmlLang": "en",
+    "htmlDir": null,
+    "digits": {
+      "easternArabicIndic": 0,
+      "western": 1200
+    },
+    "bytes": 67034
+  },
+  {
+    "url": "https://ar.keybr.com/",
+    "note": "keybr Arabic subdomain probe",
+    "fetched": "2026-11-29T16:39:54.111Z",
+    "error": "TypeError: fetch failed"
+  },
+  {
+    "url": "https://monkeytype.com/",
+    "note": "Monkeytype — known English UI; check for Arabic word list mention",
+    "fetched": "2026-11-29T16:39:54.642Z",
+    "status": 200,
+    "finalUrl": "https://monkeytype.com/",
+    "title": "Monkeytype | A minimalistic, customizable typing test",
+    "htmlLang": "en",
+    "htmlDir": null,
+    "digits": {
+      "easternArabicIndic": 0,
+      "western": 164
+    },
+    "bytes": 8118
+  },
+  {
+    "url": "https://ar.wikipedia.org/wiki/%D9%84%D9%88%D8%AD%D8%A9_%D9%85%D9%81%D8%A7%D8%AA%D9%8A%D8%AD_%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9",
+    "note": "Arabic Wikipedia: Arabic keyboard layout (Arabic 101/102 source)",
+    "fetched": "2026-11-29T16:39:55.462Z",
+    "status": 429,
+    "finalUrl": "https://ar.wikipedia.org/wiki/%D9%84%D9%88%D8%AD%D8%A9_%D9%85%D9%81%D8%A7%D8%AA%D9%8A%D8%AD_%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9",
+    "title": "Wikimedia Error",
+    "htmlLang": "en",
+    "htmlDir": null,
+    "digits": {
+      "easternArabicIndic": 0,
+      "western": 140
+    },
+    "bytes": 3540
+  },
+  {
+    "url": "https://ar.wikipedia.org/wiki/%D8%B1%D8%AE%D8%B5%D8%A9_%D8%AF%D9%88%D9%84%D9%8A%D8%A9_%D9%84%D9%82%D9%8A%D8%A7%D8%AF%D8%A9_%D8%A7%D9%84%D8%AD%D8%A7%D8%B3%D9%88%D8%A8",
+    "note": "Arabic Wikipedia: ICDL (الرخصة الدولية) — Egypt school/certificate demand source",
+    "fetched": "2026-11-29T16:39:56.319Z",
+    "status": 429,
+    "finalUrl": "https://ar.wikipedia.org/wiki/%D8%B1%D8%AE%D8%B5%D8%A9_%D8%AF%D9%88%D9%84%D9%8A%D8%A9_%D9%84%D9%82%D9%8A%D8%A7%D8%AF%D8%A9_%D8%A7%D9%84%D8%AD%D8%A7%D8%B3%D9%88%D8%A8",
+    "title": "Wikimedia Error",
+    "htmlLang": "en",
+    "htmlDir": null,
+    "digits": {
+      "easternArabicIndic": 0,
+      "western": 140
+    },
+    "bytes": 3540
+  }
+]

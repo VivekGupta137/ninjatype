@@ -29,6 +29,7 @@ export const DICTIONARIES = [
     { id: 'nl-1k', label: 'Nederlands 1k' }, { id: 'no-1k', label: 'Norsk 1k' },
     { id: 'da-1k', label: 'Dansk 1k' }, { id: 'sv-1k', label: 'Svenska 1k' },
     { id: 'ja-1k', label: '日本語 1k' },
+    { id: 'ar-1k', label: 'العربية 1k' },
 ] as const;
 export type DictionaryKey = typeof DICTIONARIES[number]['id'];
 export interface RaceSettings { mode: 'words' | 'time'; duration: number; dictionary: DictionaryKey }

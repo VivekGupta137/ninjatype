@@ -208,6 +208,8 @@ The existing story engine (`src/data/web-stories.ts`, `/stories/[slug]`) gets lo
 
 **Validation:** `bun test src` 191 pass; `astro check` 0 errors; full build green; `check:seo` and `check-alternative-pages.mjs` pass; locale audit script (title/description/H1/canonical/hreflang/internal links) run over all seven locales. Follow-ups: app-chrome translations are first-pass machine-quality and need a native-speaker review; Phase B is still gated on Search Console data per §6 step 7; the German `/de/` tree was not re-audited by this pass.
 
+**Arabic (`ar`, RTL) — DONE 30 Nov 2026.** Single MSA `/ar/` tree for UAE/Egypt/Saudi etc. (research: `research/international-keywords-arabic-2026/`). Pages: `/ar/` home, `/ar/typing-test/` (practice, اختبار سرعة الكتابة بالعربي), `/ar/learn-typing/` + finger lessons on the Arabic 101 layout, `/ar/typing-race/`, `/ar/multiplayer-typing-race/`, `/ar/lp/*` (only verified competitors), `/ar/blog/` + 6 posts (`blogAr`). Latin slugs, Arabic keywords in title/H1. `ar-1k` word list (Monkeytype `arabic_10k`-derived), self-hosted Noto Sans Arabic, `src/styles/rtl.css`, `lib/arabicScript.ts`. Reverse hreflang on English pages. Validated: 469 tests, `astro check` 0 errors, build (271 pages), `check:seo`, `check-alternative-pages`. Follow-ups: native-speaker review of all Arabic copy and chrome; visual check of letter joining at 390px/1280px; GSC gate for further investment.
+
 ## 7. Measurement
 
 - GSC: performance filtered by country × locale-folder; impressions are the early signal (months before clicks).

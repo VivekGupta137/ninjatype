@@ -16,7 +16,7 @@ const GITHUB = "M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.68
 
 const MAIN = (locale: LearnLocale) => [
     { href: "/help/", label: tr(locale, "Help", "Hilfe"), icon: <CircleQuestionMark size={14} /> },
-    { href: locale === "en" ? "/blog/" : `/${locale}/blog/`, label: "Blog", icon: <BookOpen size={14} /> },
+    { href: locale === "en" ? "/blog/" : `/${locale}/blog/`, label: tr(locale, "Blog", "Blog"), icon: <BookOpen size={14} /> },
     { href: "/about/", label: tr(locale, "About", "Über"), icon: <Shell size={14} /> },
     ...(locale === "en" ? [{ href: "/teacher/", label: "For teachers", icon: <GraduationCap size={14} /> }] : []),
     { href: "/advertise/", label: tr(locale, "Advertise", "Werben"), icon: <Megaphone size={14} /> },

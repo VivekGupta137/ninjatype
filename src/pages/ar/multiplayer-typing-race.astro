@@ -1,0 +1,93 @@
+---
+import Footer from '@/components/Footer';
+import Header from '@/components/Header.astro';
+import { FaqList } from '@/components/ui/Faq';
+import PracticeHelp from '@/components/seo/PracticeHelp.astro';
+import HowToRace from '@/components/multiplayer/HowToRace';
+import MultiplayerContainer from '@/components/multiplayer/MultiplayerContainer';
+import TrainingGuides from '@/components/blog/TrainingGuides.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getWebApplicationSchema, getWebPageSchema, getFAQPageSchema, createSchemaGraph } from '@/lib/schema-templates';
+import '../../styles/online.css';
+import '../../styles/multiplayer.css';
+
+const title = 'لعبة الكتابة السريعة مع الأصدقاء على الكيبورد | NinjaType';
+const description =
+    'سباق كتابة جماعي مجاني مع أصدقائك: أنشئ غرفة وشارك الرابط، وتسابقوا على نص عربي واحد، وقارنوا الكلمات في الدقيقة والدقة، ثم أعيدوا السباق. بدون تسجيل.';
+const canonicalURL = new URL('/ar/multiplayer-typing-race/', Astro.site || Astro.url.origin).href;
+const faqs = [
+    {
+        question: 'كيف أبدأ سباقًا مع أصدقائي؟',
+        answer:
+            'أنشئ غرفة وشارك رابط الدعوة. عندما يؤكد لاعبان على الأقل جاهزيتهما يبدأ العدّ التنازلي، ويكتب الجميع النص نفسه، ثم تقارنون السرعة والدقة في النتائج.',
+    },
+    {
+        question: 'هل يمكن السباق بنص عربي؟',
+        answer:
+            'نعم. اختر قائمة «العربية 1k» في إعدادات الغرفة وسيكون السباق بكلمات عربية فصيحة بدون حركات. السباقات السريعة مع لاعبين عشوائيين تبقى بالإنجليزية لأن خادمها يستخدم قائمة إنجليزية.',
+    },
+    {
+        question: 'هل أحتاج إلى حساب؟',
+        answer:
+            'لا. يكفي اسم مستعار وتحقّق أمني بسيط. الغرف تعمل في المتصفح وتُغلق بعد 20 دقيقة من الخمول، ولا يُطلب بريد إلكتروني.',
+    },
+    {
+        question: 'هل NinjaType بديل لموقع TypeRacer؟',
+        answer:
+            'هي لعبة سباق مستقلة: غرف خاصة بدعوة، وضع كلمات أو وقت، نص مشترك، وإعادة سباق، دون حساب.',
+    },
+];
+const schemaMarkup = createSchemaGraph(
+    getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: 'ar' }),
+    getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ['دعوة الأصدقاء برابط', 'وضع الكلمات أو الوقت', 'نص مشترك وعدّ تنازلي', 'مقارنة السرعة والدقة', 'إعادة السباق', 'قائمة كلمات عربية'] }),
+    getFAQPageSchema(faqs),
+);
+---
+<BaseLayout
+    title={title}
+    description={description}
+    canonical={canonicalURL}
+    lang="ar"
+    dir="rtl"
+    ogLocale="ar_SA"
+    includeApplicationSchema={false}
+    alternates={[
+        { lang: 'en', href: 'https://www.ninjatype.com/multiplayer-typing-race/' },
+        { lang: 'ar', href: canonicalURL },
+    ]}
+>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schemaMarkup)} />
+    <div id="body-container">
+        <Header locale="ar" />
+        <main id="main-content" class="multiplayer-page">
+            <MultiplayerContainer client:load locale="ar" />
+            <div class="online-workspace multiplayer-workspace multiplayer-learn-more">
+                <HowToRace client:visible locale="ar" />
+                <p class="multiplayer-guide-link">تفضّل اللعب منفردًا؟ جرّب <a href="/ar/typing-race/">سباق الكتابة</a> أو <a href="/ar/typing-test/">اختبار السرعة</a> أو <a href="/ar/learn-typing/">الدروس</a>.</p>
+                <p class="multiplayer-guide-link">تريد مقارنة المواقع؟ اقرأ <a href="/ar/lp/typingstudy-alternative/">مقارنتنا الصريحة مع TypingStudy</a>.</p>
+                <TrainingGuides app="multiplayer" />
+                <PracticeHelp>
+                <h3>لعبة الكتابة السريعة: أسئلة شائعة</h3>
+                <FaqList client:visible faqs={faqs} />
+            </PracticeHelp>
+            </div>
+        </main>
+        <Footer locale="ar" />
+    </div>
+</BaseLayout>
+<script>
+    // The help link opens its disclosure as well as navigating to it.
+    const revealHelp = () => {
+        if (window.location.hash === '#how-to-race') {
+            const help = document.querySelector<HTMLDetailsElement>('#how-to-race');
+            if (help) help.open = true;
+        }
+    };
+    revealHelp();
+    window.addEventListener('hashchange', revealHelp);
+
+    // Validate pathname to prevent stale cache from de/ pages loading here.
+    if (window.location.pathname !== "/ar/multiplayer-typing-race/") {
+        window.location.href = "/ar/multiplayer-typing-race/";
+    }
+</script>

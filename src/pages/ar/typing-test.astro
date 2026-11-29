@@ -1,0 +1,129 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Header from "@/components/Header.astro";
+import ConfigToolbar from "@/components/ConfigToolbar";
+import KeyboardContainer from "@/components/KeyboardContainer";
+import PracticeJourney from "@/components/PracticeJourney";
+import "../../styles/practice-journey.css";
+import Footer from "@/components/Footer";
+import AnalyticsContainer from "@/components/analytics/AnalyticsContainer.astro";
+import BottomToolbar from "@/components/toolbar/BottomToolbar";
+import LocalePracticeInit from "@/components/LocalePracticeInit";
+import PracticeHelp from "@/components/seo/PracticeHelp.astro";
+import { FaqList } from "@/components/ui/Faq";
+import {
+    getWebApplicationSchema,
+    getWebPageSchema,
+    getFAQPageSchema,
+    createSchemaGraph,
+} from "@/lib/schema-templates";
+
+const title = "اختبار سرعة الكتابة بالعربي على الكيبورد | NinjaType";
+const description =
+    "اختبار سرعة الكتابة بالعربي مجانًا: قِس كلمات الدقيقة بنص عربي بدون حركات، مع الدقة والأخطاء وسجل نتائجك في متصفحك. بدون تسجيل، ويدعم اختبارات من دقيقة حتى 10 دقائق.";
+const canonicalURL = new URL("/ar/typing-test/", Astro.site).href;
+
+const faqs = [
+    {
+        question: "ماذا يقيس اختبار سرعة الكتابة؟",
+        answer:
+            "يقيس عدد الكلمات التي تكتبها في الدقيقة (WPM) ونسبة الدقة. تُحسب الكلمة الواحدة بخمسة أحرف، وهي الطريقة المتّبعة في معظم اختبارات الكتابة، ما يتيح لك مقارنة نتيجتك بنتائج الآخرين.",
+    },
+    {
+        question: "هل النص عربي فعلًا؟",
+        answer:
+            "نعم. تستخدم الصفحة افتراضيًا قائمة من أشهر الكلمات العربية الفصيحة بدون حركات، وتُعرض الكلمات متصلة الحروف كما تراها في أي نص عربي.",
+    },
+    {
+        question: "هل أحتاج إلى لوحة مفاتيح عربية؟",
+        answer:
+            "نعم، يلزم تفعيل تخطيط لوحة المفاتيح العربية في جهازك. الدروس مبنية على تخطيط العربية 101 الشائع في أجهزة الويندوز وماك.",
+    },
+    {
+        question: "هل يلزم إنشاء حساب؟",
+        answer:
+            "لا. الاختبار والدروس وسباق الكتابة تعمل كلها في المتصفح دون حساب، وتُحفظ نتائجك وتقدّمك على جهازك فقط.",
+    },
+    {
+        question: "كيف أحصل على نتيجة أدق؟",
+        answer:
+            "كرّر الاختبار بالمدة نفسها مرتين أو ثلاثًا وخذ المتوسط. إذا كانت دقتك أقل من 95% فركّز على الدقة أولًا، لأن السرعة تأتي بعدها تلقائيًا.",
+    },
+];
+
+const schemaMarkup = createSchemaGraph(
+    getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "ar" }),
+    getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["اختبار بنص عربي بدون حركات", "قياس كلمة في الدقيقة والدقة", "حفظ النتائج في المتصفح", "مجاني وبدون تسجيل"] }),
+    getFAQPageSchema(faqs),
+);
+---
+
+<BaseLayout
+    title={title}
+    description={description}
+    canonical={canonicalURL}
+    lang="ar"
+    dir="rtl"
+    ogLocale="ar_SA"
+    includeApplicationSchema={false}
+    alternates={[
+        { lang: "en", href: "https://www.ninjatype.com/" },
+        { lang: "ar", href: canonicalURL },
+    ]}
+>
+    <script
+        type="application/ld+json"
+        set:html={JSON.stringify(schemaMarkup)}
+    />
+
+    <div id="body-container" class="analytics-page">
+        <Header locale="ar" />
+
+        <main id="main-content">
+            <h1 class="sr-only">اختبار سرعة الكتابة بالعربي</h1>
+            <div id="main-container">
+                <LocalePracticeInit client:load locale="ar" />
+                <ConfigToolbar client:load locale="ar" />
+                <KeyboardContainer client:load locale="ar" />
+            </div>
+            <AnalyticsContainer locale="ar" />
+            <PracticeJourney client:load locale="ar" />
+            <BottomToolbar client:load locale="ar" />
+            <PracticeHelp>
+                <h3>قِس سرعة كتابتك بالأرقام</h3>
+                <p>
+                    اختبر نفسك بالأعلى لتعرف <strong>عدد الكلمات في الدقيقة</strong> و<strong>الدقة</strong>. ثم حسّن أساسك عبر
+                    <a href="/ar/learn-typing/">دروس الأصابع</a>، وتابع تقدّمك في <a href="/history/">سجل نتائجك</a>.
+                </p>
+                <h3>خطوات الاختبار</h3>
+                <ol>
+                    <li>اختر المدة أو عدد الكلمات من الشريط العلوي. القائمة الافتراضية كلمات عربية فصيحة بدون حركات.</li>
+                    <li>اضغط على منطقة النص وابدأ الكتابة، وستظهر السرعة والدقة فور انتهائك.</li>
+                    <li>كرّر الاختبار بالإعدادات نفسها وقارن نتائجك.</li>
+                </ol>
+                <h3>ما السرعة الجيدة؟</h3>
+                <p>
+                    تختلف الأهداف من شخص لآخر، لكن الأفضل أن تبحث عن سرعة ثابتة بدقة 95% أو أكثر. تدرّب يوميًا عشر دقائق في
+                    <a href="/ar/learn-typing/">الدروس</a> لتثبّت الأساس قبل أن ترفع السرعة.
+                </p>
+                <FaqList client:visible faqs={faqs} />
+            </PracticeHelp>
+        </main>
+
+        <Footer locale="ar" />
+    </div>
+</BaseLayout>
+
+<script>
+    import { $kbState, $kbTypingState } from "@/store/keyboard";
+
+    function applyKeyboardState() {
+        if (window.location.pathname !== "/ar/typing-test/") return;
+        document.body.setAttribute("data-kb-state", $kbState.get().toString());
+        document.body.setAttribute("data-kb-typing-state", $kbTypingState.get().toString());
+    }
+
+    $kbState.subscribe(applyKeyboardState);
+    $kbTypingState.subscribe(applyKeyboardState);
+    document.addEventListener("astro:page-load", applyKeyboardState);
+</script>

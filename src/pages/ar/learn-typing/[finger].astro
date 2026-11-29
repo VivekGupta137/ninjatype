@@ -1,0 +1,72 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer";
+import { createSchemaGraph, getOrganizationSchema, getWebsiteSchema, getWebPageSchema } from "@/lib/schema-templates";
+import FingerPractice from "@/components/learn/FingerPractice";
+import type { FingerType } from "@/constants/fingerKeys";
+import { FINGER_NAMES_AR } from "@/constants/fingerKeysAr";
+import "../../../styles/learn.css";
+
+export function getStaticPaths() {
+    const fingers: FingerType[] = ["pointer", "middle", "ring", "pinky"];
+    return fingers.map(finger => ({
+        params: { finger }
+    }));
+}
+
+const { finger } = Astro.params;
+const validFingers: FingerType[] = ["pointer", "middle", "ring", "pinky"];
+
+// Validate finger parameter
+if (!finger || !validFingers.includes(finger as FingerType)) {
+    return Astro.redirect("/ar/learn-typing/");
+}
+
+const fingerType = finger as FingerType;
+
+const canonicalURL = new URL(`/ar/learn-typing/${finger}/`, Astro.site || Astro.url.origin).href;
+const pageTitle = `درس ${FINGER_NAMES_AR[fingerType]}: تعلّم الطباعة على الكيبورد العربي | NinjaType`;
+const pageDescription = `تعلّم الطباعة باللمس بدرس ${FINGER_NAMES_AR[fingerType]} على لوحة المفاتيح العربية 101: ثلاثة مستويات من وضع البداية إلى بقية الأزرار. مجانًا وبدون تسجيل، ويُحفظ تقدّمك في متصفحك.`;
+const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema(),
+    getWebPageSchema({ url: canonicalURL, name: pageTitle, description: pageDescription, inLanguage: "ar" }),
+);
+---
+
+<BaseLayout
+    title={pageTitle}
+    description={pageDescription}
+    canonical={canonicalURL}
+    lang="ar"
+    dir="rtl"
+    ogLocale="ar_SA"
+    includeApplicationSchema={false}
+    alternates={[
+        { lang: "en", href: `https://www.ninjatype.com/learn/fingers/${fingerType}/` },
+        { lang: "ar", href: canonicalURL },
+    ]}
+>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schemaMarkup)} />
+
+    <div id="body-container">
+        <Header locale="ar" />
+
+        <main id="main-content">
+            <div id="finger-practice-main">
+                <FingerPractice finger={fingerType} locale="ar" client:load />
+            </div>
+        </main>
+
+        <Footer locale="ar" />
+    </div>
+</BaseLayout>
+
+<style>
+    #finger-practice-main {
+        display: flex;
+        flex-direction: column;
+        padding: 1rem 0;
+    }
+</style>

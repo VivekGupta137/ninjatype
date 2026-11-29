@@ -7,7 +7,7 @@
  * @module localeSwitch
  */
 
-export type SwitchLocale = "en" | "de" | "fr" | "ja" | "nl" | "it" | "sv" | "da" | "no";
+export type SwitchLocale = "en" | "de" | "fr" | "ja" | "nl" | "it" | "sv" | "da" | "no" | "ar";
 
 export interface LanguageOption {
     locale: SwitchLocale;
@@ -28,17 +28,18 @@ export const LANGUAGE_OPTIONS: LanguageOption[] = [
     { locale: "sv", label: "Svenska", home: "/sv/" },
     { locale: "da", label: "Dansk", home: "/da/" },
     { locale: "no", label: "Norsk", home: "/no/" },
+    { locale: "ar", label: "العربية", home: "/ar/" },
 ];
 
 type RouteRow = Record<SwitchLocale, string>;
 
 /** Equivalent pages across locales. English "/" is the typing test. */
 const ROUTE_ROWS: RouteRow[] = [
-    { en: "/", de: "/de/tippgeschwindigkeitstest/", fr: "/fr/test-de-vitesse-de-frappe/", ja: "/ja/typing-test/", nl: "/nl/typsnelheid-test/", it: "/it/test-di-dattilografia/", sv: "/sv/skrivhastighetstest/", da: "/da/skrivehastighedstest/", no: "/no/skrivetest/" },
-    { en: "/learn/", de: "/de/tippen-lernen/", fr: "/fr/apprendre-a-taper-au-clavier/", ja: "/ja/typing-practice/", nl: "/nl/blind-typen/", it: "/it/dattilografia/", sv: "/sv/tangentbordstraning/", da: "/da/maskinskrivning/", no: "/no/touch-typing/" },
-    { en: "/blog/", de: "/de/blog/", fr: "/fr/blog/", ja: "/ja/blog/", nl: "/nl/blog/", it: "/it/blog/", sv: "/sv/blog/", da: "/da/blog/", no: "/no/blog/" },
-    { en: "/ghost-race/", de: "/de/tippgeschwindigkeit-ueben/", fr: "/fr/exercices-de-dactylographie/", ja: "/ja/taipingu-geemu/", nl: "/nl/blind-typen-oefenen/", it: "/it/esercizi-di-dattilografia/", sv: "/sv/ova-skrivhastighet/", da: "/da/skrivetest-spil/", no: "/no/ord-i-minuttet/" },
-    { en: "/multiplayer-typing-race/", de: "/de/tipp-rennen/", fr: "/fr/defi-dactylo/", ja: "/ja/taisen-taipingu/", nl: "/nl/blind-typen-wedstrijd/", it: "/it/gara-di-dattilografia/", sv: "/sv/skrivtavling/", da: "/da/skrivekonkurrence/", no: "/no/skrivekonkurranse/" },
+    { en: "/", de: "/de/tippgeschwindigkeitstest/", fr: "/fr/test-de-vitesse-de-frappe/", ja: "/ja/typing-test/", nl: "/nl/typsnelheid-test/", it: "/it/test-di-dattilografia/", sv: "/sv/skrivhastighetstest/", da: "/da/skrivehastighedstest/", no: "/no/skrivetest/", ar: "/ar/typing-test/" },
+    { en: "/learn/", de: "/de/tippen-lernen/", fr: "/fr/apprendre-a-taper-au-clavier/", ja: "/ja/typing-practice/", nl: "/nl/blind-typen/", it: "/it/dattilografia/", sv: "/sv/tangentbordstraning/", da: "/da/maskinskrivning/", no: "/no/touch-typing/", ar: "/ar/learn-typing/" },
+    { en: "/blog/", de: "/de/blog/", fr: "/fr/blog/", ja: "/ja/blog/", nl: "/nl/blog/", it: "/it/blog/", sv: "/sv/blog/", da: "/da/blog/", no: "/no/blog/", ar: "/ar/blog/" },
+    { en: "/ghost-race/", de: "/de/tippgeschwindigkeit-ueben/", fr: "/fr/exercices-de-dactylographie/", ja: "/ja/taipingu-geemu/", nl: "/nl/blind-typen-oefenen/", it: "/it/esercizi-di-dattilografia/", sv: "/sv/ova-skrivhastighet/", da: "/da/skrivetest-spil/", no: "/no/ord-i-minuttet/", ar: "/ar/typing-race/" },
+    { en: "/multiplayer-typing-race/", de: "/de/tipp-rennen/", fr: "/fr/defi-dactylo/", ja: "/ja/taisen-taipingu/", nl: "/nl/blind-typen-wedstrijd/", it: "/it/gara-di-dattilografia/", sv: "/sv/skrivtavling/", da: "/da/skrivekonkurrence/", no: "/no/skrivekonkurranse/", ar: "/ar/multiplayer-typing-race/" },
 ];
 
 const LEARN_PATH: RouteRow = ROUTE_ROWS[1];
@@ -71,7 +72,7 @@ export const localeHrefFor = (pathname: string, target: SwitchLocale): string =>
         return `${LEARN_PATH[target]}${fingerName}/`;
     }
 
-    if (/^(?:\/(?:de|fr|it|nl|no|da|sv|ja))?\/blog\/.+\/$/.test(path)) return BLOG_PATH[target];
+    if (/^(?:\/(?:de|fr|it|nl|no|da|sv|ja|ar))?\/blog\/.+\/$/.test(path)) return BLOG_PATH[target];
 
     return home;
 };

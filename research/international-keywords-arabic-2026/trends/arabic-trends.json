@@ -1,0 +1,336 @@
+{
+  "harvested": "2026-11-29T16:41:18.772Z",
+  "results": {
+    "crossGeo": [
+      {
+        "batch": [
+          "SA",
+          "EG",
+          "AE",
+          "MA"
+        ],
+        "withinBatch": [
+          {
+            "geo": "SA",
+            "keyword": "اختبار سرعة الكتابة",
+            "avgInterest": 2.9
+          },
+          {
+            "geo": "EG",
+            "keyword": "اختبار سرعة الكتابة",
+            "avgInterest": 1.5
+          },
+          {
+            "geo": "AE",
+            "keyword": "اختبار سرعة الكتابة",
+            "avgInterest": 0.3
+          },
+          {
+            "geo": "MA",
+            "keyword": "اختبار سرعة الكتابة",
+            "avgInterest": 0.4
+          }
+        ],
+        "note": "avgInterest comparable only within its own 4-geo batch"
+      },
+      {
+        "batch": [
+          "JO",
+          "IQ",
+          "KW",
+          "DZ"
+        ],
+        "withinBatch": [
+          {
+            "geo": "JO",
+            "keyword": "اختبار سرعة الكتابة",
+            "avgInterest": 0.4
+          },
+          {
+            "geo": "IQ",
+            "keyword": "اختبار سرعة الكتابة",
+            "avgInterest": 0.2
+          },
+          {
+            "geo": "KW",
+            "keyword": "اختبار سرعة الكتابة",
+            "avgInterest": 0
+          },
+          {
+            "geo": "DZ",
+            "keyword": "اختبار سرعة الكتابة",
+            "avgInterest": 0.7
+          }
+        ],
+        "note": "avgInterest comparable only within its own 4-geo batch"
+      }
+    ],
+    "arVsEn-AE": [
+      {
+        "keyword": "typing test",
+        "avgInterest": 43.7
+      },
+      {
+        "keyword": "اختبار سرعة الكتابة",
+        "avgInterest": 0
+      },
+      {
+        "keyword": "تعلم الكتابة على الكيبورد",
+        "avgInterest": 0
+      }
+    ],
+    "arVsEn-SA": [
+      {
+        "keyword": "typing test",
+        "avgInterest": 55.5
+      },
+      {
+        "keyword": "اختبار سرعة الكتابة",
+        "avgInterest": 1.4
+      },
+      {
+        "keyword": "تعلم الكتابة على الكيبورد",
+        "avgInterest": 1.1
+      }
+    ],
+    "arVsEn-EG": [
+      {
+        "keyword": "typing test",
+        "avgInterest": 60.1
+      },
+      {
+        "keyword": "اختبار سرعة الكتابة",
+        "avgInterest": 0.7
+      },
+      {
+        "keyword": "تعلم الكتابة على الكيبورد",
+        "avgInterest": 3.8
+      }
+    ],
+    "compare-SA": [
+      {
+        "keyword": "اختبار سرعة الكتابة",
+        "avgInterest": 5.7
+      },
+      {
+        "keyword": "تعلم الطباعة",
+        "avgInterest": 1
+      },
+      {
+        "keyword": "الطباعة بالعشر أصابع",
+        "avgInterest": 0
+      },
+      {
+        "keyword": "تعلم الكتابة على الكيبورد",
+        "avgInterest": 4.6
+      },
+      {
+        "keyword": "لعبة الكتابة",
+        "avgInterest": 1.3
+      }
+    ],
+    "related-SA": {
+      "اختبار سرعة الكتابة": {
+        "top": [
+          {
+            "query": "اختبار سرعة الكتابة في 10 دقائق",
+            "value": 100
+          },
+          {
+            "query": "اختبار سرعة الكتابة بالعربي",
+            "value": 46
+          }
+        ],
+        "risingCount": 1,
+        "risingSample": [
+          {
+            "query": "اختبار سرعة الكتابة في 10 دقائق",
+            "value": "+1,750%"
+          }
+        ]
+      },
+      "تعلم الطباعة": {
+        "top": [
+          {
+            "query": "تعلم الطباعة على الكيبورد",
+            "value": 100
+          },
+          {
+            "query": "تعلم الطباعة السريعة",
+            "value": 74
+          },
+          {
+            "query": "تعلم الطباعة باللمس",
+            "value": 40
+          },
+          {
+            "query": "برنامج تعلم الطباعة",
+            "value": 31
+          },
+          {
+            "query": "تعلم الطباعة السريعة باللغة العربية",
+            "value": 18
+          },
+          {
+            "query": "تعلم الطباعة على الكمبيوتر",
+            "value": 11
+          }
+        ],
+        "risingCount": 1,
+        "risingSample": [
+          {
+            "query": "تعلم الطباعة على الكيبورد",
+            "value": "+50%"
+          }
+        ]
+      }
+    },
+    "compare-EG": [
+      {
+        "keyword": "اختبار سرعة الكتابة",
+        "avgInterest": 1.6
+      },
+      {
+        "keyword": "تعلم الطباعة",
+        "avgInterest": 0.2
+      },
+      {
+        "keyword": "الطباعة بالعشر أصابع",
+        "avgInterest": 0
+      },
+      {
+        "keyword": "الرخصة الدولية",
+        "avgInterest": 33.9
+      }
+    ],
+    "related-EG": {
+      "اختبار سرعة الكتابة": {
+        "top": [
+          {
+            "query": "اختبار سرعة الكتابة بالعربي",
+            "value": 100
+          },
+          {
+            "query": "اختبار سرعة الكتابة في 10 دقائق",
+            "value": 28
+          }
+        ],
+        "risingCount": 2,
+        "risingSample": [
+          {
+            "query": "اختبار سرعة الكتابة في 10 دقائق",
+            "value": "Breakout"
+          },
+          {
+            "query": "اختبار سرعة الكتابة بالعربي",
+            "value": "+200%"
+          }
+        ]
+      },
+      "الرخصة الدولية": {
+        "top": [
+          {
+            "query": "الرخصة الدولية مصر",
+            "value": 100
+          },
+          {
+            "query": "استخراج الرخصة الدولية",
+            "value": 94
+          },
+          {
+            "query": "الرخصة الدولية في مصر",
+            "value": 56
+          },
+          {
+            "query": "نادي السيارات الرخصة الدولية",
+            "value": 35
+          },
+          {
+            "query": "الرخصة الدولية لقيادة الحاسب الآلي",
+            "value": 14
+          },
+          {
+            "query": "الرخصة الدولية في السعودية",
+            "value": 12
+          },
+          {
+            "query": "شروط الرخصة الدولية",
+            "value": 8
+          }
+        ],
+        "risingCount": 1,
+        "risingSample": [
+          {
+            "query": "الرخصة الدولية في السعودية",
+            "value": "+160%"
+          }
+        ]
+      }
+    },
+    "compare-AE": [
+      {
+        "keyword": "اختبار سرعة الكتابة",
+        "avgInterest": 0.3
+      },
+      {
+        "keyword": "تعلم الطباعة",
+        "avgInterest": 0.6
+      },
+      {
+        "keyword": "الطباعة بالعشر أصابع",
+        "avgInterest": 0
+      },
+      {
+        "keyword": "لعبة الكتابة",
+        "avgInterest": 0.7
+      }
+    ],
+    "related-AE": {
+      "اختبار سرعة الكتابة": {
+        "top": [
+          {
+            "query": "اختبار سرعة الكتابة بالعربي",
+            "value": 100
+          }
+        ],
+        "risingCount": 1,
+        "risingSample": [
+          {
+            "query": "اختبار سرعة الكتابة بالعربي",
+            "value": "Breakout"
+          }
+        ]
+      },
+      "لعبة الكتابة": {
+        "top": [],
+        "risingCount": 0,
+        "risingSample": []
+      }
+    },
+    "compare-MA": [
+      {
+        "keyword": "اختبار سرعة الكتابة",
+        "avgInterest": 0.2
+      },
+      {
+        "keyword": "تعلم الطباعة",
+        "avgInterest": 0
+      },
+      {
+        "keyword": "typing test",
+        "avgInterest": 13.6
+      },
+      {
+        "keyword": "dactylographie",
+        "avgInterest": 0.6
+      }
+    ],
+    "related-MA": {
+      "اختبار سرعة الكتابة": {
+        "top": [],
+        "risingCount": 0,
+        "risingSample": []
+      }
+    }
+  }
+}

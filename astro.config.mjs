@@ -38,7 +38,7 @@ export default defineConfig({
     // See plan/international-expansion.md for the phased rollout.
     i18n: {
         defaultLocale: "en",
-        locales: ["en", "de", "fr", "it", "nl", "no", "da", "sv", "ja"],
+        locales: ["en", "de", "fr", "it", "nl", "no", "da", "sv", "ja", "ar"],
         routing: { prefixDefaultLocale: false },
     },
     server: { host: "127.0.0.1", port: 4347 },
@@ -46,7 +46,7 @@ export default defineConfig({
         react(),
         mdx(),
         sitemap({
-            filter: (page) => !page.endsWith("/hacker/") && !page.includes("/blog/preview/") && !/\/(?:multiplayer|online|share|components|history|settings|my-material|account|pro|training|custom-themes|learn\/custom|classroom|classroom\/challenge|teacher\/(?:dashboard|student|challenges|settings))\/?$/.test(page),
+            filter: (page) => !page.endsWith("/hacker/") && !page.includes("/blog/preview/") && !/\/(?:multiplayer|online|share|components|history|settings|my-material|account|pro|training|custom-themes|learn\/custom|classroom|email|classroom\/challenge|teacher\/(?:dashboard|student|challenges|settings))\/?$/.test(page),
             i18n: {
                 defaultLocale: "en",
                 locales: {
@@ -59,6 +59,7 @@ export default defineConfig({
                     da: "da",
                     sv: "sv",
                     ja: "ja",
+                    ar: "ar",
                 },
             },
         }),
@@ -104,6 +105,8 @@ export default defineConfig({
                 "/api/sync": { target: "http://127.0.0.1:8788", changeOrigin: true },
                 "/api/learn-sync": { target: "http://127.0.0.1:8788", changeOrigin: true },
                 "/api/me": { target: "http://127.0.0.1:8788", changeOrigin: true, },
+                // Email worker (`bun run dev:email`); the worker normalises the trailing slash.
+                "/api/email": { target: "http://127.0.0.1:8789", changeOrigin: true },
                 "/api/multiplayer": {
                     target: "http://127.0.0.1:8787",
                     // Change Host, while keeping the browser's Origin for the Worker allowlist.

@@ -1,0 +1,172 @@
+---
+import LocaleLayout from "@/layouts/LocaleLayout.astro";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema.astro";
+import { getFAQPageSchema } from "@/lib/schema-templates";
+
+const title = "بديل 10FastFingers: اختبار كتابة بالعربي ودروس | NinjaType";
+const description =
+    "تبحث عن بديل لـ 10FastFingers؟ مقارنة صريحة: NinjaType يقدم اختبار سرعة الكتابة بنص عربي، ودروس أصابع، وسباق الكتابة، مجانًا وبدون تسجيل.";
+const canonical = new URL("/ar/lp/10fastfingers-alternative/", Astro.site).href;
+const faqs = [
+    {
+        question: "ما الفرق بين NinjaType و10FastFingers؟",
+        answer:
+            "10FastFingers معروف باختبارات قصيرة ومسابقات بين المستخدمين، وله واجهة عربية. NinjaType يضيف إلى الاختبار دروسًا منظمة لكل إصبع، وسباقًا ضد نتائجك السابقة، ويعمل بقائمة كلمات عربية بدون حركات.",
+    },
+    {
+        question: "هل يمكنني نقل نتائجي من 10FastFingers؟",
+        answer:
+            "لا. NinjaType لا يستورد حسابات أو نتائج من مواقع أخرى. تُحفظ نتائجك وتقدّمك في متصفحك فقط.",
+    },
+    {
+        question: "هل NinjaType مجاني ويعمل بدون تسجيل؟",
+        answer:
+            "نعم. الاختبار والدروس وسباق الكتابة تعمل دون حساب. ولعبة الكتابة مع الأصدقاء تحتاج فقط إلى اسم مستعار.",
+    },
+    {
+        question: "هل يمكنني تغيير مدة الاختبار؟",
+        answer:
+            "نعم، يمكنك اختيار المدة أو عدد الكلمات من شريط الإعدادات. قارن نتائجك دائمًا بالمدة نفسها وقائمة الكلمات نفسها.",
+    },
+];
+const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "WebPage",
+            url: canonical,
+            name: title,
+            description,
+            inLanguage: "ar",
+            isPartOf: { "@type": "WebSite", name: "NinjaType", url: "https://www.ninjatype.com/ar/" },
+        },
+        getFAQPageSchema(faqs),
+    ],
+};
+---
+
+<LocaleLayout locale="ar" title={title} description={description} englishPath="/lp/10fastfingers-alternative/">
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <BreadcrumbSchema items={[
+        { name: "NinjaType (AR)", url: "https://www.ninjatype.com/ar/" },
+        { name: "بديل 10FastFingers", url: canonical },
+    ]} />
+    <main id="main-content" class="lpar">
+        <section class="lpar-hero">
+            <p class="lpar-kicker">مقارنة صريحة</p>
+            <h1>بديل 10FastFingers لاختبار سرعة الكتابة</h1>
+            <p class="lpar-lede">
+                10FastFingers موقع معروف لاختبارات الكتابة القصيرة والمسابقات. NinjaType يقدّم اختبارًا مشابهًا في
+                الفكرة، ثم يضيف دروسًا منظمة للأصابع وسباقًا ضد نتائجك، لتعرف أين تُخطئ وتتحسن بدل أن تكتفي بالرقم.
+            </p>
+            <a class="lpar-primary" href="/ar/typing-test/">ابدأ اختبار السرعة <span aria-hidden="true">↗</span></a>
+        </section>
+
+        <section class="lpar-section">
+            <div class="lpar-block">
+                <h2>ما الذي يقدّمه 10FastFingers</h2>
+                <p>
+                    اختبار سريع لمدة 60 ثانية بأشهر 200 كلمة، ومسابقات وألعاب كتابة، وواجهة عربية.
+                    لمن يريد رقمًا سريعًا ومنافسة عامة، هو خيار مألوف.
+                </p>
+            </div>
+            <div class="lpar-block">
+                <h2>ما الذي يضيفه NinjaType</h2>
+                <p>
+                    <a href="/ar/learn-typing/">دروس أصابع</a> بثلاثة مستويات لكل إصبع، و<a href="/ar/typing-race/">سباق
+                    الكتابة</a> ضد أرقامك السابقة، و<a href="/ar/multiplayer-typing-race/">لعبة مع الأصدقاء</a>. كل ذلك بدون حساب.
+                </p>
+            </div>
+        </section>
+
+        <section class="lpar-faq" aria-labelledby="faq-title">
+            <h2 id="faq-title">أسئلة شائعة</h2>
+            {faqs.map((faq) => <details><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
+        </section>
+
+        <section class="lpar-cta">
+            <h2>جرّب بنفسك.</h2>
+            <p>بدون تسجيل وبدون تنزيل. اختبار واحد يستغرق دقيقة.</p>
+            <a class="lpar-primary" href="/ar/typing-test/">ابدأ الاختبار <span aria-hidden="true">↗</span></a>
+        </section>
+    </main>
+</LocaleLayout>
+
+<style>
+    .lpar {
+        max-width: 1000px;
+        margin-inline: auto;
+        padding: 0 24px 88px;
+    }
+    .lpar-hero {
+        padding-block: 80px 48px;
+        max-width: 760px;
+    }
+    .lpar-kicker {
+        font-size: 14px;
+        color: var(--accent);
+        margin-block-end: 16px;
+    }
+    .lpar-hero h1 {
+        font-size: clamp(30px, 4.4vw, 46px);
+        line-height: 1.3;
+    }
+    .lpar-lede {
+        margin-block-start: 18px;
+        color: var(--muted);
+        font-size: 17px;
+        line-height: 1.8;
+    }
+    .lpar-primary {
+        display: inline-flex;
+        gap: 8px;
+        margin-block-start: 26px;
+        background: var(--accent);
+        color: var(--accent-foreground);
+        padding: 14px 22px;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .lpar-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
+        padding-block: 8px 40px;
+    }
+    .lpar-block {
+        border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+        border-radius: 10px;
+        padding: 26px;
+        background: var(--surface);
+    }
+    .lpar-block h2 {
+        font-size: 19px;
+        margin-block-end: 10px;
+    }
+    .lpar-faq {
+        padding-block: 24px 40px;
+        max-width: 760px;
+    }
+    .lpar-faq details {
+        border-block-end: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+        padding-block: 16px;
+    }
+    .lpar-faq summary {
+        cursor: pointer;
+        font-weight: 600;
+    }
+    .lpar-faq p {
+        margin-block-start: 10px;
+        color: var(--muted);
+        line-height: 1.7;
+    }
+    .lpar-cta {
+        padding-block: 40px;
+    }
+    @media (max-width: 720px) {
+        .lpar-section {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

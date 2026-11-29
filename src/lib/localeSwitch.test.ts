@@ -49,6 +49,19 @@ describe("localeHrefFor", () => {
         expect(localeHrefFor("/history/", "ja")).toBe("/ja/");
     });
 
+    test("maps the Arabic keyword pages to their counterparts", () => {
+        expect(localeHrefFor("/", "ar")).toBe("/ar/typing-test/");
+        expect(localeHrefFor("/ar/typing-test/", "en")).toBe("/");
+        expect(localeHrefFor("/learn/", "ar")).toBe("/ar/learn-typing/");
+        expect(localeHrefFor("/learn/fingers/pinky/", "ar")).toBe("/ar/learn-typing/pinky/");
+        expect(localeHrefFor("/ar/learn-typing/middle/", "de")).toBe("/de/tippen-lernen/middle/");
+        expect(localeHrefFor("/blog/some-post/", "ar")).toBe("/ar/blog/");
+        expect(localeHrefFor("/ar/blog/some-post/", "en")).toBe("/blog/");
+        expect(localeHrefFor("/ghost-race/", "ar")).toBe("/ar/typing-race/");
+        expect(localeHrefFor("/ar/multiplayer-typing-race/", "ja")).toBe("/ja/taisen-taipingu/");
+        expect(localeHrefFor("/history/", "ar")).toBe("/ar/");
+    });
+
     test("maps the Dutch keyword pages to their counterparts", () => {
         expect(localeHrefFor("/", "nl")).toBe("/nl/typsnelheid-test/");
         expect(localeHrefFor("/nl/typsnelheid-test/", "en")).toBe("/");

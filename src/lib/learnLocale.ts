@@ -53,6 +53,11 @@ import { FINGER_KEYS_JA, FINGER_NAMES_JA, FINGER_HEADINGS_JA } from "@/constants
 import { FINGER_LEVELS_JA, getFingerLevelJA, generateLevelSentenceJA } from "@/constants/fingerLessonsJA";
 import { LESSON_DETAILS_JA } from "@/components/learn/lessonDetailsJA";
 
+import { FINGER_KEYS_AR, FINGER_NAMES_AR, FINGER_HEADINGS_AR } from "@/constants/fingerKeysAr";
+import { FINGER_LEVELS_AR, getFingerLevelAr, generateLevelSentenceAr } from "@/constants/fingerLessonsAr";
+import { ARABIC_101_LETTER_ROWS } from "@/constants/arabic101Layout";
+import { LESSON_DETAILS_AR } from "@/components/learn/lessonDetailsAr";
+
 import appFr from "@/i18n/app-fr";
 import appIt from "@/i18n/app-it";
 import appNl from "@/i18n/app-nl";
@@ -60,11 +65,12 @@ import appNo from "@/i18n/app-no";
 import appDa from "@/i18n/app-da";
 import appSv from "@/i18n/app-sv";
 import appJa from "@/i18n/app-ja";
+import appAr from "@/i18n/app-ar";
 
 /** Every locale with a content tree. */
-export type LearnLocale = "en" | "de" | "fr" | "it" | "nl" | "no" | "da" | "sv" | "ja";
+export type LearnLocale = "en" | "de" | "fr" | "it" | "nl" | "no" | "da" | "sv" | "ja" | "ar";
 
-export const LEARN_LOCALES: readonly LearnLocale[] = ["en", "de", "fr", "it", "nl", "no", "da", "sv", "ja"];
+export const LEARN_LOCALES: readonly LearnLocale[] = ["en", "de", "fr", "it", "nl", "no", "da", "sv", "ja", "ar"];
 
 type Routes = { practice: string; learn: string; race: string; ghost: string };
 
@@ -143,6 +149,13 @@ const LOCALE_CONFIG: Record<Exclude<LearnLocale, "en">, LocaleConfig> = {
         details: LESSON_DETAILS_JA, rows: QWERTY_LETTER_ROWS,
         routes: { practice: "/ja/typing-test/", learn: "/ja/typing-practice/", race: "/ja/taisen-taipingu/", ghost: "/ja/taipingu-geemu/" },
         strings: appJa,
+    },
+    ar: {
+        keys: FINGER_KEYS_AR, names: FINGER_NAMES_AR, headings: FINGER_HEADINGS_AR,
+        levels: FINGER_LEVELS_AR, levelOf: getFingerLevelAr, sentenceOf: generateLevelSentenceAr,
+        details: LESSON_DETAILS_AR, rows: ARABIC_101_LETTER_ROWS,
+        routes: { practice: "/ar/typing-test/", learn: "/ar/learn-typing/", race: "/ar/multiplayer-typing-race/", ghost: "/ar/typing-race/" },
+        strings: appAr,
     },
 };
 

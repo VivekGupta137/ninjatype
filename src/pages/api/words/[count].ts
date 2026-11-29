@@ -8,6 +8,7 @@ import wordsNo1k from "@/data/words-no-1k.json";
 import wordsDa1k from "@/data/words-da-1k.json";
 import wordsSv1k from "@/data/words-sv-1k.json";
 import wordsJa1k from "@/data/words-ja-1k.json";
+import wordsAr1k from "@/data/words-ar-1k.json";
 import words2kShort from "@/data/words-2k-short.json";
 import words2kLong from "@/data/words-2k-long.json";
 import words5kMed from "@/data/words-5k-med.json";
@@ -129,6 +130,17 @@ export function getStaticPaths() {
                     type: "wordlist",
                     description: "よく使われる日本語のローマ字 (romaji) の単語。",
                     length: wordsJa1k.words.length,
+                },
+            },
+        },
+        {
+            params: { count: "ar-1k" },
+            props: {
+                source: wordsAr1k,
+                extraProps: {
+                    type: "wordlist",
+                    description: "كلمات عربية فصحى شائعة بدون حركات — قائمة Monkeytype.",
+                    length: wordsAr1k.words.length,
                 },
             },
         },

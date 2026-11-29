@@ -1,0 +1,95 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Header from "@/components/Header.astro";
+import FingerSelection from "@/components/learn/FingerSelection";
+import Footer from "@/components/Footer";
+import "../../styles/learn.css";
+import {
+    getWebApplicationSchema,
+    getWebPageSchema,
+    createSchemaGraph,
+} from "@/lib/schema-templates";
+
+const title = "تعلّم الطباعة على الكيبورد العربي: دروس الأصابع | NinjaType";
+const description =
+    "تعلّم الطباعة باللمس على لوحة المفاتيح العربية 101 بدروس لكل إصبع: من وضع البداية إلى الصف العلوي والسفلي. مجانًا وبدون تسجيل، ويُحفظ تقدّمك في متصفحك.";
+const canonicalURL = new URL("/ar/learn-typing/", Astro.site).href;
+
+const schemaMarkup = createSchemaGraph(
+    getWebPageSchema({ url: canonicalURL, name: title, description, inLanguage: "ar" }),
+    getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["دروس لكل إصبع", "لوحة المفاتيح العربية 101", "حفظ التقدّم في المتصفح"] }),
+);
+---
+
+<BaseLayout
+    title={title}
+    description={description}
+    canonical={canonicalURL}
+    lang="ar"
+    dir="rtl"
+    ogLocale="ar_SA"
+    includeApplicationSchema={false}
+    alternates={[
+        { lang: "en", href: "https://www.ninjatype.com/learn/" },
+        { lang: "ar", href: canonicalURL },
+    ]}
+>
+    <script
+        type="application/ld+json"
+        set:html={JSON.stringify(schemaMarkup)}
+    />
+
+    <div id="body-container">
+        <Header locale="ar" />
+
+        <main id="main-content">
+            <div id="learn-main-container">
+                <FingerSelection client:load locale="ar" />
+            </div>
+            <section class="ar-learn-help">
+                <h2>وضع البداية، مستويات متدرجة، وتقدّم محفوظ</h2>
+                <p>
+                    تعتمد الدروس على لوحة المفاتيح العربية 101 وطريقة الأصابع العشرة. أزرار وضع البداية هي
+                    <strong>ش س ي ب</strong> لليد اليسرى و<strong>ت ن م ك</strong> لليد اليمنى. ضع السبابتين على الزرّين البارزين تحت <strong>ب</strong> و<strong>ت</strong>
+                    لتجد مكانك دون النظر إلى الكيبورد. لكل إصبع ثلاثة مستويات تبدأ بوضع البداية ثم الصف العلوي ثم بقية الأزرار.
+                </p>
+                <p>
+                    بعد الدرس قِس مستواك في <a href="/ar/typing-test/">اختبار سرعة الكتابة</a>، أو اقرأ
+                    <a href="/ar/blog/touch-typing-four-week-plan/">خطة الأسابيع الأربعة لتعلّم الطباعة باللمس</a>.
+                </p>
+            </section>
+        </main>
+
+        <Footer locale="ar" />
+    </div>
+</BaseLayout>
+
+<style>
+    #learn-main-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        min-height: 60vh;
+    }
+    .ar-learn-help {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 24px 20px 72px;
+        font-size: 15px;
+        line-height: 1.9;
+        color: var(--muted);
+    }
+    .ar-learn-help h2 {
+        font-size: 22px;
+        color: var(--foreground);
+        margin-bottom: 14px;
+    }
+    .ar-learn-help p {
+        margin-bottom: 16px;
+    }
+    .ar-learn-help a {
+        color: var(--accent);
+    }
+</style>

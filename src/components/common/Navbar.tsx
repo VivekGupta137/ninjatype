@@ -46,7 +46,7 @@ const primaryLinks = (locale: LearnLocale) => [
     { href: learnHrefFor(locale), label: tr(locale, "Learn", "Lernen"), icon: GraduationCap, motion: "learn" },
     { href: raceHrefFor(locale), label: tr(locale, "Typing race", "Tipp-Rennen"), icon: RunningIcon, motion: "race" },
     { href: ghostHrefFor(locale), label: tr(locale, "Ghost race", "Ghost Race"), icon: Ghost, motion: "ghost" },
-    { href: locale === "en" ? "/blog/" : `/${locale}/blog/`, label: "Blog", icon: BookOpen, motion: "book" },
+    { href: locale === "en" ? "/blog/" : `/${locale}/blog/`, label: tr(locale, "Blog", "Blog"), icon: BookOpen, motion: "book" },
     { href: "/hacker-typer/", label: "Hacker Typer", icon: SquareTerminal, motion: "terminal" },
     ...(locale === "en" ? [{ href: "/my-material/", label: "My material", icon: FileText, motion: "book" }] : []),
     ...(locale === "en" ? [{ href: "/training/", label: "My training", icon: Dumbbell, motion: "typing", pro: true }] : []),
@@ -80,15 +80,15 @@ const Navbar = ({ pathname, section, locale = "en" }: Props) => {
     const signedIn = mounted && account.status === "in";
     return (
         <nav ref={navRef} className={`navbar ${section === "primary" ? "navbar-primary-links" : "navbar-secondary-links"}`}
-            aria-label={section === "primary" ? "Typing tools" : locale === "en" ? "Pro, settings and language" : "Settings and language"}>
-            {isUtility && locale === "en" && !signedIn && <KeyLink href="/pro/" variant="ghost" size="md"
+            aria-label={section === "primary" ? "Typing tools" : "Pro, settings and language"}>
+            {isUtility && !signedIn && <KeyLink href="/pro/" variant="ghost" size="md"
                 isActive={currentPath.startsWith("/pro/")} className="navbar-link navbar-tool-link"
                 aria-current={currentPath === "/pro/" ? "page" : currentPath.startsWith("/pro/") ? "location" : undefined}
                 data-active={currentPath.startsWith("/pro/")}>
                 <span className="navbar-icon navbar-motion-learn" aria-hidden="true"><Crown size={19} strokeWidth={1.75} /></span>
                 <span className="navbar-label">Pro</span>
             </KeyLink>}
-            {isUtility && locale === "en" && mounted && <NavProfile currentPath={currentPath} />}
+            {isUtility && mounted && <NavProfile currentPath={currentPath} />}
             {isUtility && <ThemeSwatchPicker />}
             {isUtility && <LanguageSwitch pathname={pathname} locale={locale} />}
             {links.map(({ href, label, icon: Icon, motion, ...rest }, index) => {

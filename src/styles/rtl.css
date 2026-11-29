@@ -1,0 +1,42 @@
+/*
+ * Right-to-left / Arabic support.
+ *
+ * Everything here is scoped to `html[dir="rtl"]`, `html[lang="ar"]` or the
+ * Arabic-only `.letter--joined` class, so English and the other locales are
+ * unaffected. Prefer logical properties (margin-inline, inset-inline) in new
+ * styles elsewhere; this file only holds the Arabic-specific rules.
+ */
+
+/* Arabic words render as plain inline runs so letters keep their joined forms. */
+.letter.letter--joined {
+    display: inline;
+}
+
+/* Latin-only faces fall through to system-ui for Arabic; use the self-hosted face instead.
+   #keyboard is listed separately: global.css sets `#keyboard { font-family: monospace }`, an ID rule
+   that outranks the attribute-scoped selector below unless it is itself ID-qualified. */
+html[lang="ar"] body,
+html[lang="ar"] :where(button, input, select, textarea, #word-count, .key-btn, .key-link) {
+    font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+}
+
+html[lang="ar"] #keyboard {
+    font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+}
+
+/* Joined script must never be tracked out: letter-spacing breaks the joins. */
+html[lang="ar"] *,
+html[lang="ar"] *::before,
+html[lang="ar"] *::after {
+    letter-spacing: 0;
+}
+
+/* Arabic glyphs sit lower in the line box than Latin ones. */
+html[lang="ar"] #keyboard {
+    line-height: 1.6;
+}
+
+/* The on-screen keyboards depict the physical hardware, which stays left-to-right. */
+html[dir="rtl"] .lesson-keyboard {
+    direction: ltr;
+}

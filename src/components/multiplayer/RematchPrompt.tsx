@@ -19,9 +19,9 @@ export default function RematchPrompt({ requestedBy, optedIn, active, canJoin, o
     }}>
         <button type="button" className="multiplayer-rematch-close" aria-label={tr(locale, 'Dismiss rematch invitation', 'Revanche-Einladung schließen')} onClick={() => setDismissed(true)}><X size={18} /></button>
         <span className="multiplayer-rematch-icon"><RefreshCw size={24} /></span>
-        <h2 id="multiplayer-rematch-title">Race again?</h2>
-        <p><strong>{requestedBy[0]}</strong>{requestedBy.length === 1 ? ' wants another round.' : ` and ${requestedBy.length - 1} more ${requestedBy.length === 2 ? 'player wants' : 'players want'} another round.`}</p>
-        <p className="multiplayer-rematch-count" role="status">{requestedBy.length} {requestedBy.length === 1 ? 'player has' : 'players have'} opted in. Two players start a rematch.</p>
+        <h2 id="multiplayer-rematch-title">{tr(locale, 'Race again?', 'Race again?')}</h2>
+        <p><strong>{requestedBy[0]}</strong>{requestedBy.length === 1 ? tr(locale, ' wants another round.', ' wants another round.') : ` ${tr(locale, 'and', 'and')} ${requestedBy.length - 1} ${tr(locale, 'more', 'more')} ${requestedBy.length === 2 ? tr(locale, 'player wants', 'player wants') : tr(locale, 'players want', 'players want')} ${tr(locale, 'another round.', 'another round.')}`}</p>
+        <p className="multiplayer-rematch-count" role="status">{requestedBy.length} {requestedBy.length === 1 ? tr(locale, 'player has', 'player has') : tr(locale, 'players have', 'players have')}{tr(locale, ' opted in. Two players start a rematch.', ' opted in. Two players start a rematch.')}</p>
         <div className="multiplayer-actions"><KeyButton variant="ghost" onPress={() => setDismissed(true)}>{tr(locale, 'Not now', 'Jetzt nicht')}</KeyButton><KeyButton variant="primary" isDisabled={!canJoin} onPress={onJoin}><RefreshCw size={14} />{tr(locale, 'Race again', 'Nochmal tippen')}</KeyButton></div>
         {!canJoin && <p className="multiplayer-rematch-wait">{tr(locale, 'Waiting for final scores…', 'Warte auf die Endpunkte…')}</p>}
     </dialog>;

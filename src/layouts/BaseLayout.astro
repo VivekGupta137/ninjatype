@@ -2,6 +2,7 @@
 import SEO from "@/components/seo/SEO.astro";
 import CommonSettings from "@/components/CommonSettings.astro";
 import "../styles/global.css";
+import "../styles/rtl.css";
 import "../styles/content.css";
 import CommonHead from "@/components/common/CommonHead.astro";
 import { ViewTransitions } from "astro:transitions";
@@ -25,17 +26,19 @@ export interface Props {
     includeApplicationSchema?: boolean;
     /** Page language for <html lang>. */
     lang?: string;
+    /** Text direction for <html dir>. Defaults to "ltr". */
+    dir?: "ltr" | "rtl";
     /** BCP-47 og:locale, e.g. "de_DE". Defaults to "en_US". */
     ogLocale?: string;
     /** hreflang alternates; passed through to SEO.astro. */
     alternates?: { lang: string; href: string }[];
 }
 
-const { lang = "en", ogLocale = lang === "en" ? "en_US" : undefined, alternates, ...seoProps } = Astro.props;
+const { lang = "en", dir, ogLocale = lang === "en" ? "en_US" : undefined, alternates, ...seoProps } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} dir={dir}>
     <head>
         <meta charset="utf-8" />
         <CommonHead />

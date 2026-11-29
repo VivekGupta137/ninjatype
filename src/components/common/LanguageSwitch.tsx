@@ -81,6 +81,17 @@ const Flag = ({ locale }: { locale: SwitchLocale }) => {
             </svg>
         );
     }
+    if (locale === "ar") {
+        // United Arab Emirates flag stands in for Arabic (the UAE is a primary Arabic market).
+        return (
+            <svg className="navbar-flag" viewBox="0 0 6 3" preserveAspectRatio="none" {...frame} aria-hidden="true" focusable="false">
+                <rect width="6" height="1" x="0" y="0" fill="#00732F" />
+                <rect width="6" height="1" x="0" y="1" fill="#FFFFFF" />
+                <rect width="6" height="1" x="0" y="2" fill="#000000" />
+                <rect width="1.5" height="3" fill="#FF0000" />
+            </svg>
+        );
+    }
     // United Kingdom (Union Jack)
     return (
         <svg className="navbar-flag" viewBox="0 0 60 30" preserveAspectRatio="none" {...frame} aria-hidden="true" focusable="false">

@@ -26,6 +26,9 @@ export const WORD_TYPES = {
     "ja-1k": {
         label: "1K Romaji",
     },
+    "ar-1k": {
+        label: "1K عربي",
+    },
     "2k-short": {
         label: "2K Short",
     },
@@ -70,6 +73,7 @@ export const LOCALE_DICTIONARY_KEYS: Record<string, Array<keyof typeof WORD_TYPE
     da: ["da-1k"],
     sv: ["sv-1k"],
     ja: ["ja-1k"],
+    ar: ["ar-1k"],
 };
 
 export const dictionaryKeysFor = (locale: string): Array<keyof typeof WORD_TYPES> =>
