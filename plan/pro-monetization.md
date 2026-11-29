@@ -27,4 +27,6 @@ Bigram analysis, custom passages, advanced stats, strict modes, data export, ema
 
 ## Not planned
 
-AI coach, mobile apps, team dashboards, certificates, tournaments.
+AI coach, mobile apps, certificates, tournaments.
+
+Teacher tier (separate from student Free/Pro, replaces the former "team dashboards" non-goal): Teacher Free ($0, up to 3 students), Teacher Premium ($5.99/mo or $50/yr), school licences by contact. Billing reuses the Dodo flow with its own products (`DODO_PRODUCT_TEACHER_MONTHLY`/`_YEARLY`). See `plan/feature/teacher.md`.

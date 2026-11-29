@@ -1,0 +1,47 @@
+/* /teacher/ marketing page. Theme variables only. */
+.tmk-page { width: 100%; max-width: 960px; margin: 1rem auto 3rem; display: grid; gap: 3rem; min-width: 0; }
+.tmk-page > * { min-width: 0; }
+.tmk-page h1 { color: var(--main-color); font-size: clamp(1.9rem, 5vw, 2.8rem); font-weight: 600; line-height: 1.2; margin: .75rem 0; text-wrap: balance; }
+.tmk-page h2 { color: var(--text-color); font-size: 1.3rem; font-weight: 600; margin: 0; }
+.tmk-page h3 { color: var(--text-color); font-size: 1rem; font-weight: 600; margin: 0; display: flex; align-items: center; gap: .4rem; }
+.tmk-lede { color: var(--sub-text-color); font-size: .95rem; line-height: 1.6; max-width: 640px; margin: 0; }
+.tmk-intro { display: grid; gap: .35rem; margin-bottom: 1.25rem; }
+.tmk-note { color: var(--sub-text-color); font-size: .8rem; line-height: 1.5; margin: 1rem 0 0; }
+.tmk-hero { display: grid; justify-items: start; gap: .5rem; }
+.tmk-ctas { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+
+.tmk-stats { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.tmk-stat { padding: .8rem 1rem; gap: .1rem; }
+.tmk-stat-value { color: var(--main-color); font-size: clamp(1.4rem, 3.5vw, 1.8rem); font-weight: 700; letter-spacing: -.02em; }
+.tmk-stat-label { color: var(--sub-text-color); font-size: .8rem; }
+
+.tmk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+.tmk-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; counter-reset: none; }
+.tmk-card { padding: 1.1rem; gap: .5rem; align-items: flex-start; height: 100%; }
+.tmk-card p { color: var(--sub-text-color); font-size: .85rem; line-height: 1.55; margin: 0; }
+.tmk-icon { color: var(--main-color); display: flex; }
+
+.tmk-students { padding: 1.5rem; gap: .5rem; }
+.tmk-students .tmk-intro { margin-bottom: .5rem; }
+.tmk-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: .5rem; }
+.tmk-cols > div { display: grid; gap: .75rem; align-content: start; }
+
+.tmk-checks { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.tmk-checks li { display: flex; gap: .5rem; align-items: flex-start; color: var(--text-color); font-size: .85rem; line-height: 1.45; }
+.tmk-checks svg { color: var(--main-color); flex: none; margin-top: .15rem; }
+.tmk-checks--cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1.5rem; }
+
+.tmk-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.tmk-plan { padding: 1.25rem; gap: .9rem; scroll-margin-block-start: 5rem; }
+.tmk-plan[data-featured="true"] { outline: 2px solid var(--main-color); outline-offset: -2px; }
+.tmk-plan-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.tmk-price { color: var(--text-color); font-size: 2rem; font-weight: 600; line-height: 1.1; margin: 0; }
+.tmk-price small { font-size: .8rem; color: var(--sub-text-color); font-weight: 400; }
+.tmk-plan-action { margin-block-start: auto; }
+.tmk-plan-action .key-btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+    .tmk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tmk-steps, .tmk-plans, .tmk-cols, .tmk-checks--cols { grid-template-columns: minmax(0, 1fr); }
+    .tmk-ctas .key-btn { flex: 1 1 100%; }
+}

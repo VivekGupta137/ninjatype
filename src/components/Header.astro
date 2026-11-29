@@ -2,6 +2,8 @@
 import Navbar from "./common/Navbar";
 import LiveUserCounter from "./LiveUserCounter";
 import DailyStreak from "./DailyStreak";
+import KeyLink from "./ui/KeyLink";
+import ClassroomNavLink from "@/components/classroom/ClassroomNavLink";
 import "../styles/daily-streak.css";
 import type { LearnLocale } from "@/lib/learnLocale";
 import { LOCALE_STRINGS, type LocaleCode } from "@/i18n";
@@ -28,6 +30,10 @@ const tagline = LOCALE_STRINGS[locale as LocaleCode]?.tagline ?? "type faster, t
     </div>
     <div class="header-nav-row">
         <Navbar pathname={Astro.url.pathname} section="primary" locale={locale} client:load />
+        {locale === "en" && <div class="header-teachers">
+            <KeyLink href="/teacher/" variant="ghost" size="sm" className="navbar-link navbar-tool-link">For teachers</KeyLink>
+            <ClassroomNavLink client:load />
+        </div>}
         <div class="header-streak"><DailyStreak client:load /></div>
     </div>
     {!informationPage && <div class="live-activity-indicator" style="position: fixed; bottom: 23px; left: 10px;">

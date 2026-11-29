@@ -1,8 +1,8 @@
 # Teacher classrooms (`/teacher/`)
 
-Status: Proposed (plan only, nothing built). Pricing/tier decisions signed off 2026-11-29. Needs account + history sync (exists: `src/server/account/*`, Turso/D1 migrations in `db/account-migrations/`, `src/lib/historySync.ts`).
+Status: In implementation (8 parallel workers; marketing page, SEO, docs and legal copy done in the marketing task). Pricing/tier decisions signed off 2026-11-29. Needs account + history sync (exists: `src/server/account/*`, Turso/D1 migrations in `db/account-migrations/`, `src/lib/historySync.ts`).
 
-Note: `plan/pro-monetization.md` lists "team dashboards" under *Not planned*. This feature reverses that; update that file when approved.
+Note: `plan/pro-monetization.md` no longer lists "team dashboards" under *Not planned*; it carries a Teacher tier note.
 
 ## 1. Goals / non-goals
 - Teachers get a free-to-start dashboard: roster, per-student metrics, full analytics (same as `/history/`), curated challenges, private feedback.
@@ -108,3 +108,13 @@ Unit: link state machine (join/approve/switch/leave), one-active-teacher constra
 - Is a 500-student fair-use cap on Premium OK?
 - Under-13 policy and regional (EU/UK) legal review owner?
 - Need email notifications in v1?
+
+## 13. Implementation checklist
+- [x] `/teacher/` marketing page (`src/pages/teacher/index.astro`, `src/components/teacher/marketing/*`, `src/styles/teacher-marketing.css`), app-page schema set, FAQ in initial HTML.
+- [x] SEO: sitemap excludes `/classroom/`, `/classroom/challenge/`, `/teacher/dashboard|student|challenges|settings/` (keeps `/teacher/`); `scripts/check-seo.mjs` asserts `/teacher/` and the exclusions.
+- [x] Navbar: "For teachers" link and `ClassroomNavLink` island in `Header.astro` (English only).
+- [x] `llms.ts` entry, README section, `plan/pro-monetization.md` Teacher tier note.
+- [x] `wrangler.jsonc`: `DODO_PRODUCT_TEACHER_MONTHLY` / `_YEARLY` placeholders in every env block (replace with real Dodo ids).
+- [x] Terms and privacy policy teacher sections (needs legal review for COPPA/GDPR-K before launch).
+- [ ] Schema + link core, student UX, history component refactor, dashboard, challenges, feedback, billing (other workers).
+- [ ] Replace Dodo placeholder product ids; legal review; version bump (`bun run version:minor`) at release.

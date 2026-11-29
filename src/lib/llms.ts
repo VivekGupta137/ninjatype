@@ -41,6 +41,7 @@ export async function getLLMReference(site: URL, expanded = false): Promise<stri
         `- [Help and frequently asked questions](${absolute('/help/')}): FAQs grouped by app, with relevant training guides.`,
         `- [Typing history](${absolute('/history/')}): Saved WPM, accuracy, and progress in this browser.`,
         `- [Settings](${absolute('/settings/')}): Themes, practice preferences, and training-data management.`,
+        `- [Teacher classrooms](${absolute('/teacher/')}): Free classroom typing tracker for teachers. Teachers create a classroom and share a join code; students who join choose what to share (speed, accuracy, errors, duration, key statistics) and can leave at any time. Teacher Free covers up to 3 students; Premium costs $5.99/month or $50/year; schools contact us. Students under 13 may not sign up.`,
         `- [Star ratings](${absolute('/stars/')}): Learn about typing achievement milestones.`,
         '',
         '## Blog guides',
