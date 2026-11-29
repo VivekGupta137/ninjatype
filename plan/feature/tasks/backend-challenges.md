@@ -1,0 +1,9 @@
+# ROLE backend-challenges
+OWN: src/server/account/teacherChallenges.ts (+ new *.test.ts and helpers prefixed teacherChallenges*), db/account-migrations/0011_teacher_challenges.sql.
+IMPLEMENT
+- Teacher routes GET/POST /api/teacher/challenges, GET/PATCH/DELETE /api/teacher/challenges/:cid. Detail returns ChallengeDetail with per-link results incl. students with no result (completed:false); only links in status active/paused of that teacher; audience all = every current active link, selected = challenge_target rows.
+- Student route GET /api/student/challenges: StudentChallenge list for the student's current active link (audience matches, status active, state todo/done/overdue by dueAt, bestWpm/bestAccuracy/metTarget from challenge_result).
+- Exports: recordChallengeResult(client, linkId, challengeId, session) (idempotent per challenge+link+session; ignore when challenge not addressed to the link, not active, or link not active; completed = any result; metTarget when wpm>=targetWpm and accuracy>=targetAccuracy for the SAME session), openChallengeCount(client, linkId, now), purgeChallengeData(client, linkId).
+- Validation: title 1..challengeTitleMax, instructions <=1000, kind text (payload.text 1..challengeTextMax, printable ASCII after cleaning; reuse helpers from src/lib/customMaterial.ts if suitable), words (dictionary safe pattern, wordCount 5..500), time (seconds 15..600 + dictionary), targets 1..400 wpm / 1..100 accuracy, dueAt future or null, selected audience requires >=1 owned link id (reject foreign ids with 400 invalid, no leak). Max 100 active challenges per teacher. Closing = status closed; delete cascades targets+results. 403 code not_teacher without teacher_profile.
+- Dispatcher order: billing, challenges, feedback, core; route only your exact paths, otherwise null.
+Tests: ownership isolation, state derivation, idempotency, overdue, target logic, validation.
