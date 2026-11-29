@@ -21,7 +21,7 @@ export default function TeacherCtas({ className = "" }: { className?: string }) 
     return (
         <div className={`tmk-ctas ${className}`.trim()}>
             <KeyLink href="/teacher/dashboard/" variant="primary" size="lg">{isTeacher ? "Open dashboard" : "Create a classroom"}</KeyLink>
-            <KeyLink href="/classroom/" variant="secondary" size="lg">I have a join code</KeyLink>
+            <KeyLink href="/classroom/" variant="secondary" size="lg">Join as a student (free)</KeyLink>
         </div>
     );
 }

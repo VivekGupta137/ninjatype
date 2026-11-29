@@ -12,7 +12,7 @@ const STATS = [
     { value: "$0", label: "to start, no card" },
     { value: String(TEACHER_LIMITS.freeStudents), label: "students on Teacher Free" },
     { value: String(TEACHER_LIMITS.premiumStudents), label: "students max on Premium (fair use)" },
-    { value: "0", label: "students need a paid plan" },
+    { value: "$0", label: "for students, always free" },
 ];
 
 export function TeacherStats() {
@@ -81,7 +81,7 @@ export function TeacherForStudents() {
     return (
         <section aria-labelledby="tmk-students">
             <Card className="tmk-students">
-                <div className="tmk-intro"><h2 id="tmk-students">For students</h2><p className="tmk-lede">Your teacher can only see what you agree to share. You stay in control.</p></div>
+                <div className="tmk-intro"><h2 id="tmk-students">Always free for students</h2><p className="tmk-lede">Students never pay. Any free or Pro account can join any teacher with a code, switch teachers or leave at any time. Your teacher only sees what you agree to share.</p></div>
                 <div className="tmk-cols">
                     <div>
                         <h3><Eye size={16} aria-hidden="true" /> What is shared</h3>
@@ -92,16 +92,17 @@ export function TeacherForStudents() {
                         </ul>
                     </div>
                     <div>
-                        <h3><LogOut size={16} aria-hidden="true" /> How to leave</h3>
+                        <h3><LogOut size={16} aria-hidden="true" /> Join, switch or leave</h3>
                         <ul className="tmk-checks">
-                            <li><Check size={16} aria-hidden="true" />Leave from the classroom page at any time</li>
+                            <li><Check size={16} aria-hidden="true" />Join any teacher for free with their code; one teacher at a time</li>
+                            <li><Check size={16} aria-hidden="true" />Switch teacher or leave from the classroom page at any time</li>
                             <li><Check size={16} aria-hidden="true" />Choose to delete what you already shared</li>
                             <li><Check size={16} aria-hidden="true" />Your own practice history is never deleted</li>
                         </ul>
                     </div>
                 </div>
                 <p className="tmk-note">Challenge results always go to your teacher, even if general sharing is off. You are told before you start a challenge.</p>
-                <div><KeyLink href="/classroom/" variant="secondary">Join with a code</KeyLink></div>
+                <div><KeyLink href="/classroom/" variant="secondary">Join a teacher with a code</KeyLink></div>
             </Card>
         </section>
     );
