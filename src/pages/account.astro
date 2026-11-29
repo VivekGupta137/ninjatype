@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import AccountPanel from "@/components/account/AccountPanel";
+import TextLink from "@/components/ui/TextLink";
 import "../styles/account.css";
 import { Chip } from "@heroui/react";
 
@@ -24,6 +25,11 @@ const canonicalURL = new URL("/account/", Astro.site || Astro.url.origin).href;
                 <p class="acct-lede">Sign in to sync your practice across devices and manage Pro. Typing tests, lessons and races never need an account.</p>
             </section>
             <AccountPanel client:only="react" />
+            <section class="acct-contact" aria-labelledby="acct-contact-title">
+                <h2 id="acct-contact-title">Facing issues?</h2>
+                <p class="acct-note">Contact support at <TextLink href="mailto:support@ninjatype.com">support@ninjatype.com</TextLink>.</p>
+                <p class="acct-note">For marketing and partnerships, email <TextLink href="mailto:marketing@ninjatype.com">marketing@ninjatype.com</TextLink>.</p>
+            </section>
         </main>
         <Footer />
     </div>

@@ -16,6 +16,7 @@ const json = (body: unknown, status = 200, headers: HeadersInit = {}) =>
 function missingAdvertiserMigration(error: unknown): string | undefined {
     if (!(error instanceof Error)) return;
     if (/no such column: (?:ad_order\.)?(?:provider_subscription_id|billing_status|billing_period_end|billing_event_at|cancel_at_period_end)\b/i.test(error.message)) return "0007";
+    if (/no such column: (?:ad_order\.)?order_id\b/i.test(error.message)) return "0008";
     const table = /no such table:\s*(?:main\.)?(ad_order|advertiser_access)\b/i.exec(error.message)?.[1];
     return table === "ad_order" ? "0005" : table === "advertiser_access" ? "0006" : undefined;
 }
@@ -53,20 +54,21 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
             if (!await hasAdvertiserAccess(client, session.user.id)) return json({ error: "Enable advertiser features to continue." }, 403);
             if (pathname === "/api/advertiser" && request.method === "GET") return json({ orders: await getOrders(client, session.user.id) });
             if (request.method !== "POST") return json({ error: "Not found" }, 404);
-            const body = (await request.json().catch(() => ({}))) as { kind?: unknown; details?: Record<string, string>; term?: unknown; paymentId?: string; subscriptionId?: string };
+            const body = (await request.json().catch(() => ({}))) as { kind?: unknown; details?: Record<string, string>; term?: unknown; paymentId?: string; subscriptionId?: string; orderId?: string };
+            if (body.orderId !== undefined && (typeof body.orderId !== "string" || !/^[a-f0-9-]{32,36}$/i.test(body.orderId))) return json({ error: "Invalid order ID" }, 400);
             if (pathname === "/api/advertiser") {
                 const res = await saveOrder(client, session.user.id, body);
                 return res.ok ? json({ order: res.order }) : json({ error: res.error, fields: res.fields }, res.status);
             }
             if (pathname === "/api/advertiser/submit") {
-                const res = await submitOrder(client, session.user.id, body.kind);
+                const res = await submitOrder(client, session.user.id, body.kind, body.orderId);
                 return res.ok ? json({ order: res.order }) : json({ error: res.error }, res.status);
             }
             if (pathname === "/api/advertiser/checkout") {
                 if (!isOrderKind(body.kind)) return json({ error: "Unknown order type" }, 400);
                 if (!adBillingConfigured(env, body.kind)) return json({ error: "Payments are not open yet" }, 503);
                 try {
-                    const url = await createAdCheckout(env, client, session.user, body.kind, `${new URL(env.BETTER_AUTH_URL).origin}/advertise/?ad_kind=${body.kind}`);
+                    const url = await createAdCheckout(env, client, session.user, body.kind, `${new URL(env.BETTER_AUTH_URL).origin}/advertise/?ad_kind=${body.kind}`, body.orderId);
                     return url ? json({ url }) : json({ error: "Save your details first, or this order is already paid" }, 409);
                 } catch (e) {
                     if (missingAdvertiserMigration(e)) throw e;

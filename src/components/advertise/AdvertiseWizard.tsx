@@ -165,7 +165,7 @@ const FIELDS: { key: keyof AdvertiserDetails; label: string; placeholder: string
 ];
 
 /** Step 2: the brand details that will appear on the site, saved to the advertiser account. */
-function DetailsStep({ initial, kind, termId, email, preview, onBack, onSaved }: { initial: AdvertiserDetails; kind: OrderKind; termId: TermId | null; email: string; preview: boolean; onBack: () => void; onSaved: (rec: AdvertiserRecord) => void }) {
+function DetailsStep({ initial, kind, orderId, termId, email, preview, onBack, onSaved }: { initial: AdvertiserDetails; kind: OrderKind; orderId?: string; termId: TermId | null; email: string; preview: boolean; onBack: () => void; onSaved: (rec: AdvertiserRecord) => void }) {
     const [d, setD] = useState<AdvertiserDetails>(initial);
     const [errors, setErrors] = useState<DetailsErrors>({});
     const [error, setError] = useState<string | null>(null);
@@ -180,7 +180,7 @@ function DetailsStep({ initial, kind, termId, email, preview, onBack, onSaved }:
         setBusy(true);
         setError(null);
         try {
-            onSaved(await saveOrder(kind, clean, termId));
+            onSaved(await saveOrder(kind, clean, termId, orderId));
         } catch (e) {
             if (e instanceof ServerFieldError) setErrors(e.fields as DetailsErrors);
             setError(e instanceof Error ? e.message : "Could not save your details. Try again.");
@@ -225,7 +225,7 @@ function PaymentStep({ rec, onBack, paymentUnconfirmed, children }: { rec: Adver
     const pay = async () => {
         setBusy(true);
         setError(null);
-        try { window.location.href = await orderCheckoutUrl(rec.kind); } catch (e) { setError(e instanceof Error ? e.message : "Could not open the payment page."); setBusy(false); }
+        try { window.location.href = await orderCheckoutUrl(rec.kind, rec.id); } catch (e) { setError(e instanceof Error ? e.message : "Could not open the payment page."); setBusy(false); }
     };
 
     return <>
@@ -272,7 +272,7 @@ function PreviewPanel({ rec, onEdit, onSubmitted }: { rec: AdvertiserRecord; onE
     const [error, setError] = useState<string | null>(null);
     const submit = async () => {
         setBusy(true); setError(null);
-        try { onSubmitted(await submitOrder(rec.kind)); void refreshAccount(); }
+        try { onSubmitted(await submitOrder(rec.kind, rec.id)); void refreshAccount(); }
         catch (e) { setError(e instanceof Error ? e.message : "Could not submit your order."); }
         finally { setBusy(false); }
     };
@@ -307,7 +307,7 @@ function StatusPanel({ rec, onClose }: { rec: AdvertiserRecord; onClose: () => v
 }
 
 /** Account → details → payment → private preview, for either type of order. */
-export default function AdvertiseWizard({ kind, termId, deal, price, paymentId, edit, onClose }: { kind: OrderKind; termId: TermId | null; deal: boolean; price: number; paymentId: string | null; edit: boolean; onClose: () => void }) {
+export default function AdvertiseWizard({ kind, termId, deal, price, paymentId, edit, orderId, buyReview, onClose }: { kind: OrderKind; termId: TermId | null; deal: boolean; price: number; paymentId: string | null; edit: boolean; orderId: string | null; buyReview: boolean; onClose: () => void }) {
     const account = useStore($account);
     const [step, setStep] = useState<Step | null>(null);
     const [rec, setRec] = useState<AdvertiserRecord | null | undefined>(undefined);
@@ -318,10 +318,20 @@ export default function AdvertiseWizard({ kind, termId, deal, price, paymentId, 
     const hasAccess = account.status === "in" && !!account.advertiser;
     const load = useCallback(async () => {
         try {
+            const selectOrder = async () => {
+                const orders = (await fetchOrders()).filter(o => o.kind === kind);
+                if (orderId) {
+                    const selected = orders.find(o => o.id === orderId);
+                    if (!selected) throw new Error("This order was not found in your account.");
+                    return selected;
+                }
+                if (paymentId && orders.length > 1) throw new Error("Open the corresponding order from your advertiser profile to check its status.");
+                return (buyReview ? orders.find(o => o.status === "pending_payment") : orders[0]) ?? null;
+            };
             if (paymentId) {
                 for (let attempt = 0; attempt < 5; attempt++) {
                     await confirmOrderPayment(paymentId);
-                    const order = (await fetchOrders()).find(o => o.kind === kind) ?? null;
+                    const order = await selectOrder();
                     if (order && order.status !== "pending_payment") {
                         setRec(order); setPhase("idle"); setStep(4); history.replaceState(null, "", window.location.pathname); void refreshAccount(); return;
                     }
@@ -329,11 +339,11 @@ export default function AdvertiseWizard({ kind, termId, deal, price, paymentId, 
                 }
                 setPhase("failed");
             }
-            const order = (await fetchOrders()).find(o => o.kind === kind) ?? null;
+            const order = await selectOrder();
             const editPreview = edit && (order?.status === "paid" || order?.status === "changes_requested");
             setRec(order); setStep(order && order.status !== "pending_payment" ? (editPreview ? 2 : 4) : order?.checkoutLocked ? 3 : 2);
         } catch (e) { setLoadError(e instanceof Error ? e.message : "Could not load your order."); setPhase("failed"); }
-    }, [paymentId, kind, edit]);
+    }, [paymentId, kind, edit, orderId, buyReview]);
     useEffect(() => { if (hasAccess && !started.current) { started.current = true; void load(); } }, [hasAccess, load]);
 
     if (account.status === "error") return <Modal.Body className="adv-wiz-body"><ErrorAlert message={account.message} /></Modal.Body>;
@@ -353,7 +363,7 @@ export default function AdvertiseWizard({ kind, termId, deal, price, paymentId, 
         {overview}
         {current === 1 && <AccountStep signedInEmail={account.status === "in" ? account.user.email : undefined} />}
         {current === 2 && account.status === "in" && <>
-            <DetailsStep key={rec?.brand ?? "new"} initial={rec ?? { ...EMPTY_DETAILS, contactEmail: account.user.email }} kind={kind} termId={effectiveTerm} email={account.user.email} preview={preview} onBack={preview ? () => setStep(4) : onClose} onSaved={r => { setRec(r); setStep(preview ? 4 : 3); void refreshAccount(); }} />
+            <DetailsStep key={rec?.id ?? "new"} orderId={rec?.id} initial={rec ?? { ...EMPTY_DETAILS, contactEmail: account.user.email }} kind={kind} termId={effectiveTerm} email={account.user.email} preview={preview} onBack={preview ? () => setStep(4) : onClose} onSaved={r => { setRec(r); setStep(preview ? 4 : 3); void refreshAccount(); }} />
             {!preview && <p className="adv-wiz-switch"><KeyButton size="sm" variant="ghost" onPress={() => { void signOut().then(async () => { started.current = false; setRec(undefined); setStep(1); await refreshAccount(); }); }}><LogOut size={14} aria-hidden="true" />Use a different account</KeyButton></p>}
         </>}
         {current === 4 && rec && preview && <PreviewPanel rec={rec} onEdit={() => setStep(2)} onSubmitted={setRec} />}

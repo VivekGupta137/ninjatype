@@ -161,7 +161,7 @@ function Mock({ id }: { id: string }) {
 export default function AdvertiseContent({ stats }: { stats: { last30daysVisitors: number; last30daysPageViews: number } }) {
     const [data, setData] = useState(stats);
     const account = useStore($account);
-    const [order, setOrder] = useState<{ kind: OrderKind; term: Term | null; paymentId: string | null; edit: boolean } | null>(null);
+    const [order, setOrder] = useState<{ kind: OrderKind; term: Term | null; paymentId: string | null; edit: boolean; orderId: string | null; buyReview: boolean } | null>(null);
     const wizard = useOverlayState({ onOpenChange: open => { if (!open) setOrder(null); } });
 
     useEffect(() => {
@@ -170,7 +170,7 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
         }).catch(() => {});
     }, []);
 
-    const openOrder = (kind: OrderKind, term: Term | null, paymentId: string | null = null, edit = false) => { setOrder({ kind, term, paymentId, edit }); wizard.open(); };
+    const openOrder = (kind: OrderKind, term: Term | null, paymentId: string | null = null, edit = false, orderId: string | null = null, buyReview = false) => { setOrder({ kind, term, paymentId, edit, orderId, buyReview }); wizard.open(); };
 
     // Dodo sends the customer back to /advertise/?payment_id=...: reopen the purchase flow to confirm it.
     useEffect(() => {
@@ -178,11 +178,13 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
         const kind = params.get("ad_kind") === "review" ? "review" : "sponsorship";
         const subscriptionId = params.get("subscription_id");
         const paymentId = params.get("payment_id");
-        if (kind === "sponsorship" && subscriptionId && /^sub_\w+$/.test(subscriptionId)) openOrder(kind, null, subscriptionId);
-        else if (paymentId && /^pay_\w+$/.test(paymentId)) openOrder(kind, null, paymentId);
+        const orderId = params.get("order");
+        if (kind === "sponsorship" && subscriptionId && /^sub_\w+$/.test(subscriptionId)) openOrder(kind, null, subscriptionId, false, orderId);
+        else if (paymentId && /^pay_\w+$/.test(paymentId)) openOrder(kind, null, paymentId, false, orderId);
         else {
             const manage = params.get("manage");
-            if (isOrderKind(manage)) openOrder(manage, null, null, params.get("edit") === "1");
+            if (isOrderKind(manage)) openOrder(manage, null, null, params.get("edit") === "1", orderId);
+            else if (params.get("buy") === "review") openOrder("review", null, null, false, null, true);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -331,7 +333,7 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
                                     <span className="adv-price-now">{formatAdPrice(blogPrice)}</span><small> USD</small>
                                 </p>
                                 <p className="adv-meta mb-2">One time · no subscription</p>
-                                <KeyButton variant="primary" onPress={() => openOrder("review", null)}>Buy now</KeyButton>
+                                <KeyButton variant="primary" onPress={() => openOrder("review", null, null, false, null, true)}>Buy review</KeyButton>
                             </div>
                         </div>
                     </Card.Content>
@@ -383,7 +385,7 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
                                 <Modal.Heading>{order?.kind === "review" ? "Sponsored blog review" : "Your sponsorship"}</Modal.Heading>
                                 <p className="adv-modal-sub">Enable advertiser features, add your details and submit your private preview for review.</p>
                             </Modal.Header>
-                            {order && <AdvertiseWizard kind={order.kind} termId={order.term?.id ?? null} deal={dealActive} price={order.kind === "review" ? blogPrice : order.term ? priceOf(order.term) : 0} paymentId={order.paymentId} edit={order.edit} onClose={wizard.close} />}
+                            {order && <AdvertiseWizard kind={order.kind} termId={order.term?.id ?? null} deal={dealActive} price={order.kind === "review" ? blogPrice : order.term ? priceOf(order.term) : 0} paymentId={order.paymentId} edit={order.edit} orderId={order.orderId} buyReview={order.buyReview} onClose={wizard.close} />}
                         </Modal.Dialog>
                     </Modal.Container>
                 </Modal.Backdrop>

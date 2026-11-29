@@ -7,7 +7,7 @@ import type { AdvertiserDetails, AdvertiserStatus } from "./advertiserForm";
 import type { OrderKind, TermId } from "./adPlans";
 
 export interface AdvertiserSummary { brand: string; orders: Partial<Record<OrderKind, AdvertiserStatus>> }
-export interface AdvertiserRecord extends AdvertiserDetails { kind: OrderKind; term: TermId | null; priceUsd: number; deal: boolean; status: AdvertiserStatus; reviewNote: string | null; checkoutLocked: boolean; paidAt: string | null; billingStatus: string | null; billingPeriodEnd: string | null; cancelAtPeriodEnd: boolean }
+export interface AdvertiserRecord extends AdvertiserDetails { id: string; kind: OrderKind; term: TermId | null; priceUsd: number; deal: boolean; status: AdvertiserStatus; reviewNote: string | null; checkoutLocked: boolean; paidAt: string | null; billingStatus: string | null; billingPeriodEnd: string | null; cancelAtPeriodEnd: boolean }
 export interface Me { user: AccountUser | null; advertiser?: AdvertiserSummary | null; pro: boolean; proUntil?: string | null; source?: "dodo" | "grant" | null }
 
 /** Astro's dev server only forwards proxied API paths that end in "/"; the vite proxy strips it again. */
@@ -122,21 +122,21 @@ export async function fetchOrders(): Promise<AdvertiserRecord[]> {
     }
     return ((await res.json()) as { orders: AdvertiserRecord[] }).orders;
 }
-export async function saveOrder(kind: OrderKind, details: AdvertiserDetails, term: TermId | null): Promise<AdvertiserRecord> {
-    const res = await postJson("/api/advertiser", { kind, details, term });
+export async function saveOrder(kind: OrderKind, details: AdvertiserDetails, term: TermId | null, orderId?: string): Promise<AdvertiserRecord> {
+    const res = await postJson("/api/advertiser", { kind, details, term, orderId });
     const data = (await res.json().catch(() => ({}))) as { order?: AdvertiserRecord; error?: string; fields?: Record<string, string> };
     if (res.ok && data.order) return data.order;
     if (data.fields) throw new FieldError(data.error ?? "Check the highlighted fields.", data.fields);
     throw new Error(data.error ?? "Could not save your details. Try again.");
 }
-export async function submitOrder(kind: OrderKind): Promise<AdvertiserRecord> {
-    const res = await postJson("/api/advertiser/submit", { kind });
+export async function submitOrder(kind: OrderKind, orderId: string): Promise<AdvertiserRecord> {
+    const res = await postJson("/api/advertiser/submit", { kind, orderId });
     const data = (await res.json().catch(() => ({}))) as { order?: AdvertiserRecord; error?: string };
     if (res.ok && data.order) return data.order;
     throw new Error(data.error ?? "Could not submit for review. Try again.");
 }
-export async function orderCheckoutUrl(kind: OrderKind): Promise<string> {
-    const res = await postJson("/api/advertiser/checkout", { kind });
+export async function orderCheckoutUrl(kind: OrderKind, orderId: string): Promise<string> {
+    const res = await postJson("/api/advertiser/checkout", { kind, orderId });
     if (res.status === 503) {
         const data = await res.json().catch(() => ({})) as { error?: string };
         throw new Error(data.error === "Payments are not open yet" ? "Online payment is not open yet. Please contact us if you have questions." : data.error ?? "Checkout is unavailable. Please contact us before trying another payment.");

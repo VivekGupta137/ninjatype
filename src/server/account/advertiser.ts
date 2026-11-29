@@ -5,6 +5,7 @@ import { dodo } from "./dodo";
 import type { Env } from "./env";
 
 export interface AdvertiserRecord extends AdvertiserDetails {
+    id: string;
     kind: OrderKind;
     term: TermId | null;
     priceUsd: number;
@@ -25,7 +26,7 @@ export const adBillingConfigured = (env: Env, kind: OrderKind) =>
 
 function toRecord(row: Record<string, unknown>): AdvertiserRecord {
     return {
-        kind: row.kind as OrderKind, brand: String(row.brand), logoUrl: String(row.logo_url), websiteUrl: String(row.website_url), landingUrl: String(row.landing_url),
+        id: String(row.order_id), kind: row.kind as OrderKind, brand: String(row.brand), logoUrl: String(row.logo_url), websiteUrl: String(row.website_url), landingUrl: String(row.landing_url),
         description: String(row.description), contactEmail: String(row.contact_email),
         term: (row.term as TermId | null) ?? null, priceUsd: Number(row.price_usd), deal: Number(row.deal) === 1,
         status: row.status as AdvertiserStatus, reviewNote: (row.review_note as string | null) ?? null, checkoutLocked: !!row.checkout_token, paidAt: row.paid_at ? new Date(Number(row.paid_at)).toISOString() : null,
@@ -36,10 +37,15 @@ function toRecord(row: Record<string, unknown>): AdvertiserRecord {
 }
 
 export async function getOrders(client: Client, userId: string): Promise<AdvertiserRecord[]> {
-    const rs = await client.execute({ sql: `select * from ad_order where user_id = ? order by created_at, kind`, args: [userId] });
+    const rs = await client.execute({ sql: `select * from ad_order where user_id = ? order by created_at desc, order_id desc`, args: [userId] });
     return rs.rows.map(r => toRecord(r as unknown as Record<string, unknown>));
 }
-const getOrder = async (client: Client, userId: string, kind: OrderKind) => (await getOrders(client, userId)).find(o => o.kind === kind) ?? null;
+async function getOrder(client: Client, userId: string, kind: OrderKind, id?: string, draftOnly = false) {
+    const result = await client.execute({ sql: `select * from ad_order where user_id = ? and kind = ?
+        and (? is null or order_id = ?) and (? = 0 or status = 'pending_payment') limit 2`,
+        args: [userId, kind, id ?? null, id ?? null, Number(draftOnly)] });
+    return result.rows.length === 1 ? toRecord(result.rows[0] as unknown as Record<string, unknown>) : null;
+}
 
 type Fail = { ok: false; status: number; error: string; fields?: Record<string, string> };
 
@@ -47,10 +53,11 @@ type Fail = { ok: false; status: number; error: string; fields?: Record<string, 
  * Creates or updates an order's details. Before payment the plan and price follow the request; after payment (preview mode)
  * only the details change. Submitted, active and rejected orders are locked.
  */
-export async function saveOrder(client: Client, userId: string, body: { kind?: unknown; details?: Partial<AdvertiserDetails>; term?: unknown }, now = Date.now()): Promise<{ ok: true; order: AdvertiserRecord } | Fail> {
+export async function saveOrder(client: Client, userId: string, body: { kind?: unknown; details?: Partial<AdvertiserDetails>; term?: unknown; orderId?: string }, now = Date.now()): Promise<{ ok: true; order: AdvertiserRecord } | Fail> {
     if (!isOrderKind(body.kind)) return { ok: false, status: 400, error: "Unknown order type." };
     const kind = body.kind;
-    const existing = await getOrder(client, userId, kind);
+    const existing = await getOrder(client, userId, kind, body.orderId, kind === "review" && !body.orderId);
+    if (body.orderId && !existing) return { ok: false, status: 404, error: "Order not found." };
     if (existing && !EDITABLE.includes(existing.status)) return { ok: false, status: 409, error: "This order is locked. Email us to change it." };
     const term = kind === "review" ? null : body.term;
     if (kind === "sponsorship" && !isTermId(term)) return { ok: false, status: 400, error: "Pick a plan length." };
@@ -63,21 +70,30 @@ export async function saveOrder(client: Client, userId: string, body: { kind?: u
     const deal = paid ? existing!.deal : isDealActive(now);
     const price = paid ? existing!.priceUsd : kind === "review" ? reviewPrice(now) : priceFor(termById(term as TermId), now);
     const savedTerm = paid ? existing!.term : (term as TermId | null);
-    const saved = await client.execute({
-        sql: `insert into ad_order (user_id, kind, brand, logo_url, website_url, landing_url, description, contact_email, term, price_usd, deal, status, created_at, updated_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_payment', ?, ?)
-              on conflict (user_id, kind) do update set brand = excluded.brand, logo_url = excluded.logo_url, website_url = excluded.website_url, landing_url = excluded.landing_url, description = excluded.description, contact_email = excluded.contact_email, term = case when ad_order.status = 'pending_payment' then excluded.term else ad_order.term end, price_usd = case when ad_order.status = 'pending_payment' then excluded.price_usd else ad_order.price_usd end, deal = case when ad_order.status = 'pending_payment' then excluded.deal else ad_order.deal end, updated_at = excluded.updated_at where ad_order.status in ('pending_payment', 'paid', 'changes_requested') and (ad_order.status != 'pending_payment' or ad_order.checkout_token is null)`,
-        args: [userId, kind, clean.brand, clean.logoUrl, clean.websiteUrl, clean.landingUrl, clean.description, clean.contactEmail, savedTerm, price, deal ? 1 : 0, now, now],
+    const id = existing?.id ?? crypto.randomUUID();
+    const saved = existing ? await client.execute({
+        sql: `update ad_order set brand = ?, logo_url = ?, website_url = ?, landing_url = ?, description = ?, contact_email = ?,
+              term = ?, price_usd = ?, deal = ?, updated_at = ? where order_id = ? and user_id = ? and status = ?
+              and (status != 'pending_payment' or checkout_token is null)`,
+        args: [clean.brand, clean.logoUrl, clean.websiteUrl, clean.landingUrl, clean.description, clean.contactEmail, savedTerm, price, deal ? 1 : 0, now, id, userId, existing.status],
+    }) : await client.execute({
+        sql: `insert into ad_order (order_id, user_id, kind, brand, logo_url, website_url, landing_url, description, contact_email, term, price_usd, deal, status, created_at, updated_at)
+              values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_payment', ?, ?) on conflict do nothing`,
+        args: [id, userId, kind, clean.brand, clean.logoUrl, clean.websiteUrl, clean.landingUrl, clean.description, clean.contactEmail, savedTerm, price, deal ? 1 : 0, now, now],
     });
-    if (!saved.rowsAffected) return { ok: false, status: 409, error: "This order is locked. Contact us if you need to change it." };
-    return { ok: true, order: (await getOrder(client, userId, kind))! };
+    if (!saved.rowsAffected) return { ok: false, status: 409, error: "The order changed. Reopen it to continue." };
+    return { ok: true, order: (await getOrder(client, userId, kind, id))! };
 }
 
-/** Preview mode → submitted: the advertiser sends the order for admin review. Details are locked until the admin responds. */
-export async function submitOrder(client: Client, userId: string, kind: unknown, now = Date.now()): Promise<{ ok: true; order: AdvertiserRecord } | Fail> {
+/** Preview mode → submitted: lock the selected order until an admin responds. */
+export async function submitOrder(client: Client, userId: string, kind: unknown, orderId?: string): Promise<{ ok: true; order: AdvertiserRecord } | Fail> {
     if (!isOrderKind(kind)) return { ok: false, status: 400, error: "Unknown order type." };
-    const rs = await client.execute({ sql: `update ad_order set status = 'submitted', submitted_at = ?, updated_at = ? where user_id = ? and kind = ? and status in ('paid', 'changes_requested')`, args: [now, now, userId, kind] });
-    if (rs.rowsAffected === 0) return { ok: false, status: 409, error: "Only a paid order that is in preview can be submitted." };
-    return { ok: true, order: (await getOrder(client, userId, kind))! };
+    const order = await getOrder(client, userId, kind, orderId);
+    if (!order) return { ok: false, status: 404, error: "Order not found." };
+    const now = Date.now();
+    const rs = await client.execute({ sql: `update ad_order set status = 'submitted', submitted_at = ?, updated_at = ? where user_id = ? and order_id = ? and status in ('paid', 'changes_requested')`, args: [now, now, userId, order.id] });
+    if (!rs.rowsAffected) return { ok: false, status: 409, error: "Only a paid order that is in preview can be submitted." };
+    return { ok: true, order: (await getOrder(client, userId, kind, order.id))! };
 }
 
 type ProductPrice = { type?: string; currency?: string; price?: number; purchasing_power_parity?: boolean; pay_what_you_want?: boolean; trial_period_days?: number; payment_frequency_interval?: string; payment_frequency_count?: number; subscription_period_interval?: string; subscription_period_count?: number };
@@ -111,8 +127,8 @@ export class StaleAdvertiserPriceError extends Error {
 }
 
 /** Dodo checkout uses the saved product: recurring for sponsorship, one-time for a review. */
-export async function createAdCheckout(env: Env, client: Client, user: { id: string; email: string; name?: string | null }, kind: OrderKind, returnUrl: string): Promise<string | null> {
-    const order = await getOrder(client, user.id, kind);
+export async function createAdCheckout(env: Env, client: Client, user: { id: string; email: string; name?: string | null }, kind: OrderKind, returnUrl: string, orderId?: string): Promise<string | null> {
+    const order = await getOrder(client, user.id, kind, orderId, true);
     if (!order || order.status !== "pending_payment") return null;
     // Do not sell a subscription until the database can record its billing events.
     if (kind === "sponsorship") await client.execute("select provider_subscription_id from ad_order limit 0");
@@ -126,22 +142,24 @@ export async function createAdCheckout(env: Env, client: Client, user: { id: str
     }
     // Lock the exact order atomically before creating checkout; reuse the same URL on retries.
     const token = crypto.randomUUID();
-    const locked = await client.execute({ sql: `update ad_order set checkout_token = ? where user_id = ? and kind = ? and status = 'pending_payment' and checkout_token is null and price_usd = ? and deal = ? and term is ?`, args: [token, user.id, kind, order.priceUsd, order.deal ? 1 : 0, order.term] });
+    const locked = await client.execute({ sql: `update ad_order set checkout_token = ? where user_id = ? and order_id = ? and status = 'pending_payment' and checkout_token is null and price_usd = ? and deal = ? and term is ?`, args: [token, user.id, order.id, order.priceUsd, order.deal ? 1 : 0, order.term] });
     if (!locked.rowsAffected) {
-        const rs = await client.execute({ sql: `select checkout_url from ad_order where user_id = ? and kind = ? and status = 'pending_payment'`, args: [user.id, kind] });
+        const rs = await client.execute({ sql: `select checkout_url from ad_order where user_id = ? and order_id = ? and status = 'pending_payment'`, args: [user.id, order.id] });
         if (typeof rs.rows[0]?.checkout_url === "string") return rs.rows[0].checkout_url;
         throw new Error("Checkout is being prepared or needs manual assistance. Contact us before paying again.");
     }
+    const returnTarget = new URL(returnUrl);
+    returnTarget.searchParams.set("order", order.id);
     const session = await dodo(env, "/checkouts", {
         product_cart: [{ product_id: productId, quantity: 1 }],
         customer: { email: user.email, name: order.brand || user.name || user.email },
         billing_currency: "USD",
         feature_flags: { allow_discount_code: false, allow_currency_selection: false },
-        return_url: returnUrl,
+        return_url: returnTarget.href,
         metadata: { user_id: user.id, kind: "advertiser", order_kind: kind, checkout_token: token },
     });
     if (typeof session.checkout_url !== "string") throw new Error("Dodo returned no checkout_url");
-    await client.execute({ sql: `update ad_order set checkout_url = ? where user_id = ? and kind = ? and checkout_token = ?`, args: [session.checkout_url, user.id, kind, token] });
+    await client.execute({ sql: `update ad_order set checkout_url = ? where user_id = ? and order_id = ? and checkout_token = ?`, args: [session.checkout_url, user.id, order.id, token] });
     return session.checkout_url;
 }
 
@@ -253,6 +271,8 @@ export async function enableAdvertiserAccess(client: Client, userId: string, now
 export async function advertiserSummary(client: Client, userId: string): Promise<{ brand: string; orders: Partial<Record<OrderKind, AdvertiserStatus>> } | null> {
     if (!await hasAdvertiserAccess(client, userId)) return null;
     const orders = await getOrders(client, userId);
-    return { brand: orders[0]?.brand ?? "", orders: Object.fromEntries(orders.map(o => [o.kind, o.status])) };
+    const statuses: Partial<Record<OrderKind, AdvertiserStatus>> = {};
+    for (const order of orders) statuses[order.kind] ??= order.status;
+    return { brand: orders[0]?.brand ?? "", orders: statuses };
 }
 export { PREVIEW_MODE };

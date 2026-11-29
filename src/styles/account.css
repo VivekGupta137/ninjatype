@@ -34,23 +34,30 @@
 .acct-form { display: grid; gap: .9rem; }
 .acct-actions { display: flex; gap: .75rem; flex-wrap: wrap; }
 .acct-note { color: var(--sub-text-color); font-size: .85rem; line-height: 1.5; }
+.acct-contact { border-block-start: 1px solid var(--border); padding-block-start: 1rem; overflow-wrap: anywhere; }
+.acct-contact h2 { margin: 0 0 .5rem; font-size: 1.15rem; font-weight: 600; }
+.acct-contact p { margin: .25rem 0; }
 .acct-advertiser { min-inline-size: 0; scroll-margin-block-start: 6rem; }
 .acct-advertiser h2, .acct-advertiser-card h3 { margin: 0; color: var(--text-color); font-weight: 600; }
 .acct-advertiser h2 { font-size: 1.15rem; }
-.acct-advertiser-card { container-type: inline-size; min-inline-size: 0; grid-template-columns: minmax(0, 1fr); }
-/* The global header/footer rules place site landmarks in named grid areas. */
-.acct-advertiser-card-head, .acct-advertiser-card-foot { grid-area: auto; }
-.acct-advertiser-card-head { justify-content: space-between; }
-.acct-advertiser-details { display: grid; margin: 0; font-size: .875rem; border-block: 1px solid var(--border); }
+.acct-advertiser-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; gap: 1rem; max-inline-size: 48rem; }
+.acct-advertiser-card:only-child { max-inline-size: 25rem; }
+.acct-advertiser-card.acct-advertiser-card { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); padding: 1rem; gap: .75rem; }
+.acct-advertiser-card-head { justify-content: space-between; gap: .5rem; }
+.acct-advertiser-card-head > div { min-inline-size: 0; }
+.acct-advertiser-card-head .acct-email { font-size: .85rem; }
+.acct-advertiser-disclosure { border-block: 1px solid var(--border); }
+.acct-advertiser-disclosure .accordion__trigger { min-block-size: 2.5rem; padding: .5rem .25rem; color: var(--text-color); }
+.acct-advertiser-disclosure .accordion__trigger:focus-visible { outline: 2px solid var(--main-color); outline-offset: -2px; }
+.acct-advertiser-disclosure .accordion__body-inner { padding: 0 .25rem .5rem; }
+.acct-advertiser-details { display: grid; margin: 0; font-size: .875rem; }
 .acct-advertiser-details > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; padding-block: .65rem; }
 .acct-advertiser-details > div + div { border-block-start: 1px solid var(--border); }
 .acct-advertiser-details dt { color: var(--sub-text-color); }
 .acct-advertiser-details dd { margin: 0; color: var(--text-color); overflow-wrap: anywhere; }
-.acct-advertiser-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
-.acct-advertiser-card-foot .acct-note { flex: 1 1 18rem; min-inline-size: 0; margin: 0; overflow-wrap: anywhere; }
-@container (min-width: 32rem) {
-    .acct-advertiser-details > div { grid-template-columns: 13rem minmax(0, 1fr); gap: 1rem; }
-}
+/* Reset site footer grid placement inside the card. */
+.acct-advertiser-card-foot { grid-area: auto; display: grid; justify-items: start; gap: .5rem; }
+.acct-advertiser-card-foot .acct-note { margin: 0; overflow-wrap: anywhere; }
 
 /* Card and fields need visible edges on dark themes where --alt-bg-color is close to --bg-color. */
 .acct-card.acct-card {

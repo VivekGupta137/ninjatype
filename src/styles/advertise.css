@@ -196,3 +196,20 @@
     .adv-wiz-label { font-size: .7rem; }
 }
 @media (prefers-reduced-motion: reduce) { .adv-wiz-dot { transition: none; } }
+
+/* Pricing cards: adapt to the card's own width (3 columns get tight around 1024px) */
+.adv-plan { container-type: inline-size; }
+.adv-plan .adv-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .5rem; font-size: clamp(1.9rem, 9cqi, 2.6rem); }
+.adv-plan .adv-price-old { margin: 0; font-size: clamp(.85rem, 4.2cqi, 1rem); flex-basis: 100%; }
+.adv-plan .adv-price-now { font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.adv-plan .adv-meta { flex-wrap: wrap; gap: .2rem .6rem; margin-top: .6rem; }
+.adv-plan .adv-meta > span:not([aria-hidden]) { white-space: nowrap; }
+@container (min-width: 22rem) {
+    .adv-plan .adv-price-old { flex-basis: auto; }
+}
+@container (max-width: 21.99rem) {
+    .adv-plan .adv-meta > span[aria-hidden] { display: none; }
+    .adv-plan .adv-meta > span:first-child { flex-basis: 100%; }
+}
+.adv-plan .card__footer { margin-top: auto; }
+@media (min-width: 801px) and (max-width: 1100px) { .adv-plans { gap: .9rem; } .adv-plan .card__header, .adv-plan .card__content, .adv-plan .card__footer { padding-inline: 1rem; } }

@@ -30,6 +30,7 @@ beforeAll(async () => {
     await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0005_advertiser.sql", import.meta.url), "utf8"));
     await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0006_advertiser_access.sql", import.meta.url), "utf8"));
     await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0007_advertiser_subscriptions.sql", import.meta.url), "utf8"));
+    await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0008_repeat_blog_reviews.sql", import.meta.url), "utf8"));
 });
 afterAll(() => client.close());
 
@@ -386,6 +387,38 @@ test("sponsorship checkout verifies billing cadence and the discounted renewal a
         expect(await checkout()).toBe("https://checkout.example/test");
         expect(sessionCount).toBe(1);
     } finally { globalThis.fetch = fetchBefore; }
+});
+
+
+test("repeat blog purchases preserve earlier reviews and isolate order actions", async () => {
+    const buyer = await signUpCookie("repeat-reviews@example.com");
+    const other = await signUpCookie("repeat-other@example.com");
+    await enableAdvertiser(buyer);
+    await enableAdvertiser(other);
+    const userId = (await buyer.me()).user.id;
+    const post = (u: typeof buyer, path: string, body: object) => u.as(path, { method: "POST", body: JSON.stringify({ kind: "review", ...body }) });
+    const save = async (brand: string) => (await (await post(buyer, "/api/advertiser", { details: { ...details, brand } })).json() as { order: { id: string; status: string } }).order;
+    const settle = async (id: string, token: string) => {
+        await client.execute({ sql: `update ad_order set checkout_token = ? where user_id = ? and order_id = ?`, args: [token, userId, id] });
+        const { markOrderPaid } = await import("./advertiser");
+        expect(await markOrderPaid(client, userId, "review", `pay_${token}`, token)).toBe("applied");
+    };
+
+    const first = await save("First product");
+    await settle(first.id, "first");
+    expect((await post(buyer, "/api/advertiser/submit", { orderId: first.id })).status).toBe(200);
+    const second = await save("Second product");
+    expect(second.id).not.toBe(first.id);
+    expect(second.status).toBe("pending_payment");
+    expect((await save("Second draft")).id).toBe(second.id);
+    expect((await post(other, "/api/advertiser", { orderId: second.id, details })).status).toBe(404);
+    expect((await post(other, "/api/advertiser/submit", { orderId: second.id })).status).toBe(404);
+    expect((await post(buyer, "/api/advertiser", { orderId: first.id, details })).status).toBe(409);
+    await settle(second.id, "second");
+    const { orders } = await (await buyer.as("/api/advertiser")).json() as { orders: unknown[] };
+    expect(orders).toHaveLength(2);
+    expect(orders).toContainEqual(expect.objectContaining({ id: first.id, brand: "First product", status: "submitted" }));
+    expect(orders).toContainEqual(expect.objectContaining({ id: second.id, brand: "Second draft", status: "paid" }));
 });
 
 test("advertiser confirm: only a succeeded payment that carries this user's advertiser metadata", async () => {

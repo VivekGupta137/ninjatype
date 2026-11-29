@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Card, Chip } from "@heroui/react";
+import { Accordion, Card, Chip } from "@heroui/react";
+import { ChevronDown } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
 import { fetchOrders, type AdvertiserRecord } from "@/lib/accountApi";
@@ -28,17 +29,31 @@ export function AdvertiserOrderCard({ order }: { order: AdvertiserRecord }) {
     ];
 
     return <Card render={props => <article {...props} />} className="acct-card acct-advertiser-card">
-        <header className="acct-head acct-advertiser-card-head">
-            <h3>{product}</h3>
+        <div className="acct-head acct-advertiser-card-head">
+            <div>
+                <h3>{product}</h3>
+                <p className="acct-email">{order.brand}</p>
+            </div>
             <Chip size="sm" variant="soft" color={status.color}><Chip.Label>{status.label}</Chip.Label></Chip>
-        </header>
-        <dl className="acct-advertiser-details">
-            {fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-        </dl>
+        </div>
+        <Accordion className="acct-advertiser-disclosure">
+            <Accordion.Item>
+                <Accordion.Heading>
+                    <Accordion.Trigger aria-label={`Order details: ${product}`}>Order details<Accordion.Indicator><ChevronDown /></Accordion.Indicator></Accordion.Trigger>
+                </Accordion.Heading>
+                <Accordion.Panel>
+                    <Accordion.Body>
+                        <dl className="acct-advertiser-details">
+                            {fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                        </dl>
+                        {order.status === "submitted" && <p className="acct-note">These details are locked while our team reviews them.</p>}
+                    </Accordion.Body>
+                </Accordion.Panel>
+            </Accordion.Item>
+        </Accordion>
         <footer className="acct-advertiser-card-foot">
             {order.status === "changes_requested" && order.reviewNote && <p className="acct-note"><strong>Reviewer note:</strong> {order.reviewNote}</p>}
-            {order.status === "submitted" && <p className="acct-note">These details are locked while our team reviews them.</p>}
-            <KeyLink href={`/advertise/?manage=${order.kind}${canEdit ? "&edit=1" : ""}`} aria-label={`${canEdit ? "Update details" : "View order"}: ${product}`}>
+            <KeyLink size="sm" href={`/advertise/?manage=${order.kind}&order=${order.id}${canEdit ? "&edit=1" : ""}`} aria-label={`${canEdit ? "Update details" : "View order"}: ${product}`}>
                 {canEdit ? "Update details" : "View order"}
             </KeyLink>
         </footer>
@@ -64,6 +79,7 @@ export default function AdvertiserOrders() {
         <div>
             <h2 id="acct-advertiser-title">Advertiser details</h2>
             <p className="acct-note">View the information you saved or sent for review for each order.</p>
+            {orders && orders.length > 0 && <KeyLink size="sm" href="/advertise/?buy=review">{orders.some(order => order.kind === "review" && order.status === "pending_payment") ? "Continue review purchase" : orders.some(order => order.kind === "review") ? "Buy another blog review" : "Buy a blog review"}</KeyLink>}
         </div>
         {error ? <div>
             <p className="acct-note" role="alert">Could not load your advertiser details.</p>
@@ -72,6 +88,8 @@ export default function AdvertiserOrders() {
             : orders.length === 0 ? <Card className="acct-card">
                 <p className="acct-note">You haven’t saved any advertiser details yet.</p>
                 <div className="acct-actions"><KeyLink href="/advertise/">See advertising options</KeyLink></div>
-            </Card> : orders.map(order => <AdvertiserOrderCard key={order.kind} order={order} />)}
+            </Card> : <div className="acct-advertiser-grid">
+                {orders.map(order => <AdvertiserOrderCard key={order.id} order={order} />)}
+            </div>}
     </section>;
 }
