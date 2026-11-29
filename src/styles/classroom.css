@@ -1,0 +1,41 @@
+/* Student classroom UI (prefix cls-). Theme variables only; logical properties. */
+.cls-page { max-inline-size: 960px; margin-inline: auto; padding: 1.5rem 1rem 3rem; display: grid; gap: 1.5rem; }
+.cls-hero { display: grid; gap: .25rem; }
+.cls-title { font-size: 1.75rem; font-weight: 700; color: var(--text-color); margin: 0; }
+.cls-card .card__content, .cls-card > div { display: grid; gap: 1rem; }
+.cls-h2 { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; font-size: 1.15rem; font-weight: 600; color: var(--text-color); margin: 0; overflow-wrap: anywhere; }
+.cls-h3 { font-size: .9rem; font-weight: 600; color: var(--text-color); margin: 0; }
+.cls-note { color: var(--sub-text-color); font-size: .85rem; line-height: 1.5; margin: 0; }
+.cls-error { color: var(--error-color); font-size: .85rem; margin: 0; overflow-wrap: anywhere; }
+.cls-ok { color: var(--success-color); font-size: .85rem; margin: 0; }
+.cls-warn { margin: 0; padding: .6rem .8rem; border-radius: 6px; font-size: .85rem; color: var(--text-color); background: color-mix(in srgb, var(--star-yellow) 18%, var(--bg-color)); border: 1px solid color-mix(in srgb, var(--star-yellow) 55%, transparent); }
+.cls-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.cls-actions--end { justify-content: flex-end; }
+.cls-section { display: grid; gap: .6rem; padding-block-start: .75rem; border-block-start: 1px solid color-mix(in srgb, var(--sub-text-color) 25%, transparent); }
+.cls-section .key-group { flex-wrap: wrap; max-inline-size: 100%; }
+.cls-teacher { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; }
+.cls-teacher-name { display: grid; gap: .1rem; min-inline-size: 0; color: var(--text-color); overflow-wrap: anywhere; }
+.cls-join { display: grid; gap: .75rem; }
+.cls-join-form { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.cls-code-field { flex: 1 1 14rem; max-inline-size: 22rem; }
+.cls-code-input { font-family: var(--font-mono, monospace); letter-spacing: .2em; text-transform: uppercase; }
+.cls-preview .card__content, .cls-preview > div { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+.cls-preview-icon { color: var(--main-color); display: inline-flex; }
+.cls-preview-text { flex: 1 1 12rem; min-inline-size: 0; color: var(--text-color); overflow-wrap: anywhere; }
+.cls-switch { padding-block-start: .75rem; border-block-start: 1px solid color-mix(in srgb, var(--sub-text-color) 25%, transparent); }
+.cls-consent { display: grid; gap: .6rem; }
+.cls-consent h3 { font-size: .9rem; font-weight: 600; margin: .25rem 0 0; }
+.cls-consent ul { margin: 0; padding-inline-start: 1.2rem; font-size: .88rem; display: grid; gap: .2rem; }
+.cls-thread { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; max-block-size: 22rem; overflow-y: auto; }
+.cls-msg { display: grid; gap: .15rem; padding: .55rem .8rem; border-radius: 8px; max-inline-size: 90%; background: var(--alt-bg-color); border: 1px solid color-mix(in srgb, var(--sub-text-color) 25%, transparent); }
+.cls-msg[data-author="student"] { justify-self: end; background: color-mix(in srgb, var(--main-color) 12%, var(--bg-color)); }
+.cls-msg-meta { font-size: .72rem; color: var(--sub-text-color); }
+.cls-msg-body { font-size: .9rem; color: var(--text-color); overflow-wrap: anywhere; white-space: pre-wrap; }
+.cls-reply { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.cls-reply-field { flex: 1 1 14rem; }
+.cls-nav-link { display: inline-flex; align-items: center; gap: .4rem; color: inherit; text-decoration: none; }
+.cls-nav-link:hover { color: var(--main-color); }
+.cls-nav-link:focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; }
+.cls-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 480px) { .cls-page { padding-inline: .75rem; } .cls-msg { max-inline-size: 100%; } .cls-actions--end { justify-content: stretch; } }
+@media (prefers-reduced-motion: reduce) { .cls-card * { transition: none !important; animation: none !important; } }

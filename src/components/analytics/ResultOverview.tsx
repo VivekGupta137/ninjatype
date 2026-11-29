@@ -8,6 +8,7 @@ import { personalBestSession } from "@/lib/celebrations";
 import { usePracticeRecommendation } from "@/hooks/usePracticeJourney";
 import ShareResultButton from "@/components/share/ShareResultButton";
 import { practiceShareSnapshot } from "@/lib/shareSession";
+import ShareWithTeacher from "@/components/classroom/ShareWithTeacher";
 import { tr, type LearnLocale } from "@/lib/learnLocale";
 
 /** Small metric card used for the secondary stats. */
@@ -63,6 +64,7 @@ export default function ResultOverview({ session, actions, locale = "en" }: { se
                 <Card.Content>
                     {actions}
                     <ShareResultButton result={practiceShareSnapshot(session)} label={tr(locale, "Share result", "Ergebnis teilen")} />
+                    {locale === "en" && <ShareWithTeacher since={session.timestamp} />}
                 </Card.Content>
             </Card>
         </section>

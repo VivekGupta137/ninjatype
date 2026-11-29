@@ -4,6 +4,7 @@ import type { TimeRange } from "@/store/history";
 import { ArrowRight, History, ListChecks, Trash2 } from "lucide-react";
 import { Card, Chip, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import KeyLink from "@/components/ui/KeyLink";
+import ShareWithTeacher from "@/components/classroom/ShareWithTeacher";
 import HistorySyncControl from "@/components/account/HistorySyncControl";
 import "@/styles/results.css";
 import HistoryFilters from "./HistoryFilters";
@@ -50,6 +51,7 @@ const PerformanceHistoryTable = () => {
                         <Chip size="md" variant="soft"><History size={14} aria-hidden="true" /><Chip.Label>{allSessions.length} {allSessions.length === 1 ? "attempt" : "attempts"} saved</Chip.Label></Chip>
                     )}
                     <HistorySyncControl />
+                    <ShareWithTeacher />
                     <KeyLink href="/" variant="primary">Practice again<ArrowRight size={16} aria-hidden="true" /></KeyLink>
                 </div>
             </header>
