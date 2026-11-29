@@ -34,7 +34,6 @@
 .adv-included { margin-top: 1.25rem; }
 .adv-included h3 { color: var(--text-color); font-size: 1rem; font-weight: 600; margin: 0 0 .75rem; }
 .adv-checks--cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.adv-note { color: var(--sub-text-color); font-size: .78rem; line-height: 1.6; margin: .9rem 0 0; }
 .adv-checks { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .adv-checks li { display: flex; gap: .5rem; align-items: flex-start; color: var(--text-color); font-size: .85rem; }
 .adv-checks svg { color: var(--main-color); flex: none; margin-top: .2rem; }
