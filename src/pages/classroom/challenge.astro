@@ -1,0 +1,21 @@
+---
+import Footer from "@/components/Footer";
+import Header from "@/components/Header.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ChallengeRunner from "@/components/classroom/ChallengeRunner";
+import "../../styles/analytics.css";
+
+const title = "Typing Challenge | NinjaType";
+const description = "Private NinjaType page where students complete a typing challenge set by their teacher and send the result.";
+const canonicalURL = new URL("/classroom/challenge/", Astro.site || Astro.url.origin).href;
+---
+
+<BaseLayout title={title} description={description} canonical={canonicalURL} noindex>
+    <div id="body-container" class="analytics-page">
+        <Header />
+        <main id="main-content">
+            <ChallengeRunner client:only="react" />
+        </main>
+        <Footer />
+    </div>
+</BaseLayout>
