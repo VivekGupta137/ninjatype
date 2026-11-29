@@ -39,7 +39,7 @@ export function AdvertiserOrderCard({ order }: { order: AdvertiserRecord }) {
             </div>
             <Chip size="sm" variant="soft" color={status.color}><Chip.Label>{status.label}</Chip.Label></Chip>
         </div>
-        <p className="acct-advertiser-plan"><span>{plan}</span><span aria-hidden="true">·</span><b>{formatAdPrice(order.priceUsd)}</b><small> USD</small>{order.deal && <Chip size="sm" variant="soft" color="danger"><Chip.Label>Black Friday</Chip.Label></Chip>}</p>
+        <p className="acct-advertiser-plan"><span>{plan}</span><span aria-hidden="true">·</span><b>{formatAdPrice(order.priceUsd)}</b><small> USD</small></p>
         <Accordion className="acct-advertiser-disclosure">
             <Accordion.Item>
                 <Accordion.Heading>

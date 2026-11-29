@@ -42,7 +42,7 @@ function Summary({ kind, termId, price, deal }: { kind: OrderKind; termId: TermI
         <div className="adv-order adv-wiz-order">
             <div>
                 <div className="adv-order-name">{kind === "review" ? "Sponsored blog review" : "Always-visible sponsorship"}</div>
-                <Chip size="sm" variant="soft" color="accent"><Chip.Label>{t ? `Renews ${t.cadence}` : "One time"}{deal ? " · Black Friday" : ""}</Chip.Label></Chip>
+                <Chip size="sm" variant="soft" color="accent"><Chip.Label>{t ? `Renews ${t.cadence}` : "One time"}{deal ? " · Discounted" : ""}</Chip.Label></Chip>
             </div>
             <div className="adv-order-price">{formatAdPrice(price)}<small> USD</small></div>
         </div>

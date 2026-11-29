@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { EMPTY_DETAILS, httpsUrl, validateDetails } from "./advertiserForm";
-import { TERMS, isDealActive, priceFor, windowEnd } from "./adPlans";
+import { TERMS, isDealActive, priceFor } from "./adPlans";
 
 const good = { brand: " Acme ", logoUrl: "https://acme.test/logo.png", websiteUrl: "https://acme.test", landingUrl: "https://acme.test/ninja", description: "Mechanical keyboards.", contactEmail: "ads@acme.test" };
 
@@ -15,12 +15,8 @@ test("validateDetails reports every bad field and trims good ones", () => {
     expect(validateDetails({ ...good, description: "x".repeat(141) }).errors.description).toBeDefined();
 });
 
-test("deal pricing follows the campaign window", () => {
+test("discounted prices are the standing prices", () => {
     const year = TERMS.find(t => t.id === "year")!;
-    const during = new Date("2026-12-01T00:00:00-08:00").getTime();
-    const after = new Date("2026-12-10T00:00:00-08:00").getTime();
-    expect(isDealActive(during)).toBe(true);
-    expect(priceFor(year, during)).toBe(499.75);
-    expect(windowEnd(after)).toBeNull();
-    expect(priceFor(year, after)).toBe(1999);
+    expect(isDealActive(new Date("2027-06-01T00:00:00Z").getTime())).toBe(true);
+    expect(priceFor(year)).toBe(499.75);
 });

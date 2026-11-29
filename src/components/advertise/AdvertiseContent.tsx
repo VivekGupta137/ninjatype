@@ -6,52 +6,16 @@ import AdvertiseWizard from "./AdvertiseWizard";
 import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
 import YouTubeEmbed from "@/components/ui/YouTubeEmbed";
-import { FIRST_WINDOW_LAST_MS, formatAdPrice, REVIEW, TERMS, isOrderKind, windowEnd, type OrderKind, type Term } from "@/lib/adPlans";
+import { formatAdPrice, REVIEW, TERMS, isOrderKind, type OrderKind, type Term } from "@/lib/adPlans";
 import { useStore } from "@nanostores/react";
 import { $account } from "@/store/account";
 
-const dealDate = (end: number) => new Date(end - 1).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Los_Angeles" });
 const perMonth = (t: Term, price = t.price) => price / t.months;
 const saving = (t: Term, deal: boolean) => {
     const p = (x: Term) => perMonth(x, deal ? x.price : x.regular);
     return Math.round((1 - p(t) / p(TERMS[0])) * 100);
 };
 const dealOff = (t: Term) => Math.round((1 - t.price / t.regular) * 100);
-
-/** Current deal window, set after mount so server and client markup match. */
-function useDealClock() {
-    const [now, setNow] = useState<number | null>(null);
-    useEffect(() => {
-        setNow(Date.now());
-        const id = setInterval(() => setNow(Date.now()), 1000);
-        return () => clearInterval(id);
-    }, []);
-    const end = now === null ? windowEnd(FIRST_WINDOW_LAST_MS) : windowEnd(now);
-    return { active: end !== null, end, left: end === null || now === null ? null : Math.max(0, end - now) };
-}
-
-/** Ticking days / hours / minutes / seconds tiles. Shows placeholders until mounted so server and client markup match. */
-function Countdown({ left }: { left: number | null }) {
-    const t = left === null ? null : Math.floor(left / 1000);
-    const vals = t === null ? null : [Math.floor(t / 86400), Math.floor(t / 3600) % 24, Math.floor(t / 60) % 60, t % 60];
-    const units = ["days", "hrs", "min", "sec"];
-    return (
-        <div className="adv-countdown" role="timer" aria-label={vals ? `${vals[0]} days, ${vals[1]} hours, ${vals[2]} minutes left` : "Time left"}>
-            {units.map((u, i) => (
-                <div key={u} className="adv-cd-unit">
-                    <b aria-hidden="true">{vals ? String(vals[i]).padStart(2, "0") : "--"}</b>
-                    <small>{u}</small>
-                </div>
-            ))}
-        </div>
-    );
-}
-
-/** Date-based: names the last day of the current 3-day window. */
-function DealEnds({ end }: { end: number | null }) {
-    if (end === null) return null;
-    return <span className="adv-deal-ends">Ends {dealDate(end)} · 11:59 PM PT</span>;
-}
 
 const SHARED_NOTE = "Each ad space is shared by all current sponsors and shows one sponsor at a time, in rotation. We don't disclose or cap the number of sponsors in a space.";
 const TERMS_URL = "/advertisement-tnc.txt";
@@ -189,22 +153,12 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const { active: dealActive, end: dealEnd, left: dealLeft } = useDealClock();
+    const dealActive = true; // discounted prices are the standing prices
     const blogPrice = dealActive ? BLOG_PRICE : BLOG_REGULAR;
     const priceOf = (t: Term) => (dealActive ? t.price : t.regular);
 
     return (
         <>
-            {dealActive && (
-                <aside id="blackfriday" className="adv-deal-banner" aria-label="Black Friday deal">
-                    <div className="adv-deal-text">
-                        <Chip size="sm" color="danger" variant="primary">Black Friday deal</Chip>
-                        <p><b>Up to 75% off every sponsorship plan</b> · next 3 days only</p>
-                    </div>
-                    <Countdown left={dealLeft} />
-                    <KeyLink size="sm" variant="primary" href="#pricing">See deal prices</KeyLink>
-                </aside>
-            )}
             <section className="adv-hero">
                 <div className="adv-hero-text">
                 <Chip size="sm" variant="soft">For publishers &amp; marketing teams</Chip>
@@ -263,16 +217,6 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
                 <div className="adv-intro">
                     <h2 id="packs-title">Pricing</h2>
                     <p className="adv-lede">Pick a length. Both placements are included, and longer plans cost less per month.</p>
-                    {dealActive && (
-                        <div className="adv-deal-note">
-                            <div className="adv-deal-note-text">
-                                <Chip size="sm" color="danger" variant="primary">Black Friday</Chip>
-                                <p><b>Deal prices valid for the next 3 days only.</b></p>
-                                <DealEnds end={dealEnd} />
-                            </div>
-                            <Countdown left={dealLeft} />
-                        </div>
-                    )}
                 </div>
                 <div className="adv-plans">
                     {TERMS.map(t => {
@@ -283,7 +227,7 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
                                 <Card.Header>
                                     <div className="flex items-center justify-between gap-3 flex-wrap">
                                         <Card.Title>{t.label}</Card.Title>
-                                        {dealActive ? <Chip size="sm" color="danger" variant="soft">Black Friday −{dealOff(t)}%</Chip> : best ? <Chip size="sm" variant="primary" color="accent">Best value</Chip> : off > 0 ? <Chip size="sm" color="success" variant="soft">Save {off}%</Chip> : <Chip size="sm" variant="soft">No commitment</Chip>}
+                                        {dealActive ? <Chip size="sm" color="danger" variant="soft">−{dealOff(t)}%</Chip> : best ? <Chip size="sm" variant="primary" color="accent">Best value</Chip> : off > 0 ? <Chip size="sm" color="success" variant="soft">Save {off}%</Chip> : <Chip size="sm" variant="soft">No commitment</Chip>}
                                     </div>
                                 </Card.Header>
                                 <Card.Content>
@@ -321,7 +265,7 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
                             <div className="adv-blog-main">
                                 <div className="flex items-center flex-wrap gap-2">
                                     <Chip size="sm" variant="soft" className="self-start">One-time · Standalone or add-on</Chip>
-                                    {dealActive && <Chip size="sm" color="danger" variant="soft">Black Friday −{Math.round((1 - BLOG_PRICE / BLOG_REGULAR) * 100)}%</Chip>}
+                                    {dealActive && <Chip size="sm" color="danger" variant="soft">−{Math.round((1 - BLOG_PRICE / BLOG_REGULAR) * 100)}%</Chip>}
                                 </div>
                                 <h2 id="blog-title">Sponsored blog review</h2>
                                 <p className="adv-lede">An honest, hands-on review of your product, published on the NinjaType blog. Buy it on its own or add it to the always-visible sponsorship.</p>

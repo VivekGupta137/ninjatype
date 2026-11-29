@@ -40,7 +40,7 @@
 .adv-checks svg { color: var(--main-color); flex: none; margin-top: .2rem; }
 .adv-price { color: var(--text-color); font-size: 2rem; font-weight: 600; line-height: 1.1; margin: 0; }
 .adv-price small { font-size: .8rem; color: var(--sub-text-color); font-weight: 400; }
-.adv-price-old { color: var(--sub-text-color); font-size: 1rem; font-weight: 400; margin-left: .5rem; }
+.adv-price-old { color: var(--sub-text-color); font-size: 1rem; font-weight: 400; margin: 0 .5rem 0 0; text-decoration: line-through; }
 .adv-meta { display: flex; align-items: center; gap: .5rem; color: var(--sub-text-color); font-size: .78rem; margin: .35rem 0 0; }
 .adv-meta b { color: var(--main-color); font-weight: 600; }
 .adv-buy { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; width: 100%; }
@@ -123,22 +123,6 @@
 .adv-preview-actions .key-btn { width: 100%; justify-content: center; gap: .45rem; }
 .adv-preview-note { display: flex; align-items: center; gap: .4rem; color: var(--sub-text-color); font-size: .78rem; margin: 0; }
 .adv-preview-note svg { flex: none; }
-
-/* Black Friday deal */
-.adv-deal-banner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1.25rem; padding: .75rem 1rem; border: 1px solid var(--error-color); border-radius: .75rem; background: color-mix(in srgb, var(--error-color) 12%, var(--bg-color)); }
-.adv-deal-text { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; flex: 1 1 280px; }
-.adv-deal-text p { margin: 0; color: var(--text-color); font-size: .95rem; }
-.adv-countdown { display: inline-flex; align-items: center; gap: .4rem; vertical-align: middle; }
-.adv-cd-unit { display: grid; justify-items: center; min-width: 3rem; padding: .3rem .4rem .25rem; border: 1px solid var(--border); border-bottom-width: 3px; border-radius: .45rem; background: var(--bg-color); }
-.adv-cd-unit b { color: var(--text-color); font-family: monospace; font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
-.adv-cd-unit small { color: var(--sub-text-color); font-size: .58rem; letter-spacing: .08em; text-transform: uppercase; }
-.adv-deal-note { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1.25rem; margin: 1rem 0 0; padding: .75rem 1rem; border: 1px solid var(--error-color); border-radius: .75rem; background: color-mix(in srgb, var(--error-color) 12%, var(--bg-color)); }
-.adv-deal-note-text { display: grid; justify-items: start; gap: .35rem; }
-.adv-deal-note-text p { margin: 0; color: var(--text-color); font-size: .95rem; }
-.adv-deal-ends { color: var(--sub-text-color); font-size: .8rem; }
-.adv-price-old { text-decoration: line-through; margin: 0 .5rem 0 0; }
-@media (max-width: 480px) { .adv-deal-banner .key-btn { width: 100%; } }
-.adv-deal-banner { scroll-margin-top: 5rem; }
 
 /* Purchase wizard (account → brand details → payment) */
 .adv-wiz-dialog.adv-wiz-dialog { max-width: 640px; }
