@@ -18,6 +18,9 @@ export interface Env {
     /** Dodo product ids of the two subscription plans. */
     DODO_PRODUCT_MONTHLY?: string;
     DODO_PRODUCT_YEARLY?: string;
+    /** Dodo product ids of Teacher Premium ($5.99/mo, $50/yr, no trial). */
+    DODO_PRODUCT_TEACHER_MONTHLY?: string;
+    DODO_PRODUCT_TEACHER_YEARLY?: string;
     /** Explicit opt-in for advertiser checkout; omitted by default in preview deployments. */
     ADVERTISER_CHECKOUT_ENABLED?: string;
     /** Dodo recurring sponsorship products, including any discount set on the product. */

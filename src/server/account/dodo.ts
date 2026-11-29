@@ -98,7 +98,7 @@ export async function applyDodoEvent(client: Client, webhookId: string, event: D
  */
 export async function confirmSubscription(client: Client, env: Env, userId: string, subscriptionId: string): Promise<"applied" | "ignored" | "duplicate" | "stale"> {
     const sub = (await dodo(env, `/subscriptions/${encodeURIComponent(subscriptionId)}`)) as NonNullable<DodoEvent["data"]> & { subscription_id?: string };
-    if (sub.metadata?.user_id !== userId || sub.metadata.kind === "advertiser") return "ignored";
+    if (sub.metadata?.user_id !== userId || sub.metadata.kind === "advertiser" || sub.metadata.kind === "teacher") return "ignored";
     const event: DodoEvent = { type: "subscription.updated", timestamp: new Date().toISOString(), data: { ...sub, subscription_id: sub.subscription_id ?? subscriptionId } };
     return applyDodoEvent(client, `confirm_${crypto.randomUUID()}`, event);
 }
