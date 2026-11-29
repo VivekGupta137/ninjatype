@@ -8,6 +8,7 @@ import { ViewTransitions } from "astro:transitions";
 import SponsorStripRotator from "@/components/ui/SponsorStripRotator.astro";
 import PracticeCelebration from "@/components/PracticeCelebration";
 import HistorySyncInit from "@/components/account/HistorySyncInit";
+import ClassroomSync from "@/components/classroom/ClassroomSync";
 import "../styles/celebrations.css";
 
 export interface Props {
@@ -83,6 +84,7 @@ const { lang = "en", ogLocale = lang === "en" ? "en_US" : undefined, alternates,
         <SponsorStripRotator />
         <PracticeCelebration client:load />
         <HistorySyncInit client:idle />
+        <ClassroomSync client:idle />
     </body>
 </html>
 
