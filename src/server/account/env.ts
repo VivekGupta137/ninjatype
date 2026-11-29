@@ -7,6 +7,9 @@ export interface Env {
     /** Comma-separated emails that always get Pro (testing, staff). */
     PRO_GRANT_EMAILS?: string;
     /** Dodo Payments API key; checkout and the portal are disabled without it. */
+    /** Cloudflare Turnstile keys. Sign-up requires a valid token only when both are set (site key is public). */
+    TURNSTILE_SECRET_KEY?: string;
+    TURNSTILE_SITE_KEY?: string;
     DODO_PAYMENTS_API_KEY?: string;
     /** Dodo Payments webhook signing secret (`whsec_...`); the billing webhook is disabled without it. */
     DODO_PAYMENTS_WEBHOOK_KEY?: string;

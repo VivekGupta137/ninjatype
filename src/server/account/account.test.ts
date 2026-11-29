@@ -441,3 +441,11 @@ test("advertiser confirm: only a succeeded payment that carries this user's adve
         expect((await u.me()).advertiser.orders).toEqual({ review: "paid" });
     } finally { globalThis.fetch = realFetch; }
 });
+
+test("sign-up captcha is enabled only when both Turnstile keys are set", async () => {
+    const { signupCaptchaSiteKey } = await import("./auth");
+    expect(signupCaptchaSiteKey({})).toBeNull();
+    expect(signupCaptchaSiteKey({ TURNSTILE_SITE_KEY: "site" })).toBeNull();
+    expect(signupCaptchaSiteKey({ TURNSTILE_SECRET_KEY: "secret" })).toBeNull();
+    expect(signupCaptchaSiteKey({ TURNSTILE_SITE_KEY: "site", TURNSTILE_SECRET_KEY: "secret" })).toBe("site");
+});

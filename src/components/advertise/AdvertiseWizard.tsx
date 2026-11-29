@@ -3,6 +3,7 @@ import { useStore } from "@nanostores/react";
 import { Alert, Chip, Description, FieldError, Input, Label, Modal, Switch, TextField, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { ArrowLeft, ArrowRight, Check, CircleCheck, Eye, EyeOff, Hourglass, Link as LinkIcon, LoaderCircle, Lock, LogOut, ShieldCheck } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
+import SignupCaptcha, { useSignupCaptchaKey } from "@/components/account/SignupCaptcha";
 import TextLink from "@/components/ui/TextLink";
 import { formatAdPrice, termById, type OrderKind, type TermId } from "@/lib/adPlans";
 import { EMPTY_DETAILS, MAX_BRAND, MAX_DESCRIPTION, httpsUrl, validateDetails, type AdvertiserDetails, type DetailsErrors } from "@/lib/advertiserForm";
@@ -99,6 +100,10 @@ function AccountStep({ signedInEmail }: { signedInEmail?: string }) {
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const up = mode === "signUp";
+    const captchaKey = useSignupCaptchaKey();
+    const [captchaToken, setCaptchaToken] = useState("");
+    const [captchaAttempt, setCaptchaAttempt] = useState(0);
+    const needsCaptcha = !signedInEmail && up;
 
     const submit = async (event: SyntheticEvent) => {
         event.preventDefault();
@@ -113,13 +118,14 @@ function AccountStep({ signedInEmail }: { signedInEmail?: string }) {
         let authenticated = !!signedInEmail;
         try {
             if (!authenticated) {
-                await (up ? signUp(email, password, name) : signIn(email, password));
+                await (up ? signUp(email, password, name, captchaToken) : signIn(email, password));
                 authenticated = true;
                 setPassword("");
             }
             await enableAdvertiserFeatures();
         } catch (e) {
             setError(e instanceof Error ? e.message : "Could not continue. Try again.");
+            if (needsCaptcha) setCaptchaAttempt(n => n + 1); // tokens are single-use
         } finally {
             // If opt-in failed after sign-in, retain the session and retry only opt-in.
             if (authenticated) await refreshAccount();
@@ -148,9 +154,10 @@ function AccountStep({ signedInEmail }: { signedInEmail?: string }) {
             <input type="checkbox" name="advertiserAccess" checked={accepted} onChange={event => setAccepted(event.currentTarget.checked)} required disabled={busy} />
             <span>I agree to enable advertiser features on my NinjaType account.</span>
         </label>
+        {needsCaptcha && captchaKey && <SignupCaptcha siteKey={captchaKey} attempt={captchaAttempt} onToken={setCaptchaToken} />}
         {error && <ErrorAlert message={error} />}
         <div className="adv-wiz-actions adv-wiz-actions--end">
-            <KeyButton type="submit" variant="primary" size="lg" isDisabled={!accepted || busy}>{busy ? "Please wait…" : <>Next<ArrowRight size={16} aria-hidden="true" /></>}</KeyButton>
+            <KeyButton type="submit" variant="primary" size="lg" isDisabled={!accepted || busy || (needsCaptcha && (captchaKey === undefined || (!!captchaKey && !captchaToken)))}>{busy ? "Please wait…" : <>Next<ArrowRight size={16} aria-hidden="true" /></>}</KeyButton>
         </div>
     </form>;
 }

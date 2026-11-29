@@ -1,10 +1,15 @@
 import { betterAuth } from "better-auth";
+import { captcha } from "better-auth/plugins";
 import type { Client } from "@libsql/client";
 import { LibsqlDialect } from "./libsqlDialect";
 import type { Env } from "./env";
 
 const LOCAL_ORIGIN = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
 const isLocalDev = (env: Pick<Env, "BETTER_AUTH_URL">) => LOCAL_ORIGIN.test(env.BETTER_AUTH_URL);
+
+/** Bot protection for account creation is on only when both Turnstile keys are configured. */
+export const signupCaptchaSiteKey = (env: Pick<Env, "TURNSTILE_SECRET_KEY" | "TURNSTILE_SITE_KEY">) =>
+    env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SITE_KEY ? env.TURNSTILE_SITE_KEY : null;
 
 export const origins = (env: Pick<Env, "ALLOWED_ORIGINS">) => env.ALLOWED_ORIGINS.split(",").map(o => o.trim()).filter(Boolean);
 
@@ -23,6 +28,8 @@ export function createAuth(env: Env, client: Client) {
         emailAndPassword: { enabled: true, minPasswordLength: 10, maxPasswordLength: 128, autoSignIn: true },
         // Isolates do not share memory, so keep rate-limit counters in the database.
         rateLimit: { enabled: true, storage: "database", window: 60, max: 30 },
+        // Turnstile on account creation only (sign-in stays frictionless; it is rate limited above).
+        plugins: signupCaptchaSiteKey(env) ? [captcha({ provider: "cloudflare-turnstile", secretKey: env.TURNSTILE_SECRET_KEY!, endpoints: ["/sign-up/email"], expectedAction: "signup" })] : [],
         user: { deleteUser: { enabled: true } },
         session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
         // Cloudflare sets cf-connecting-ip; without it every visitor would share one rate-limit bucket.

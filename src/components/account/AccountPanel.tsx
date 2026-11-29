@@ -13,6 +13,7 @@ import AvatarPreview from "@/components/share/AvatarPreview";
 import TextLink from "@/components/ui/TextLink";
 import { loadProfileAvatar, nextVariant, saveProfileAvatar, DEFAULT_PROFILE_AVATAR, type ProfileAvatar as AvatarChoice } from "@/lib/profileAvatar";
 import { SHARE_AVATAR_LABELS, SHARE_AVATAR_STYLES, isShareAvatarStyle } from "@/lib/shareAvatar";
+import SignupCaptcha, { useSignupCaptchaKey } from "./SignupCaptcha";
 import { deleteAccount, MIN_PASSWORD, signIn, signOut, signUp, validateCredentials } from "@/lib/accountApi";
 import { nextLabel, safeNext } from "@/lib/accountNext";
 import "@/styles/ui.css";
@@ -64,6 +65,9 @@ function AuthForm({ initialMode, next }: { initialMode: Mode; next: string | nul
     const [name, setName] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    const captchaKey = useSignupCaptchaKey();
+    const [captchaToken, setCaptchaToken] = useState("");
+    const [captchaAttempt, setCaptchaAttempt] = useState(0);
     useEffect(() => setMode(initialMode), [initialMode]);
 
     const submit = async (event: SyntheticEvent) => {
@@ -73,12 +77,13 @@ function AuthForm({ initialMode, next }: { initialMode: Mode; next: string | nul
         setBusy(true);
         setError(null);
         try {
-            await (mode === "signUp" ? signUp(email, password, name) : signIn(email, password));
+            await (mode === "signUp" ? signUp(email, password, name, captchaToken) : signIn(email, password));
             setPassword("");
             if (next) { window.location.assign(next); return; }
             await refreshAccount();
         } catch (e) {
             setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+            if (mode === "signUp") setCaptchaAttempt(n => n + 1); // tokens are single-use
         } finally {
             setBusy(false);
         }
@@ -109,8 +114,9 @@ function AuthForm({ initialMode, next }: { initialMode: Mode; next: string | nul
                 </TextField>
                 <PasswordField label="Password" value={password} onChange={setPassword} autoComplete={signUpMode ? "new-password" : "current-password"}
                     placeholder={`At least ${MIN_PASSWORD} characters`} hint={signUpMode ? `Use ${MIN_PASSWORD}+ characters. There is no password reset yet, so keep it somewhere safe.` : undefined} />
+                {signUpMode && captchaKey && <SignupCaptcha siteKey={captchaKey} attempt={captchaAttempt} onToken={setCaptchaToken} />}
                 {error && <ErrorAlert message={error} />}
-                <KeyButton type="submit" variant="primary" className="acct-submit" isDisabled={busy}>
+                <KeyButton type="submit" variant="primary" className="acct-submit" isDisabled={busy || (signUpMode && (captchaKey === undefined || (!!captchaKey && !captchaToken)))}>
                     {busy ? "Please wait…" : signUpMode ? "Create account" : "Sign in"}
                 </KeyButton>
             </form>

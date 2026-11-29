@@ -6,7 +6,7 @@ import { getEntitlement } from "./pro";
 import { applyDodoEvent, billingConfigured, confirmSubscription, createCheckout, createPortal, customerIdFor, verifyWebhook, type Plan } from "./dodo";
 import { adBillingConfigured, advertiserSummary, applyAdPaymentEvent, applyAdSubscriptionEvent, confirmAdPayment, confirmAdSubscription, createAdCheckout, enableAdvertiserAccess, getOrders, hasAdvertiserAccess, saveOrder, StaleAdvertiserPriceError, submitOrder } from "./advertiser";
 import { isOrderKind } from "../../lib/adPlans";
-import { createAuth, isAllowedOrigin } from "./auth";
+import { createAuth, isAllowedOrigin, signupCaptchaSiteKey } from "./auth";
 import type { Env } from "./env";
 
 const json = (body: unknown, status = 200, headers: HeadersInit = {}) =>
@@ -112,6 +112,7 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
         if ((await getEntitlement(client, env, session.user)).source === "dodo" && (await getEntitlement(client, env, session.user)).pro) return json({ error: "Already subscribed" }, 409);
         return json({ url: await createCheckout(env, session.user, plan as Plan, `${origin}/pro/`) });
     }
+    if (pathname === "/api/auth-config" && request.method === "GET") return json({ signupCaptchaSiteKey: signupCaptchaSiteKey(env) });
     if (pathname === "/api/me" && request.method === "GET") {
         const session = await auth.api.getSession({ headers: request.headers });
         if (!session) return json({ user: null, pro: false });

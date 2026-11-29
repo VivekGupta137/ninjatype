@@ -36,10 +36,22 @@ const FRIENDLY: Record<string, string> = {
     INVALID_PASSWORD: "That password is not correct.",
 };
 
-async function post(path: string, body: unknown): Promise<void> {
-    const res = await fetch(apiPath(`/api/auth/${path}`), { method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+/** The Turnstile check was missing, expired or rejected; the widget must be redone before retrying. */
+export class CaptchaError extends Error { constructor() { super("Security check failed. Complete it again and retry."); } }
+
+/** Public Turnstile site key for sign-up, or null when bot protection is not configured. */
+let captchaKey: Promise<string | null> | undefined;
+export function fetchSignupCaptchaKey(): Promise<string | null> {
+    captchaKey ??= fetch(apiPath("/api/auth-config"), { credentials: "include", cache: "no-store" })
+        .then(async r => r.ok ? ((await r.json()) as { signupCaptchaSiteKey?: string | null }).signupCaptchaSiteKey ?? null : null).catch(() => { captchaKey = undefined; return null; });
+    return captchaKey;
+}
+
+async function post(path: string, body: unknown, extraHeaders: Record<string, string> = {}): Promise<void> {
+    const res = await fetch(apiPath(`/api/auth/${path}`), { method: "POST", credentials: "include", headers: { "content-type": "application/json", ...extraHeaders }, body: JSON.stringify(body) });
     if (res.ok) return;
     const data = (await res.json().catch(() => ({}))) as { code?: string; message?: string };
+    if (data.code === "MISSING_RESPONSE" || data.code === "VERIFICATION_FAILED") throw new CaptchaError();
     if (res.status === 429) throw new Error("Too many attempts. Wait a minute and try again.");
     throw new Error((data.code && FRIENDLY[data.code]) || data.message || "Something went wrong. Try again.");
 }
@@ -49,7 +61,7 @@ export async function fetchMe(): Promise<Me> {
     if (!res.ok) throw new Error("Could not load your account.");
     return (await res.json()) as Me;
 }
-export const signUp = (email: string, password: string, name: string) => post("sign-up/email", { email: email.trim(), password, name: name.trim() });
+export const signUp = (email: string, password: string, name: string, captchaToken?: string) => post("sign-up/email", { email: email.trim(), password, name: name.trim() }, captchaToken ? { "x-captcha-response": captchaToken } : {});
 export const signIn = (email: string, password: string) => post("sign-in/email", { email: email.trim(), password });
 export const signOut = () => post("sign-out", {});
 /** Opens Dodo Payments checkout (plan) or the Customer Portal for an existing subscriber. Resolves to the URL to redirect to. */

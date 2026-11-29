@@ -106,3 +106,7 @@
 .pro-table tbody th { font-weight: 400; }
 
 @media (max-width: 760px) { .acct-grid, .acct-grid--auth { grid-template-columns: minmax(0, 1fr); } }
+.acct-captcha { min-block-size: 0; }
+.acct-captcha:empty { display: none; }
+.acct-captcha-retry { color: var(--main-color); text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+.acct-captcha-retry:focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; }
