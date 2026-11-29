@@ -6,6 +6,9 @@ import { getEntitlement } from "./pro";
 import { applyDodoEvent, billingConfigured, confirmSubscription, createCheckout, createPortal, customerIdFor, verifyWebhook, type Plan } from "./dodo";
 import { adBillingConfigured, advertiserSummary, applyAdPaymentEvent, applyAdSubscriptionEvent, confirmAdPayment, confirmAdSubscription, createAdCheckout, enableAdvertiserAccess, getOrders, hasAdvertiserAccess, saveOrder, StaleAdvertiserPriceError, submitOrder } from "./advertiser";
 import { isOrderKind } from "../../lib/adPlans";
+import { handleTeacherApi, isTeacherPath } from "./teacherDispatch";
+import { studentLinkFor, teacherMe } from "./teacher";
+import { applyTeacherSubscriptionEvent } from "./teacherBilling";
 import { createAuth, isAllowedOrigin, signupCaptchaSiteKey } from "./auth";
 import type { Env } from "./env";
 
@@ -37,6 +40,8 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
         let event;
         try { event = JSON.parse(body); } catch { return json({ error: "Invalid JSON" }, 400); }
         if (event?.type === "payment.succeeded") return json({ result: await applyAdPaymentEvent(client, event) });
+        const teacherResult = await applyTeacherSubscriptionEvent(client, request.headers.get("webhook-id") ?? "", event ?? {});
+        if (teacherResult) return json({ result: teacherResult });
         const advertiser = await applyAdSubscriptionEvent(client, event ?? {});
         return json({ result: advertiser ?? await applyDodoEvent(client, request.headers.get("webhook-id") ?? "", event ?? {}) });
     }
@@ -112,6 +117,11 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
         if ((await getEntitlement(client, env, session.user)).source === "dodo" && (await getEntitlement(client, env, session.user)).pro) return json({ error: "Already subscribed" }, 409);
         return json({ url: await createCheckout(env, session.user, plan as Plan, `${origin}/pro/`) });
     }
+    if (isTeacherPath(pathname) && client) {
+        const session = await auth.api.getSession({ headers: request.headers });
+        if (!session) return json({ error: "Sign in first" }, 401);
+        return handleTeacherApi({ request, pathname, client, env, user: session.user, json });
+    }
     if (pathname === "/api/auth-config" && request.method === "GET") return json({ signupCaptchaSiteKey: signupCaptchaSiteKey(env) });
     if (pathname === "/api/me" && request.method === "GET") {
         const session = await auth.api.getSession({ headers: request.headers });
@@ -128,7 +138,9 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
                 console.error(`Advertiser database migration ${migration} is not applied; returning account without advertiser details`);
             }
         }
-        return json({ user: { id, name, email }, ...ent, advertiser });
+        const teacher = client ? await teacherMe(client, env, session.user) : null;
+        const teacherLink = client ? await studentLinkFor(client, session.user.id) : null;
+        return json({ user: { id, name, email }, ...ent, advertiser, teacher, teacherLink });
     }
     if (pathname === "/api/learn-sync" && client) {
         const session = await auth.api.getSession({ headers: request.headers });
