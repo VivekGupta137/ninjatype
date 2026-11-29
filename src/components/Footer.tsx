@@ -1,6 +1,6 @@
 import { version } from "#root/package.json";
 import { Chip } from "@heroui/react";
-import { BookOpen, CircleQuestionMark, GitBranch, Heart, Megaphone, ReceiptText, ScrollText, Shell, ShieldCheck } from "lucide-react";
+import { BookOpen, CircleQuestionMark, GraduationCap, GitBranch, Heart, Megaphone, ReceiptText, ScrollText, Shell, ShieldCheck } from "lucide-react";
 import TextLink from "@/components/ui/TextLink";
 import "@/styles/ui.css";
 import "@/styles/sponsor-link.css";
@@ -18,6 +18,7 @@ const MAIN = (locale: LearnLocale) => [
     { href: "/help/", label: tr(locale, "Help", "Hilfe"), icon: <CircleQuestionMark size={14} /> },
     { href: locale === "en" ? "/blog/" : `/${locale}/blog/`, label: "Blog", icon: <BookOpen size={14} /> },
     { href: "/about/", label: tr(locale, "About", "Über"), icon: <Shell size={14} /> },
+    ...(locale === "en" ? [{ href: "/teacher/", label: "For teachers", icon: <GraduationCap size={14} /> }] : []),
     { href: "/advertise/", label: tr(locale, "Advertise", "Werben"), icon: <Megaphone size={14} /> },
     { href: "https://github.com/sponsors/VivekGupta137", label: "Sponsor", icon: <Heart className="sponsor-heart" size={14} />, external: false },
 ];
