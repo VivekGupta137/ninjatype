@@ -75,13 +75,22 @@ async function teacherState(ctx: TeacherCtx, profile: Profile): Promise<TeacherS
     return { ...profile, plan: info.plan, studentLimit: info.studentLimit, used: await activeCount(ctx.client, ctx.user.id), billing: info.billing };
 }
 
+/** /api/me must keep working on databases where migration 0009 is not applied yet. */
+const missingTable = (e: unknown) => /no such table/i.test(String((e as Error)?.message ?? e));
+
 export async function teacherMe(client: Client, env: Env, user: User): Promise<TeacherMe | null> {
+    try { return await teacherMeUnsafe(client, env, user); } catch (e) { if (missingTable(e)) return null; throw e; }
+}
+async function teacherMeUnsafe(client: Client, env: Env, user: User): Promise<TeacherMe | null> {
     if (!(await profileOf(client, user.id))) return null;
     const info = await teacherPlan(client, env, user);
     return { enabled: true, plan: info.plan, studentLimit: info.studentLimit, used: await activeCount(client, user.id) };
 }
 
 export async function studentLinkFor(client: Client, userId: string, env?: Env): Promise<StudentLink | null> {
+    try { return await studentLinkUnsafe(client, userId, env); } catch (e) { if (missingTable(e)) return null; throw e; }
+}
+async function studentLinkUnsafe(client: Client, userId: string, env?: Env): Promise<StudentLink | null> {
     const r = await client.execute({
         sql: `select l.id, l.teacher_id, l.status, l.share_enabled, l.requested_at, l.accepted_at, p.display_name, p.school, tu.email as teacher_email
               from teacher_link l join teacher_profile p on p.user_id = l.teacher_id left join "user" tu on tu.id = l.teacher_id
