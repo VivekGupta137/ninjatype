@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Accordion, Card, Chip } from "@heroui/react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Megaphone, PenLine } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
 import { fetchOrders, type AdvertiserRecord } from "@/lib/accountApi";
 import { EDITABLE } from "@/lib/advertiserForm";
+import { formatAdPrice, termById } from "@/lib/adPlans";
 
 const STATUS = {
     pending_payment: { label: "Awaiting payment", color: "warning" },
@@ -19,6 +20,7 @@ export function AdvertiserOrderCard({ order }: { order: AdvertiserRecord }) {
     const status = STATUS[order.status];
     const canEdit = EDITABLE.includes(order.status) && !(order.status === "pending_payment" && order.checkoutLocked);
     const product = order.kind === "review" ? "Sponsored blog review" : "Sponsorship";
+    const plan = order.kind === "review" ? "One-time purchase" : order.term ? termById(order.term).label : "Sponsorship";
     const fields = [
         ["Brand name", order.brand],
         ["Logo URL", order.logoUrl],
@@ -30,12 +32,14 @@ export function AdvertiserOrderCard({ order }: { order: AdvertiserRecord }) {
 
     return <Card render={props => <article {...props} />} className="acct-card acct-advertiser-card">
         <div className="acct-head acct-advertiser-card-head">
+            <span className="acct-advertiser-icon" aria-hidden="true">{order.kind === "review" ? <PenLine size={18} /> : <Megaphone size={18} />}</span>
             <div>
                 <h3>{product}</h3>
                 <p className="acct-email">{order.brand}</p>
             </div>
             <Chip size="sm" variant="soft" color={status.color}><Chip.Label>{status.label}</Chip.Label></Chip>
         </div>
+        <p className="acct-advertiser-plan"><span>{plan}</span><span aria-hidden="true">·</span><b>{formatAdPrice(order.priceUsd)}</b><small> USD</small>{order.deal && <Chip size="sm" variant="soft" color="danger"><Chip.Label>Black Friday</Chip.Label></Chip>}</p>
         <Accordion className="acct-advertiser-disclosure">
             <Accordion.Item>
                 <Accordion.Heading>

@@ -40,10 +40,16 @@
 .acct-advertiser { min-inline-size: 0; scroll-margin-block-start: 6rem; }
 .acct-advertiser h2, .acct-advertiser-card h3 { margin: 0; color: var(--text-color); font-weight: 600; }
 .acct-advertiser h2 { font-size: 1.15rem; }
-.acct-advertiser-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; gap: 1rem; max-inline-size: 48rem; }
-.acct-advertiser-card:only-child { max-inline-size: 25rem; }
+.acct-advertiser-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; gap: 1rem; max-inline-size: 60rem; }
+.acct-advertiser-card:only-child { max-inline-size: 30rem; }
 .acct-advertiser-card.acct-advertiser-card { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); padding: 1rem; gap: .75rem; }
-.acct-advertiser-card-head { justify-content: space-between; gap: .5rem; }
+.acct-advertiser-card-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: .75rem; }
+.acct-advertiser-card-head .chip { justify-self: end; white-space: nowrap; }
+.acct-advertiser-icon { display: grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border: 1px solid var(--border); border-block-end-width: 3px; border-radius: .5rem; color: var(--main-color); background: color-mix(in srgb, var(--main-color) 8%, var(--bg-color)); }
+.acct-advertiser-plan { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .5rem; margin: 0; color: var(--sub-text-color); font-size: .85rem; }
+.acct-advertiser-plan b { color: var(--text-color); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.acct-advertiser-plan small { margin-inline-start: -.3rem; }
+@media (max-width: 420px) { .acct-advertiser-card-head { grid-template-columns: auto minmax(0, 1fr); } .acct-advertiser-card-head .chip { grid-column: 1 / -1; justify-self: start; } }
 .acct-advertiser-card-head > div { min-inline-size: 0; }
 .acct-advertiser-card-head .acct-email { font-size: .85rem; }
 .acct-advertiser-disclosure { border-block: 1px solid var(--border); }

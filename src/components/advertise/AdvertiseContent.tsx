@@ -115,7 +115,7 @@ const FAQS: [string, ReactNode][] = [
     ["What details do I need?", "Your logo URL, official website, landing-page URL, brand name, short description and contact email. For a blog review, provide a live product or working sample URL."],
     ["How does the blog review work?", "You give us a live product or a working sample. We use it, then publish an honest, clearly labelled review. You can request factual corrections but not approve the opinion."],
     ["Who can advertise?", "Keyboards, ergonomic gear, productivity and note-taking tools, developer and AI tools, and exam and job prep platforms. We may decline anything outside these categories or misleading, and can pause or remove an ad that breaks the advertising terms."],
-    ["Where do the stats come from?", "Total visits and pageviews are the last 30 days of first-party analytics from Cloudflare, refreshed regularly. They are site-wide figures, not the number of times one sponsor's ad is shown."],
+    ["Where do the stats come from?", "Visitors and pageviews are the last 30 days of first-party analytics from Cloudflare, refreshed regularly. They are site-wide figures, not the number of times one sponsor's ad is shown."],
     ["Is the ad space exclusive to me?", `No. ${SHARED_NOTE} So your ad is not shown on every page view or after every session, and your share of the rotation changes as sponsors join or leave.`],
 ];
 
@@ -220,7 +220,7 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
                 <div className="adv-wiz-actions">{(["sponsorship", "review"] as const).filter(k => account.advertiser?.orders[k]).map(k => <KeyButton key={k} onPress={() => openOrder(k, null)}>{k === "review" ? "Blog review" : "Sponsorship"} · {account.advertiser?.orders[k]?.replaceAll("_", " ")}</KeyButton>)}</div>
             </section>}
             <section aria-label="Audience stats" className="adv-stats">
-                <StatCard label="Total visits" value={data.last30daysVisitors} />
+                <StatCard label="Visitors" value={data.last30daysVisitors} />
                 <StatCard label="Pageviews" value={data.last30daysPageViews} />
             </section>
 
