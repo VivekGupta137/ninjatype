@@ -7,7 +7,13 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
 
 /** Class-wide count of challenges due soon. Hook for the lead to wire to the challenges module. */
-export async function challengesDueCount(_client: Client, _teacherId: string): Promise<number> { return 0; }
+/** Active challenges of this teacher that are due within the next 7 days. */
+export async function challengesDueCount(client: Client, teacherId: string, now = Date.now()): Promise<number> {
+    try {
+        const rs = await client.execute({ sql: `select count(*) as n from challenge where teacher_id = ? and status = 'active' and due_at is not null and due_at between ? and ?`, args: [teacherId, now, now + 7 * 86_400_000] });
+        return Number(rs.rows[0]?.n ?? 0);
+    } catch { return 0; /* challenge migration not applied */ }
+}
 
 /** Roster rows for a teacher. `linkId` limits to one link of any status; otherwise live links (pending/active/paused). */
 export async function rosterEntries(client: Client, teacherId: string, now: number, linkId?: string): Promise<RosterEntry[]> {

@@ -139,7 +139,7 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
             }
         }
         const teacher = client ? await teacherMe(client, env, session.user) : null;
-        const teacherLink = client ? await studentLinkFor(client, session.user.id) : null;
+        const teacherLink = client ? await studentLinkFor(client, session.user.id, env) : null;
         return json({ user: { id, name, email }, ...ent, advertiser, teacher, teacherLink });
     }
     if (pathname === "/api/learn-sync" && client) {
