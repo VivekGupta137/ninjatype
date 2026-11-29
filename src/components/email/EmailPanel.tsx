@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Card, Chip } from "@heroui/react";
+import { parseEmailImport } from "@/lib/emailImport";
 import KeyButton from "@/components/ui/KeyButton";
 import "@/styles/ui.css";
 import "@/styles/email.css";
@@ -8,11 +9,21 @@ const TOKEN_KEY = "nt-email-token";
 const SENDERS = ["vivekgupta@ninjatype.com", "vivek@ninjatype.com"];
 const CUSTOM = "__custom";
 
-interface Draft { key: number; sender: string; custom: string; fromName: string; to: string; replyTo: string; subject: string; body: string; format: "text" | "html"; scheduledAt: string }
+interface Draft { key: number; sender: string; custom: string; fromName: string; to: string; bcc: string; replyTo: string; subject: string; body: string; format: "text" | "html"; scheduledAt: string }
 interface Item { id: string; from_addr: string; to_addr: string[]; subject: string; scheduled_at: number | null; status: string; error: string | null; created_at: number }
 
+const SAMPLE = `[
+  {
+    "from": "vivek@ninjatype.com",
+    "to": ["client@example.com"],
+    "subject": "Hello",
+    "body": "Thanks for your order.",
+    "scheduledAt": "2026-12-01T10:00:00Z"
+  }
+]`;
+
 let counter = 0;
-const blank = (): Draft => ({ key: ++counter, sender: SENDERS[0], custom: "", fromName: "", to: "", replyTo: "", subject: "", body: "", format: "text", scheduledAt: "" });
+const blank = (): Draft => ({ key: ++counter, sender: SENDERS[0], custom: "", fromName: "", to: "", bcc: "", replyTo: "", subject: "", body: "", format: "text", scheduledAt: "" });
 const tone = (s: string) => s === "sent" ? "success" : s === "failed" ? "danger" : s === "scheduled" ? "accent" : s === "pending" ? "warning" : "default";
 const fmt = (ms: number | null) => ms ? new Date(ms).toLocaleString() : "Now";
 
@@ -30,6 +41,8 @@ export default function EmailPanel() {
     const [items, setItems] = useState<Item[]>([]);
     const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
     const [busy, setBusy] = useState(false);
+    const [importOpen, setImportOpen] = useState(false);
+    const [importText, setImportText] = useState("");
 
     const load = useCallback(async (t: string) => {
         try { setItems((await api<{ emails: Item[] }>(t, "list")).emails); }
@@ -38,6 +51,18 @@ export default function EmailPanel() {
     useEffect(() => { const t = sessionStorage.getItem(TOKEN_KEY); if (t) { setToken(t); void load(t); } }, [load]);
 
     const patch = (key: number, p: Partial<Draft>) => setDrafts(d => d.map(x => x.key === key ? { ...x, ...p } : x));
+
+    function applyImport(text: string) {
+        const r = parseEmailImport(text);
+        if (!r.ok) { setMsg({ ok: false, text: r.error }); return; }
+        setDrafts(r.drafts.map(d => {
+            const from = d.from.toLowerCase();
+            const known = SENDERS.includes(from);
+            return { ...blank(), ...d, sender: known ? from : CUSTOM, custom: known ? "" : from.replace(/@ninjatype\.com$/, "") };
+        }));
+        setImportOpen(false); setImportText("");
+        setMsg({ ok: true, text: `Imported ${r.drafts.length} email${r.drafts.length === 1 ? "" : "s"}. Review, then send.` });
+    }
 
     async function signIn(e: React.FormEvent) {
         e.preventDefault(); setBusy(true); setMsg(null);
@@ -49,7 +74,7 @@ export default function EmailPanel() {
     async function send(e: React.FormEvent) {
         e.preventDefault(); if (!token) return; setBusy(true); setMsg(null);
         try {
-            const emails = drafts.map(d => ({ from: d.sender === CUSTOM ? `${d.custom.trim()}@ninjatype.com` : d.sender, fromName: d.fromName, to: d.to, replyTo: d.replyTo, subject: d.subject, body: d.body, format: d.format, scheduledAt: d.scheduledAt ? new Date(d.scheduledAt).toISOString() : undefined }));
+            const emails = drafts.map(d => ({ from: d.sender === CUSTOM ? `${d.custom.trim()}@ninjatype.com` : d.sender, fromName: d.fromName, to: d.to, bcc: d.bcc, replyTo: d.replyTo, subject: d.subject, body: d.body, format: d.format, scheduledAt: d.scheduledAt ? new Date(d.scheduledAt).toISOString() : undefined }));
             const { results } = await api<{ results: { status: string; error?: string }[] }>(token, "send", { emails });
             const failed = results.filter(r => r.status === "failed").length;
             setMsg({ ok: !failed, text: `${results.length - failed} of ${results.length} accepted${failed ? `, ${failed} failed: ${results.map((r, i) => r.error ? `#${i + 1} ${r.error}` : "").filter(Boolean).join("; ")}` : ""}.` });
@@ -76,6 +101,17 @@ export default function EmailPanel() {
 
     return (
         <div className="em-stack">
+            <Card className="em-card"><div className="em-form">
+                <div className="em-row"><h2>Import from JSON</h2><KeyButton size="sm" onPress={() => setImportOpen(o => !o)}>{importOpen ? "Close" : "Import JSON"}</KeyButton></div>
+                {importOpen && <>
+                    <p className="em-note">An array of emails, or {`{ "emails": [...] }`}. Fields: from, to (string or array), subject, body, and optionally fromName, bcc, replyTo, format ("text" or "html"), scheduledAt (ISO 8601). Replaces the emails below.</p>
+                    <label className="em-field">JSON<textarea className="chl-textarea em-mono" rows={10} value={importText} onChange={e => setImportText(e.target.value)} placeholder={SAMPLE} /></label>
+                    <div className="em-row">
+                        <label className="em-note">Or upload a .json file <input type="file" accept="application/json,.json" onChange={async e => { const f = e.target.files?.[0]; if (f) setImportText(await f.text()); }} /></label>
+                        <KeyButton variant="primary" onPress={() => applyImport(importText)} isDisabled={!importText.trim()}>Load emails</KeyButton>
+                    </div>
+                </>}
+            </div></Card>
             <form onSubmit={send} className="em-stack">
                 {drafts.map((d, i) => (
                     <Card key={d.key} className="em-card"><div className="em-form">
@@ -91,6 +127,7 @@ export default function EmailPanel() {
                             <label className="em-field">Reply-to (optional)<input className="chl-input" type="email" value={d.replyTo} onChange={e => patch(d.key, { replyTo: e.target.value })} /></label>
                         </div>
                         <label className="em-field">To (comma or space separated, max 50)<input className="chl-input" value={d.to} onChange={e => patch(d.key, { to: e.target.value })} required /></label>
+                        <label className="em-field">Bcc (optional, counts toward the 50 limit)<input className="chl-input" value={d.bcc} onChange={e => patch(d.key, { bcc: e.target.value })} /></label>
                         <label className="em-field">Subject<input className="chl-input" value={d.subject} onChange={e => patch(d.key, { subject: e.target.value })} maxLength={300} required /></label>
                         <label className="em-field">Body<textarea className="chl-textarea" rows={8} value={d.body} onChange={e => patch(d.key, { body: e.target.value })} required /></label>
                         <div className="em-grid">

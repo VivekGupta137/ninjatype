@@ -8,8 +8,8 @@ export const RESEND_WINDOW_MS = 29 * 24 * 3600 * 1000;
 const IMMEDIATE_MS = 60 * 1000;
 
 export type Status = "scheduled" | "sent" | "failed" | "canceled";
-export interface EmailInput { from?: unknown; fromName?: unknown; to?: unknown; replyTo?: unknown; subject?: unknown; body?: unknown; format?: unknown; scheduledAt?: unknown }
-export interface EmailDraft { from: string; fromName: string | null; to: string[]; replyTo: string | null; subject: string; body: string; format: "text" | "html"; scheduledAt: number | null }
+export interface EmailInput { from?: unknown; fromName?: unknown; to?: unknown; bcc?: unknown; replyTo?: unknown; subject?: unknown; body?: unknown; format?: unknown; scheduledAt?: unknown }
+export interface EmailDraft { from: string; fromName: string | null; to: string[]; bcc: string[]; replyTo: string | null; subject: string; body: string; format: "text" | "html"; scheduledAt: number | null }
 
 const ADDRESS = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
 const LOCAL = /^[a-z0-9][a-z0-9._+-]{0,63}$/;
@@ -32,8 +32,9 @@ export function validateEmail(input: EmailInput, now: number): { ok: true; value
     if (!isOwnSender(from)) return { ok: false, error: `From must be an address @${DOMAIN}.` };
     const to = parseRecipients(input.to);
     if (!to.length) return { ok: false, error: "Add at least one recipient." };
-    if (to.length > MAX_RECIPIENTS) return { ok: false, error: `At most ${MAX_RECIPIENTS} recipients per email.` };
-    const bad = to.find(a => !isAddress(a));
+    const bcc = parseRecipients(input.bcc);
+    if (new Set([...to, ...bcc]).size > MAX_RECIPIENTS || to.length + bcc.length > MAX_RECIPIENTS) return { ok: false, error: `At most ${MAX_RECIPIENTS} recipients (To + Bcc) per email.` };
+    const bad = [...to, ...bcc].find(a => !isAddress(a));
     if (bad) return { ok: false, error: `Invalid recipient: ${bad}` };
     const subject = String(input.subject ?? "").trim();
     if (!subject || subject.length > 300 || /[\r\n]/.test(subject)) return { ok: false, error: "Subject is required (single line, max 300 characters)." };
@@ -49,7 +50,7 @@ export function validateEmail(input: EmailInput, now: number): { ok: true; value
         if (scheduledAt < now + IMMEDIATE_MS) scheduledAt = null; // in the past or imminent: send now
         else if (scheduledAt > now + RESEND_WINDOW_MS) return { ok: false, error: "Resend can only schedule up to 30 days ahead." };
     }
-    return { ok: true, value: { from, fromName, to, replyTo, subject, body, format: input.format === "html" ? "html" : "text", scheduledAt } };
+    return { ok: true, value: { from, fromName, to, bcc, replyTo, subject, body, format: input.format === "html" ? "html" : "text", scheduledAt } };
 }
 
 /** scheduled_at for the Resend payload; omitted when the mail should go out now. */

@@ -17,6 +17,13 @@ describe("email lib", () => {
         expect(validateEmail({ ...base, to: "nope" }, now).ok).toBe(false);
         expect(validateEmail({ ...base, subject: "a\nb" }, now).ok).toBe(false);
     });
+    test("bcc is validated and counts toward the limit", () => {
+        const r = validateEmail({ ...base, bcc: "x@y.zz" }, now);
+        expect(r.ok && r.value.bcc).toEqual(["x@y.zz"]);
+        expect(validateEmail({ ...base, bcc: "bad" }, now).ok).toBe(false);
+        const many = Array.from({ length: 50 }, (_, i) => `u${i}@y.zz`).join(",");
+        expect(validateEmail({ ...base, bcc: many }, now).ok).toBe(false);
+    });
     test("past or imminent schedules send now", () => {
         const r = validateEmail({ ...base, scheduledAt: new Date(now + 1000).toISOString() }, now);
         expect(r.ok && r.value.scheduledAt).toBeNull();

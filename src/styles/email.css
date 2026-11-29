@@ -19,3 +19,4 @@
 .em-item { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; padding-bottom: .75rem; border-bottom: 1px solid color-mix(in srgb, var(--sub-text-color) 25%, transparent); }
 .em-item-main { display: grid; gap: .1rem; flex: 1 1 240px; min-width: 0; color: var(--text-color); overflow-wrap: anywhere; }
 @media (max-width: 640px) { .em-grid { grid-template-columns: minmax(0, 1fr); } }
+.em-mono { font-family: var(--font-mono, ui-monospace, monospace); font-size: .8rem; }

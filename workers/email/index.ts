@@ -21,7 +21,7 @@ async function resend(env: Env, path: string, init: RequestInit & { idempotencyK
 async function sendOne(env: Env, d: Extract<ReturnType<typeof validateEmail>, { ok: true }>["value"], now: number) {
     const key = crypto.randomUUID();
     const at = resendSchedule(d.scheduledAt, now);
-    const payload = { from: fromHeader(d.from, d.fromName), to: d.to, subject: d.subject, [d.format]: d.body, ...(d.replyTo ? { reply_to: d.replyTo } : {}), ...(at ? { scheduled_at: at } : {}) };
+    const payload = { from: fromHeader(d.from, d.fromName), to: d.to, ...(d.bcc.length ? { bcc: d.bcc } : {}), subject: d.subject, [d.format]: d.body, ...(d.replyTo ? { reply_to: d.replyTo } : {}), ...(at ? { scheduled_at: at } : {}) };
     let error = "";
     for (let attempt = 0; attempt < 2; attempt++) {
         const res = await resend(env, "/emails", { method: "POST", body: JSON.stringify(payload), idempotencyKey: key }).catch(e => ({ ok: false, status: 0, data: { id: undefined, message: String(e) } }));
