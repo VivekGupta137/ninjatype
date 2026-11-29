@@ -4,11 +4,12 @@ export const MAX_PASSWORD = 128;
 
 export interface AccountUser { id: string; name: string; email: string }
 import type { AdvertiserDetails, AdvertiserStatus } from "./advertiserForm";
+import type { StudentLink, TeacherMe } from "./teacher/types";
 import type { OrderKind, TermId } from "./adPlans";
 
 export interface AdvertiserSummary { brand: string; orders: Partial<Record<OrderKind, AdvertiserStatus>> }
 export interface AdvertiserRecord extends AdvertiserDetails { id: string; kind: OrderKind; term: TermId | null; priceUsd: number; deal: boolean; status: AdvertiserStatus; reviewNote: string | null; checkoutLocked: boolean; paidAt: string | null; billingStatus: string | null; billingPeriodEnd: string | null; cancelAtPeriodEnd: boolean }
-export interface Me { user: AccountUser | null; advertiser?: AdvertiserSummary | null; pro: boolean; proUntil?: string | null; source?: "dodo" | "grant" | null }
+export interface Me { user: AccountUser | null; advertiser?: AdvertiserSummary | null; pro: boolean; proUntil?: string | null; source?: "dodo" | "grant" | null; teacher?: TeacherMe | null; teacherLink?: StudentLink | null }
 
 /** Astro's dev server only forwards proxied API paths that end in "/"; the vite proxy strips it again. */
 const apiPath = (path: string) => {

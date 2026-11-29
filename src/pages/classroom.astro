@@ -1,0 +1,21 @@
+---
+import Footer from "@/components/Footer";
+import Header from "@/components/Header.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ClassroomApp from "@/components/classroom/ClassroomApp";
+import "../styles/analytics.css";
+
+const title = "My Teacher and Classroom | NinjaType";
+const description = "Private NinjaType classroom page for teachers and students to manage typing practice, challenges and feedback together.";
+const canonicalURL = new URL("/classroom/", Astro.site || Astro.url.origin).href;
+---
+
+<BaseLayout title={title} description={description} canonical={canonicalURL} noindex>
+    <div id="body-container" class="analytics-page">
+        <Header />
+        <main id="main-content">
+            <ClassroomApp client:only="react" />
+        </main>
+        <Footer />
+    </div>
+</BaseLayout>
