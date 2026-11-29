@@ -14,7 +14,7 @@ const KeyboardToolbar = ({ locale = "en" }: { locale?: LearnLocale }) => {
         setConfig(storedConfig);
     }, [storedConfig]);
     // Your own material is a fixed passage, so it always shows the word counter.
-    const mode = customRun ? "words" : config?.mode || "time";
+    const mode = customRun ? (customRun.timeLimit ? "time" : "words") : config?.mode || "time";
     return ( <div id="keyboard-toolbar">
         {mode === "time" && <CountdownToolbar locale={locale} />}
         {(mode === "words" || mode === "quotes" ) && <WordcountToolbar locale={locale} />}

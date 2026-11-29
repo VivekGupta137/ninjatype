@@ -152,6 +152,10 @@ export type CustomRun = {
     words: number;
     /** The passage was lowercased for the run. */
     lowercase: boolean;
+    /** Teacher challenge runs: countdown seconds; the run ends on the timer instead of at the last word. */
+    timeLimit?: number;
+    /** Saved as the session `source` (default "custom"); "challenge" for teacher challenges. */
+    source?: string;
 };
 
 /** Words rendered up front, and how far ahead of the cursor the window is kept. */

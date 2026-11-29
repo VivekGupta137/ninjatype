@@ -157,7 +157,7 @@ effect([$kbTypingState], (typingState) => {
                     mode,
                     source:
                         customRun
-                            ? "custom"
+                            ? customRun.source ?? "custom"
                             : mode === "quotes"
                             ? $config.get().quotes
                             : $config.get().dictionary,
