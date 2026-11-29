@@ -9,11 +9,19 @@ import {
     calculateAvgWpm,
     calculateAvgAccuracy,
     calculateTotalTime,
+    getBestWpm,
+    getTodaySessions,
     TIME_RANGE_DAYS,
     type TypingSession,
     type TimeRange,
 } from "@/store/history";
 import { useMemo } from "react";
+
+/** Lifetime stats computed from an explicit session list. */
+export const lifetimeStatsFor = (sessions: TypingSession[]) => ({
+    bestWpm: getBestWpm(sessions),
+    todaysBest: getBestWpm(getTodaySessions(sessions)),
+});
 
 /**
  * Custom hook for managing typing history with filtering and statistics
@@ -50,9 +58,15 @@ import { useMemo } from "react";
  * clearAllHistory();
  * ```
  */
-export const useHistory = (timeRange: TimeRange = "all", mode = "all") => {
-    const allSessions = useStore($allSessions);
-    const lifetimeStats = useStore($lifetimeStats);
+export const useHistory = (timeRange: TimeRange = "all", mode = "all", injectedSessions?: TypingSession[]) => {
+    const storeSessions = useStore($allSessions);
+    const storeLifetimeStats = useStore($lifetimeStats);
+    // Injected sessions (e.g. a student's shared history) replace the browser's own history.
+    const allSessions = injectedSessions ?? storeSessions;
+    const lifetimeStats = useMemo(
+        () => (injectedSessions ? lifetimeStatsFor(injectedSessions) : storeLifetimeStats),
+        [injectedSessions, storeLifetimeStats],
+    );
 
     /**
      * Memoized filtered sessions based on selected time range
