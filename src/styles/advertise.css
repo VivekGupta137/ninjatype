@@ -102,12 +102,11 @@
     .adv-checks--cols { grid-template-columns: minmax(0, 1fr); }
     .adv-blog-buy { flex: 1 1 100%; padding: 1rem 0 0; border-left: 0; border-top: 1px solid var(--border); }
 }
-@media (max-width: 480px) { .adv-stats { grid-template-columns: minmax(0, 1fr); } .adv-mail-row, .adv-assets { grid-template-columns: minmax(0, 1fr); } }
 
 /* Package cards: clear title, muted description */
 .adv-lede + .adv-cats { margin-top: 1.25rem; }
-.adv-pack .card__header, .adv-plan .card__header { gap: .4rem; }
-.adv-pack [data-slot="card-title"], .adv-pack .card__title, .adv-plan [data-slot="card-title"], .adv-plan .card__title { color: var(--text-color); font-size: 1.15rem; font-weight: 600; }
+.adv-pack .card__header, .adv-plan .card__header, .adv-inquiry .card__header { gap: .4rem; }
+.adv-pack [data-slot="card-title"], .adv-pack .card__title, .adv-inquiry [data-slot="card-title"], .adv-inquiry .card__title, .adv-plan [data-slot="card-title"], .adv-plan .card__title { color: var(--text-color); font-size: 1.15rem; font-weight: 600; }
 .adv-pack [data-slot="card-description"], .adv-pack .card__description { margin-top: .25rem; color: var(--sub-text-color); font-size: .85rem; line-height: 1.6; }
 
 .adv-hero { display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
@@ -197,3 +196,7 @@
 }
 .adv-plan .card__footer { margin-top: auto; }
 @media (min-width: 801px) and (max-width: 1100px) { .adv-plans { gap: .9rem; } .adv-plan .card__header, .adv-plan .card__content, .adv-plan .card__footer { padding-inline: 1rem; } }
+
+/* Budget email card (built from the shared kit) */
+.adv-inquiry-footer { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.25rem; }
+@media (max-width: 480px) { .adv-inquiry-footer .key-btn { inline-size: 100%; justify-content: center; } }

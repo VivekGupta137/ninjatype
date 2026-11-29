@@ -36,7 +36,7 @@ export function useSignupCaptchaKey(): string | null | undefined {
  * Cloudflare Turnstile for account creation. Calls `onToken("")` whenever the token is missing, expired or consumed.
  * Bump `attempt` after each submit: a token is single-use, so the widget resets for a fresh check.
  */
-export default function SignupCaptcha({ siteKey, attempt, onToken }: { siteKey: string; attempt: number; onToken: (token: string) => void }) {
+export default function SignupCaptcha({ siteKey, attempt, onToken, action = "signup" }: { siteKey: string; attempt: number; onToken: (token: string) => void; action?: "signup" }) {
     const box = useRef<HTMLDivElement>(null);
     const widget = useRef<string | null>(null);
     const cb = useRef(onToken); cb.current = onToken;
@@ -49,7 +49,7 @@ export default function SignupCaptcha({ siteKey, attempt, onToken }: { siteKey: 
         void loadScript().then(() => {
             if (cancelled || !box.current || !api()) return;
             id = api()!.render(box.current, {
-                sitekey: siteKey, action: "signup", theme: "auto", appearance: "interaction-only", size: "flexible",
+                sitekey: siteKey, action, theme: "auto", appearance: "interaction-only", size: "flexible",
                 callback: (t: string) => { if (!cancelled) cb.current(t); },
                 "expired-callback": () => { if (!cancelled) cb.current(""); },
                 "error-callback": () => { if (!cancelled) { cb.current(""); setFailed(true); } },
@@ -62,7 +62,7 @@ export default function SignupCaptcha({ siteKey, attempt, onToken }: { siteKey: 
             if (widget.current === id) widget.current = null;
             if (id) { try { api()?.remove(id); } catch { /* container may already be detached */ } }
         };
-    }, [siteKey, retry]);
+    }, [siteKey, action, retry]);
 
     useEffect(() => {
         cb.current("");

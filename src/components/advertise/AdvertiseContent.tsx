@@ -3,6 +3,7 @@ import { Accordion, Card, Chip, Modal, useOverlayState } from "@heroui/react";
 import { Bot, Check, ChevronDown, Eye, GraduationCap, Info, Keyboard, Megaphone, Mouse, NotebookPen } from "lucide-react";
 import CloudflareLogo from "~icons/logos/cloudflare-icon";
 import AdvertiseWizard from "./AdvertiseWizard";
+import BudgetInquiry from "./BudgetInquiry";
 import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
 import YouTubeEmbed from "@/components/ui/YouTubeEmbed";
@@ -257,6 +258,8 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
                     </Card.Content>
                 </Card>
             </section>
+
+            <BudgetInquiry />
 
             <section aria-labelledby="blog-title">
                 <Card>
