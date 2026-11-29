@@ -78,6 +78,13 @@ The [NinjaType typing blog](https://www.ninjatype.com/blog/) explains finger pla
 - [Home row typing and finger placement](https://www.ninjatype.com/blog/home-row-typing-finger-placement/) — understand which fingers cover which QWERTY keys.
 - [How to improve typing accuracy](https://www.ninjatype.com/blog/improve-typing-accuracy/) — identify recurring mistakes and practise difficult keys.
 
+## Teacher classrooms
+
+Teachers create a classroom at [`/teacher/`](https://www.ninjatype.com/teacher/) (marketing page) and manage it in `/teacher/dashboard/`. Students join with a code at `/classroom/`, choose what to share and can leave at any time; challenge results always reach the teacher. Teacher Free covers up to 3 students; Premium ($5.99/mo or $50/yr) adds unlimited students (fair use 500), CSV export and groups; schools contact us. Students under 13 may not sign up. The app screens are `noindex` and excluded from the sitemap; only `/teacher/` is indexed.
+
+- Plan and status: `plan/feature/teacher.md`. Shared contract: `src/lib/teacher/types.ts`; server code: `src/server/account/teacher*.ts`; migrations in `db/account-migrations/`.
+- Billing needs the Dodo products `DODO_PRODUCT_TEACHER_MONTHLY` and `DODO_PRODUCT_TEACHER_YEARLY` in `wrangler.jsonc` (placeholders `REPLACE_WITH_DODO_PRODUCT_ID` until created per environment).
+
 ## Advertiser orders
 
 At `/advertise/`, new and existing accounts must explicitly enable advertiser features in Step 1. The account gets advertiser access and the Advertiser badge immediately, even before its first order. Existing order holders who have not opted in must accept once; their orders are retained. Sponsorship and sponsored-review orders then collect brand details, use hosted payment, and open a private editable preview. A paid preview is not published until the advertiser submits it and an operator reviews it. Advertiser access does not change Pro entitlement.

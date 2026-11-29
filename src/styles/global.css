@@ -712,6 +712,9 @@ button.btn .material-icons {
 .header-brand-separator { color: var(--sub-text-color); line-height: 1; align-self: center; }
 .header-nav-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .header-nav-row > .navbar-primary-links, .header-nav-row > astro-island { min-width: 0; }
+.header-teachers { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
+.header-teachers + .header-streak { margin-left: 0; }
+.header-teachers > astro-island { display: flex; align-items: center; }
 .header-streak { display: flex; align-items: center; justify-content: flex-end; flex-shrink: 0; margin-left: auto; }
 .header-streak > astro-island { display: flex; align-items: center; }
 

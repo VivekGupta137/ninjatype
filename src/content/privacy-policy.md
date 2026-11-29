@@ -56,6 +56,16 @@ Synced history is linked to your account and is used only to provide sync. It is
 
 Turning sync off in a browser stops uploads from it. **Clear cloud data** in [Settings](/settings/) deletes the synced copy from the database, and your other devices drop their copy the next time they sync. If Pro ends, sync pauses and the synced copy stays with the account until you delete the account or ask for it to be removed.
 
+## Teacher classrooms
+
+A signed-in account can become a teacher and create a classroom with a join code. When a student joins, NinjaType stores the link between the two accounts, its status and timestamps, and who ended it. A teacher also stores a display name, an optional school name and the join code.
+
+While a student shares progress, their sessions are copied to the teacher's view: test settings and mode, speed, accuracy, errors, duration, time, and key and finger statistics. A teacher never sees the student's email address, custom material text or themes. Challenge results are always sent to the teacher who set the challenge, even if general sharing is off; the student is told before starting. Teachers and students can also exchange short feedback messages, which are stored with the link.
+
+Students choose whether to share, may send past history once on joining, and can leave at any time. Leaving stops sharing and, if the student chooses, deletes the sessions already shared. If a teacher removes a student, sharing stops; the student's own history is never deleted. Deleting a teacher or student account removes its classroom links and the shared copies. Teacher Premium payments are handled by Dodo Payments as described above.
+
+Students under 13 may not create accounts. Teachers confirm that they are authorised to instruct the students they add and are responsible for how they use what students share. Shared data is not used for advertising or sold.
+
 ## Shared result cards
 
 When you choose **Share result**, NinjaType puts your chosen display name, speed, optional accuracy, challenge, available test details, and card theme/avatar choices into a shareable URL. You can exclude accuracy before creating the link or hide it on the share page. Anyone with that link can read or copy the information. The link is encoded, not encrypted, and does not expire automatically. Copies of links, downloaded cards, or social posts cannot be revoked by clearing your typing history.

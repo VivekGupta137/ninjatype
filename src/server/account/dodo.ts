@@ -56,7 +56,7 @@ export async function customerIdFor(client: Client, userId: string): Promise<str
     return (rs.rows[0]?.provider_customer_id as string | undefined) ?? null;
 }
 
-interface DodoEvent { type?: string; timestamp?: string; data?: { subscription_id?: string; customer?: { customer_id?: string }; customer_id?: string; status?: string; metadata?: { user_id?: string; kind?: string } | null; next_billing_date?: string | null; current_period_end?: string | null; expires_at?: string | null; past_due_ends_at?: string | null; cancelled_at?: string | null } }
+export interface DodoEvent { type?: string; timestamp?: string; data?: { subscription_id?: string; customer?: { customer_id?: string }; customer_id?: string; status?: string; metadata?: { user_id?: string; kind?: string } | null; next_billing_date?: string | null; current_period_end?: string | null; expires_at?: string | null; past_due_ends_at?: string | null; cancelled_at?: string | null } }
 
 /** Applies a Dodo `subscription.*` event. `webhookId` dedupes retries; the envelope timestamp drops out-of-order events. */
 export async function applyDodoEvent(client: Client, webhookId: string, event: DodoEvent, now = Date.now()): Promise<"applied" | "duplicate" | "ignored" | "stale"> {

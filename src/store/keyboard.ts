@@ -53,7 +53,8 @@ effect([$wordListFetched], ({data, loading}) => {
 effect([$kbSentence, $kbTypedText, $config], (kbSentence, kbTypedText, config) => {
     if($kbState.get() === KBSTATE.LOADING) return;
     // Your own material is a fixed passage: it completes like a words test.
-    const mode = $customRun.get() ? "words" : config.mode;
+    const run = $customRun.get();
+    const mode = run ? (run.timeLimit ? "time" : "words") : config.mode;
     // check for completion for word count mode
     if (mode === "words" || mode === "quotes") {
         const targetWords = kbSentence.trim().split(" ");
@@ -146,7 +147,7 @@ effect([$countdownTimer, $kbTypingState], (newValue, kbTypingState) => {
         if (nextValue === 0) {
             // Snap elapsed time to the full configured duration before completing.
             // Otherwise the pending 0.2s stopwatch tick is cancelled and we stop at e.g. 14.8s.
-            const durationSec = Math.round(
+            const durationSec = $customRun.get()?.timeLimit ?? Math.round(
                 toMillis($config.get().countdownTime) / 1000,
             );
             if (durationSec > 0) {
@@ -170,7 +171,11 @@ effect([$config], (config) => {
     // reset the stopwatch
     $stopwatch.set(0);
     // reset the timer based on mode (your own material is never timed)
-    if (config.mode === "time" && !$customRun.get()) {
+    const customRun = $customRun.get();
+    if (customRun?.timeLimit) {
+        // Timed teacher challenge.
+        $countdownTimer.set(customRun.timeLimit);
+    } else if (config.mode === "time" && !customRun) {
         const timeInMillis = toMillis(config.countdownTime);
         const timeInSeconds = parseInt((timeInMillis / 1000).toFixed(0));
         $countdownTimer.set(timeInSeconds);
