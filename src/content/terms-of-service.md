@@ -49,6 +49,18 @@ NinjaType Pro is an optional paid subscription for a signed-in account. The feat
 
 **History sync.** Sync copies your practice results between the devices where you sign in and turn it on. It is a convenience, not a backup service. Clearing synced history removes it from the account and from your other devices the next time they sync.
 
+## Teacher classrooms
+
+Any signed-in account can become a teacher and create a classroom. Teacher Free is $0 and covers up to 3 students. Teacher Premium is a paid subscription with the same billing, renewal, cancellation and refund terms as Pro above; its current price, limits and features are shown on the [teacher page](/teacher/). There is no free trial. School licences are arranged by email.
+
+**What teachers can see.** A teacher sees only what a student chooses to share: speed, accuracy, errors, duration, test mode and key statistics for each session. Challenge results are always reported to the teacher who set the challenge. A teacher never sees a student's email address, custom material text or themes, and must not use shared data for anything other than teaching.
+
+**Student control.** Joining a classroom is optional and needs the student's confirmation. A student can stop sharing or leave at any time and can choose to delete what they already shared. A teacher removing a student never deletes the student's own practice history.
+
+**Age.** Students under 13 may not create an account or join a classroom. Teachers must not add students under 13.
+
+**Teacher responsibility.** A teacher confirms that they are authorised to instruct the students they add, is responsible for their use of the classroom and of any feedback or challenges they send, and must comply with the rules that apply to their school or region. Do not use feedback to harass or embarrass students. If a teacher plan ends, existing students are kept but become read-only until the plan is renewed.
+
 ## Fair play and acceptable conduct
 
 Do not use NinjaType to:

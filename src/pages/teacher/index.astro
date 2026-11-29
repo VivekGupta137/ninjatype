@@ -1,0 +1,55 @@
+---
+import Footer from "@/components/Footer";
+import Header from "@/components/Header.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { Chip } from "@heroui/react";
+import { FaqSection } from "@/components/ui/Faq";
+import TeacherCtas from "@/components/teacher/marketing/TeacherCtas";
+import { TeacherStats, TeacherBenefits, TeacherSteps, TeacherForStudents, TeacherPricing, TeacherPrivacy } from "@/components/teacher/marketing/TeacherSections";
+import { teacherPageFAQs } from "@/components/teacher/marketing/teacherFaqs";
+import { createSchemaGraph, getOrganizationSchema, getWebsiteSchema, getWebPageSchema, getWebApplicationSchema, getFAQPageSchema } from "@/lib/schema-templates";
+import "../../styles/teacher-marketing.css";
+
+const title = "Typing Class Management for Teachers | NinjaType";
+const description = "Free classroom typing tracker for teachers: share a join code, see every student's WPM and accuracy, assign typing challenges and send feedback.";
+const canonicalURL = new URL("/teacher/", Astro.site || Astro.url.origin).href;
+
+const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema(),
+    getWebPageSchema({ url: canonicalURL, name: title, description }),
+    getWebApplicationSchema({
+        url: canonicalURL, name: "NinjaType Classroom", description,
+        features: ["Join code classroom roster", "Per-student WPM and accuracy analytics", "Typing challenges with goals and due dates", "Private teacher feedback", "Student-controlled sharing"],
+    }),
+    getFAQPageSchema(teacherPageFAQs),
+);
+---
+
+<BaseLayout title={title} description={description} canonical={canonicalURL} includeApplicationSchema={false}>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schemaMarkup)} />
+    <div id="body-container">
+        <Header informationPage />
+        <main id="main-content" class="tmk-page">
+            <section class="tmk-hero" aria-labelledby="tmk-title">
+                <Chip size="sm" variant="soft" color="accent"><Chip.Label>Free for up to 3 students</Chip.Label></Chip>
+                <h1 id="tmk-title">Typing Class Management for Teachers - Free Classroom Typing Tracker</h1>
+                <p class="tmk-lede">Create a classroom, share a join code and watch your students' typing speed and accuracy improve. Assign challenges and send feedback, all in one dashboard.</p>
+                <TeacherCtas client:load />
+            </section>
+            <TeacherStats />
+            <TeacherBenefits />
+            <TeacherSteps />
+            <TeacherForStudents />
+            <TeacherPricing />
+            <TeacherPrivacy />
+            <FaqSection client:visible title="Teacher FAQ" faqs={teacherPageFAQs} />
+            <section class="tmk-hero" aria-labelledby="tmk-final">
+                <h2 id="tmk-final">Start your classroom today</h2>
+                <p class="tmk-lede">It takes a minute and costs nothing to begin.</p>
+                <TeacherCtas client:visible />
+            </section>
+        </main>
+        <Footer />
+    </div>
+</BaseLayout>

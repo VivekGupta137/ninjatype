@@ -5,7 +5,7 @@ import { join } from 'node:path';
 // Validate the generated static HTML so client-only metadata/content cannot pass.
 const root = process.argv[2] || join(process.cwd(), 'dist');
 const origin = 'https://www.ninjatype.com';
-const routes = ['/', '/multiplayer-typing-race/', '/ghost-race/', '/learn/', '/hacker-typer/'];
+const routes = ['/', '/multiplayer-typing-race/', '/ghost-race/', '/learn/', '/hacker-typer/', '/teacher/'];
 const titles = new Set();
 const descriptions = new Set();
 const decode = value => value.replace(/&#(x[0-9a-f]+|[0-9]+);/gi, (_, number) => String.fromCodePoint(number[0].toLowerCase() === 'x' ? parseInt(number.slice(1), 16) : Number(number))).replace(/&amp;/g, '&').replace(/&quot;/g, '"')
@@ -66,6 +66,7 @@ for (const route of routes) {
     console.log(`${route} ✓ ${title.length}-character title, ${description.length}-character description, SSR content and schema`);
 }
 assert(!/<loc>[^<]*\/(?:online|multiplayer)\/?<\/loc>/.test(sitemap), 'Redirect aliases excluded from sitemap');
+assert(!/<loc>[^<]*\/(?:classroom(?:\/challenge)?|teacher\/(?:dashboard|student|challenges|settings))\/<\/loc>/.test(sitemap), 'Teacher/classroom app screens excluded from sitemap');
 const robots = readFileSync(join(root, 'robots.txt'), 'utf8');
 assert(robots.includes(`Sitemap: ${origin}/sitemap-index.xml`));
 assert(robots.includes('Allow: /api/words/'), 'Word resources remain crawlable for rendering');
