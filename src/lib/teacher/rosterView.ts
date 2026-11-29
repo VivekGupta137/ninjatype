@@ -32,7 +32,7 @@ export interface TrendLabel { arrow: "▲" | "▼" | "▬" | "–"; text: string
 
 /** Trend with an arrow AND words, so direction is never color-only. */
 export function trendLabel(pct: number | null): TrendLabel {
-    if (pct == null) return { arrow: "–", text: "Not enough data", tone: "default" };
+    if (pct == null) return { arrow: "–", text: "No trend yet", tone: "default" };
     const r = Math.round(pct);
     if (r > 0) return { arrow: "▲", text: `Up ${r}%`, tone: "success" };
     if (r < 0) return { arrow: "▼", text: `Down ${Math.abs(r)}%`, tone: "danger" };

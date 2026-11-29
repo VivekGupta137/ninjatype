@@ -7,7 +7,7 @@ import { UNGROUPED, filterRoster, lastPracticeLabel, rosterGroups, rosterStatus,
 import type { RosterEntry } from "@/lib/teacher/types";
 
 const COLUMNS: { key: SortKey; label: string }[] = [
-    { key: "name", label: "Student" }, { key: "group", label: "Group" }, { key: "last", label: "Last practice" }, { key: "sessions", label: "Sessions 7d" },
+    { key: "name", label: "Student" }, { key: "group", label: "Group" }, { key: "last", label: "Last active" }, { key: "sessions", label: "Sessions 7d" },
     { key: "avgWpm", label: "Avg WPM" }, { key: "bestWpm", label: "Best WPM" }, { key: "accuracy", label: "Accuracy" }, { key: "trend", label: "Trend" },
 ];
 const num = (n: number | null) => (n == null ? "–" : String(Math.round(n)));

@@ -28,7 +28,7 @@ describe("trendLabel", () => {
         expect(trendLabel(12.4)).toEqual({ arrow: "▲", text: "Up 12%", tone: "success" });
         expect(trendLabel(-5)).toEqual({ arrow: "▼", text: "Down 5%", tone: "danger" });
         expect(trendLabel(0.2).text).toBe("Steady");
-        expect(trendLabel(null).text).toBe("Not enough data");
+        expect(trendLabel(null).text).toBe("No trend yet");
     });
 });
 

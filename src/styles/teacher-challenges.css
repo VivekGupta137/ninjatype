@@ -75,3 +75,6 @@
 }
 @media (prefers-reduced-motion: reduce) { .chl-page * { transition: none !important; animation: none !important; } }
 .chl-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Short pages must start at the top of the analytics grid instead of centring vertically. */
+#main-content:has(> .chl-page) { align-self: start; }

@@ -1,5 +1,5 @@
 /* Teacher student-detail page (prefix tdt-). */
-.tdt-page { max-inline-size: 960px; margin-inline: auto; padding-block: 24px 48px; display: flex; flex-direction: column; gap: 20px; min-inline-size: 0; }
+.tdt-page { inline-size: 100%; box-sizing: border-box; max-inline-size: 960px; margin-inline: auto; padding-block: 24px 48px; display: flex; flex-direction: column; gap: 20px; min-inline-size: 0; }
 .tdt-back { display: flex; }
 .tdt-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .tdt-header-main { min-inline-size: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -41,3 +41,5 @@
 }
 @media (prefers-reduced-motion: no-preference) { .tdt-msg { animation: tdt-in 0.15s ease-out; } }
 @keyframes tdt-in { from { opacity: 0; transform: translateY(4px); } }
+
+#main-content:has(> .tdt-page) { align-self: start; }
