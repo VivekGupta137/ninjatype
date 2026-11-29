@@ -44,7 +44,7 @@ const schema = {
     type="article" image={post.data.image} author={post.data.author} publishDate={post.data.publishDate} includeApplicationSchema={false} noindex={draft}>
     {!draft && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
     <BreadcrumbSchema items={[{ name: 'Home', url: 'https://www.ninjatype.com/' }, { name: 'Blog', url: 'https://www.ninjatype.com/blog/' }, { name: post.data.title, url: canonical }]} />
-    <GuideCountdown href={app.href} label={app.label} />
+    {!draft && <GuideCountdown href={app.href} label={app.label} />}
     <div id="body-container">
         <Header informationPage />
         <main id="main-content" class="blog-shell blog-article-shell">
