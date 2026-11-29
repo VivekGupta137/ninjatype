@@ -1,4 +1,6 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { createClient, type Client } from "@libsql/client";
 import { JOIN_CODE_ALPHABET } from "../../lib/teacher/types";
@@ -9,16 +11,18 @@ import type { TeacherCtx } from "./teacherRoutes";
 
 const env = {} as Env;
 let client: Client;
+// A private file DB: `file::memory:` is shared by every test file in the process and would collide with account.test.ts.
+const dbDir = mkdtempSync(join(tmpdir(), "teacher-core-"));
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
 beforeAll(async () => {
-    client = createClient({ url: "file::memory:" });
+    client = createClient({ url: `file:${join(dbDir, "db.sqlite")}` });
     await client.executeMultiple(`create table "user" ("id" text primary key, "name" text not null, "email" text not null);`);
     // Apply this feature's migrations (0009 and any sibling teacher migrations merged later).
     const dir = new URL("../../../db/account-migrations/", import.meta.url);
     for (const f of readdirSync(dir).filter(n => /^00(09|1\d)_/.test(n)).sort()) await client.executeMultiple(readFileSync(new URL(f, dir), "utf8"));
 });
-afterAll(() => client.close());
+afterAll(() => { client.close(); rmSync(dbDir, { recursive: true, force: true }); });
 
 const uid = (() => { let n = 0; return () => `u${++n}`; })();
 async function mkUser(name: string) {
