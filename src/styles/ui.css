@@ -296,3 +296,25 @@ body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { op
 .pro-pill--advertiser { text-decoration: none; gap: .25rem; }
 .pro-pill--advertiser:hover { filter: brightness(1.1); }
 .pro-pill--advertiser:focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; }
+
+/* Form fields: one high-contrast treatment for HeroUI inputs and the native textarea/select used on
+   teacher + classroom pages. Cards use --surface, so fields sit darker with a visible border. */
+.input.input, .chl-input.chl-input, .chl-textarea.chl-textarea, .chl-select.chl-select,
+.tdb-groupfilter select, .tdt-field textarea, .tdt-field select {
+    background: color-mix(in srgb, var(--bg-color) 80%, black);
+    border: 1px solid color-mix(in srgb, var(--text-color) 38%, transparent);
+    box-shadow: none;
+    color: var(--text-color);
+}
+.input.input:hover:not(:focus), .chl-input:hover:not(:focus), .chl-textarea:hover:not(:focus), .chl-select:hover:not(:focus),
+.tdb-groupfilter select:hover:not(:focus), .tdt-field textarea:hover:not(:focus), .tdt-field select:hover:not(:focus) {
+    border-color: color-mix(in srgb, var(--text-color) 60%, transparent);
+}
+.input.input:focus, .input.input:focus-visible, .chl-input.chl-input:focus-visible, .chl-textarea.chl-textarea:focus-visible, .chl-select.chl-select:focus-visible,
+.tdb-groupfilter select:focus-visible, .tdt-field textarea:focus-visible, .tdt-field select:focus-visible {
+    border-color: var(--main-color);
+    box-shadow: 0 0 0 1px var(--main-color);
+    outline: none;
+}
+.input.input::placeholder, .chl-input::placeholder, .chl-textarea::placeholder, .tdt-field textarea::placeholder { color: color-mix(in srgb, var(--text-color) 55%, transparent); }
+.input.input[aria-invalid="true"], .chl-input[aria-invalid="true"], .chl-textarea[aria-invalid="true"] { border-color: var(--error-color); }
