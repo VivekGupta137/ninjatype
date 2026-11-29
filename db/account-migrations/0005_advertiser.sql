@@ -1,0 +1,6 @@
+-- Advertiser orders. An advertiser account is any user with a row here; one order per kind ('sponsorship' | 'review').
+-- status: pending_payment -> paid (Dodo payment succeeded; PREVIEW MODE, advertiser edits details, not live)
+--         -> submitted (advertiser sent it for review, locked) -> active (published by hand) | changes_requested (back to preview mode, see review_note) | rejected.
+-- Admin: update "ad_order" set status = 'active' where user_id = '<id>' and kind = 'sponsorship';
+--        update "ad_order" set status = 'changes_requested', review_note = 'Logo is too small' where user_id = '<id>' and kind = 'review';
+create table if not exists "ad_order" ("user_id" text not null references "user" ("id") on delete cascade, "kind" text not null, "brand" text not null, "logo_url" text not null, "website_url" text not null, "landing_url" text not null, "description" text not null, "contact_email" text not null, "term" text, "price_usd" integer not null, "deal" integer not null default 0, "status" text not null default 'pending_payment', "review_note" text, "payment_id" text, "checkout_token" text, "checkout_url" text, "paid_at" integer, "submitted_at" integer, "created_at" integer not null, "updated_at" integer not null, primary key ("user_id", "kind"));

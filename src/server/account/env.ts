@@ -15,4 +15,12 @@ export interface Env {
     /** Dodo product ids of the two subscription plans. */
     DODO_PRODUCT_MONTHLY?: string;
     DODO_PRODUCT_YEARLY?: string;
+    /** Explicit opt-in for advertiser checkout; omitted by default in preview deployments. */
+    ADVERTISER_CHECKOUT_ENABLED?: string;
+    /** Dodo recurring sponsorship products, including any discount set on the product. */
+    DODO_PRODUCT_AD_MONTH?: string;
+    DODO_PRODUCT_AD_QUARTER?: string;
+    DODO_PRODUCT_AD_YEAR?: string;
+    /** Dodo one-time sponsored blog review product. */
+    DODO_PRODUCT_REVIEW?: string;
 }

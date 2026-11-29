@@ -74,8 +74,8 @@ THE SHORT VERSION
        violation. The booking period keeps running and ends on its
        original end date (clause 12.4).
    2.6 Days lost because your assets arrived late or were not usable. The
-       booking period starts on the 8th day after payment whether or not
-       the ad is live (clause 5.3).
+       billing cycle starts at checkout whether or not the ad is live
+       (clause 5.3).
    2.7 The number of advertisers in a space, your share of the rotation,
        or how often your ad is shown. Every space is shared and rotating
        (clauses 2.4 to 2.7).
@@ -107,8 +107,8 @@ THE SHORT VERSION
 
            amount paid for the booking x unused days / days in the booking
 
-       A monthly booking has 30 days, a quarterly booking 90 and a yearly
-       booking 360. Days are whole calendar days in UTC (clause 4.2).
+       Use the actual number of days in the paid billing cycle. Days are
+       whole calendar days in UTC.
    4.2 Processing fee. Every refund, whatever the reason for it, has a
        processing fee of 5% of the total amount you paid for the booking
        deducted from it. The fee is 5% of the whole payment, not 5% of

@@ -65,7 +65,7 @@ describe("signed-in profile in the top row", () => {
         expect(renderToStaticMarkup(<Navbar pathname="/" section="utility" />)).toContain('href="/pro/"');
     });
     test("a Pro member gets the picture with the PRO pill and no Upgrade pill", () => {
-        $account.set({ status: "in", user, pro: true, proUntil: null, source: null });
+        $account.set({ status: "in", user, pro: true, proUntil: null, source: null, advertiser: null });
         const html = renderToStaticMarkup(<NavProfile currentPath="/" />);
         expect(html).toContain('href="/account/"');
         expect(html).toContain("Pro)");
@@ -73,8 +73,16 @@ describe("signed-in profile in the top row", () => {
         expect(html).not.toContain("Upgrade");
         $account.set({ status: "loading" });
     });
+    test("an advertiser gets the ADVERTISER pill instead of Upgrade or PRO", () => {
+        $account.set({ status: "in", user, pro: false, proUntil: null, source: null, advertiser: { orders: { sponsorship: "paid" }, brand: "Acme" } });
+        const html = renderToStaticMarkup(<NavProfile currentPath="/" />);
+        expect(html).toContain("ADVERTISER");
+        expect(html).toContain('href="/account/#advertiser-orders"');
+        expect(html).not.toContain("Upgrade");
+        $account.set({ status: "loading" });
+    });
     test("a free member gets the picture with an Upgrade pill linking to Pro", () => {
-        $account.set({ status: "in", user, pro: false, proUntil: null, source: null });
+        $account.set({ status: "in", user, pro: false, proUntil: null, source: null, advertiser: null });
         const html = renderToStaticMarkup(<NavProfile currentPath="/account/" />);
         expect(html).toContain('href="/pro/"');
         expect(html).toContain(">Upgrade<");
@@ -83,7 +91,7 @@ describe("signed-in profile in the top row", () => {
         $account.set({ status: "loading" });
     });
     test("the German navbar never shows the profile", () => {
-        $account.set({ status: "in", user, pro: false, proUntil: null, source: null });
+        $account.set({ status: "in", user, pro: false, proUntil: null, source: null, advertiser: null });
         expect(renderToStaticMarkup(<Navbar pathname="/de/" section="utility" locale="de" />)).not.toContain('navbar-profile');
         $account.set({ status: "loading" });
     });

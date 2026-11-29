@@ -23,7 +23,7 @@
 .pro-checks li { display: flex; gap: .5rem; align-items: flex-start; color: var(--text-color); font-size: .85rem; }
 .pro-checks svg { color: var(--main-color); flex: none; margin-top: .2rem; }
 .pro-checks--cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.pro-fineprint, .pro-status { display: flex; align-items: center; gap: .4rem; color: var(--sub-text-color); font-size: .78rem; line-height: 1.5; margin: 0; }
+.pro-fineprint, .pro-status { display: flex; align-items: flex-start; gap: .4rem; color: var(--sub-text-color); font-size: .78rem; line-height: 1.5; margin: 0; }.pro-fineprint > svg { flex-shrink: 0; margin-top: .2em; }
 .pro-error { color: var(--error-color); font-size: .9rem; margin: 0; }
 
 /* Status banners (confirming, active, not-yet-seen) */

@@ -100,6 +100,7 @@ export default defineConfig({
                 // Astro requires a trailing slash in dev (accountApi adds it); the function normalises the slash.
                 "/api/auth": { target: "http://127.0.0.1:8788", changeOrigin: true, },
                 "/api/billing": { target: "http://127.0.0.1:8788", changeOrigin: true },
+                "/api/advertiser": { target: "http://127.0.0.1:8788", changeOrigin: true },
                 "/api/sync": { target: "http://127.0.0.1:8788", changeOrigin: true },
                 "/api/learn-sync": { target: "http://127.0.0.1:8788", changeOrigin: true },
                 "/api/me": { target: "http://127.0.0.1:8788", changeOrigin: true, },

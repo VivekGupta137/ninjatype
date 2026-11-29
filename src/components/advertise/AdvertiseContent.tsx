@@ -1,43 +1,17 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Accordion, Card, Chip, Modal, useOverlayState } from "@heroui/react";
-import { Bot, Check, ChevronDown, Copy, FileText, Globe, Eye, Image as ImageIcon, GraduationCap, Info, Keyboard, Link as LinkIcon, Mail, Megaphone, Mouse, NotebookPen } from "lucide-react";
+import { Bot, Check, ChevronDown, Eye, GraduationCap, Info, Keyboard, Megaphone, Mouse, NotebookPen } from "lucide-react";
 import CloudflareLogo from "~icons/logos/cloudflare-icon";
-import GmailLogo from "~icons/logos/google-gmail";
-import OutlookLogo from "~icons/vscode-icons/file-type-outlook";
-import MailIcon from "~icons/lucide/mail";
+import AdvertiseWizard from "./AdvertiseWizard";
 import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
-import TextLink from "@/components/ui/TextLink";
 import YouTubeEmbed from "@/components/ui/YouTubeEmbed";
+import { FIRST_WINDOW_LAST_MS, formatAdPrice, REVIEW, TERMS, isOrderKind, windowEnd, type OrderKind, type Term } from "@/lib/adPlans";
+import { useStore } from "@nanostores/react";
+import { $account } from "@/store/account";
 
-/* Payment / slot-booking link. Leave empty until it is ready; step 1 then
- * falls back to "email your preferred start date". */
-const PAYMENT_URL = "";
-const CONTACT_EMAIL = "vivekgupta@ninjatype.com";
-
- type TermId = "month" | "quarter" | "year";
-const PLAN_NAME = "Always-visible sponsorship";
-/** One package, three lengths. A month is 30 days, so quarterly is 90 and yearly is 360. */
-type Term = { id: TermId; label: string; days: number; price: number; regular: number; blurb: string };
-/** `regular` is the normal price; `price` is the Black Friday price while the deal runs. */
-const TERMS: Term[] = [
-    { id: "month", label: "Monthly", days: 30, price: 99, regular: 199, blurb: "Try it for a month" },
-    { id: "quarter", label: "3 months", days: 90, price: 199, regular: 599, blurb: "90 days" },
-    { id: "year", label: "1 year", days: 360, price: 499, regular: 1999, blurb: "Best value" },
-];
-/** The campaign runs 2 weeks (to Dec 8, 2026 end of day PT) as back-to-back 3-day deal windows; the deal "resets" at each window end. */
-const DAY_MS = 86_400_000;
-const FIRST_WINDOW_END = new Date("2026-11-29T00:00:00-08:00").getTime();
-const CAMPAIGN_END = new Date("2026-12-09T00:00:00-08:00").getTime();
-const WINDOW_DAYS = 3;
-/** End (exclusive) of the 3-day window containing `now`, or null once the campaign is over. */
-function windowEnd(now: number): number | null {
-    if (now >= CAMPAIGN_END) return null;
-    const k = Math.max(0, Math.ceil((now - FIRST_WINDOW_END + 1) / (WINDOW_DAYS * DAY_MS)));
-    return Math.min(FIRST_WINDOW_END + k * WINDOW_DAYS * DAY_MS, CAMPAIGN_END);
-}
 const dealDate = (end: number) => new Date(end - 1).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Los_Angeles" });
-const perMonth = (t: Term, price = t.price) => price / (t.days / 30);
+const perMonth = (t: Term, price = t.price) => price / t.months;
 const saving = (t: Term, deal: boolean) => {
     const p = (x: Term) => perMonth(x, deal ? x.price : x.regular);
     return Math.round((1 - p(t) / p(TERMS[0])) * 100);
@@ -52,7 +26,7 @@ function useDealClock() {
         const id = setInterval(() => setNow(Date.now()), 1000);
         return () => clearInterval(id);
     }, []);
-    const end = now === null ? windowEnd(FIRST_WINDOW_END - 1) : windowEnd(now);
+    const end = now === null ? windowEnd(FIRST_WINDOW_LAST_MS) : windowEnd(now);
     return { active: end !== null, end, left: end === null || now === null ? null : Math.max(0, end - now) };
 }
 
@@ -102,57 +76,9 @@ const PLACEMENTS = [
 const INCLUDED = [
     "Both placements: footer strip and results spotlight",
     "Click-through links with UTM tags",
-    "A private preview link before you pay",
+    "Private preview before submission for review",
     "Labelled as sponsored, no popups or video",
 ];
-
-type Kind = "sponsorship" | "review";
-
-/** What the booking modal shows and the email asks for, per product. */
-const KINDS: Record<Kind, {
-    heading: string; sub: string; includes: string[]; dateLabel: string;
-    assets: { label: string; Icon: typeof ImageIcon }[];
-    steps: { title: string; text: string }[];
-}> = {
-    sponsorship: {
-        heading: "Book your sponsorship",
-        sub: "Send us a short email. We confirm availability and share a preview before you pay.",
-        includes: ["Footer strip", "Results spotlight"],
-        dateLabel: "Preferred start date",
-        assets: [
-            { label: "Logo (PNG, transparent)", Icon: ImageIcon },
-            { label: "Official website URL", Icon: Globe },
-            { label: "Brand name and short description", Icon: FileText },
-            { label: "Footer tagline (about 60 characters)", Icon: FileText },
-            { label: "Dedicated landing-page URL", Icon: LinkIcon },
-            { label: "Product image", Icon: ImageIcon },
-        ],
-        steps: [
-            { title: "Email your details", text: "Send your preferred start date and the assets below." },
-            { title: "Approve your preview", text: "We confirm availability and send a private link that shows your brand in the real footer strip and results spotlight." },
-            { title: "Make the payment", text: "Once you are happy with the preview, pay the agreed amount." },
-            { title: "Go live", text: "Allow up to 3 days of processing. Your booking starts the day it goes live." },
-        ],
-    },
-    review: {
-        heading: "Book a blog review",
-        sub: "Send us a short email. We confirm the date and what we need from you.",
-        includes: ["One sponsored post on the NinjaType blog"],
-        dateLabel: "Preferred publish date",
-        assets: [
-            { label: "Live product link or working sample", Icon: LinkIcon },
-            { label: "Official website URL", Icon: Globe },
-            { label: "Short description of the product", Icon: FileText },
-            { label: "Logo (PNG, transparent)", Icon: ImageIcon },
-            { label: "Product images or screenshots", Icon: ImageIcon },
-        ],
-        steps: [
-            { title: "Email your details", text: "Send your preferred publish date, your product and the assets below." },
-            { title: "Make the payment", text: "Once we confirm the booking, pay the agreed amount." },
-            { title: "We review and publish", text: "We use the product, write an honest labelled review and share the link with you." },
-        ],
-    },
-};
 
 const CATEGORIES = [
     { label: "Keyboards", text: "Mechanical, ergonomic and typing keyboards", Icon: Keyboard },
@@ -163,8 +89,8 @@ const CATEGORIES = [
 ];
 
 
-const BLOG_PRICE = 69;
-const BLOG_REGULAR = 120;
+const BLOG_PRICE = REVIEW.price;
+const BLOG_REGULAR = REVIEW.regular;
 const BLOG_POINTS = [
     "We use your live product or a working sample you provide",
     "Written for typing, productivity and developer readers",
@@ -172,21 +98,21 @@ const BLOG_POINTS = [
     "No planned end date, searchable and shareable",
 ];
 
-const PROCESSING_NOTE = "Please allow up to 3 days of processing time before your ad appears on the site.";
+const PROCESSING_NOTE = "After you submit your paid preview, please allow up to 3 days for manual review. An ad appears only if approved.";
 
 const docLink = (href: string, text: string) => <a className="adv-doc-link" href={href} target="_blank" rel="noopener noreferrer">{text}</a>;
 
 const FAQS: [string, ReactNode][] = [
-    ["How long until my ad goes live?", `${PROCESSING_NOTE} The booking period starts on the day it goes live.`],
+    ["How long until my ad goes live?", `${PROCESSING_NOTE} Your sponsorship billing period starts at checkout; your ad starts showing only after approval.`],
     ["Will ads interrupt typing?", "No. There are no popups, banners or video. The results spotlight appears only after a session is finished, and the footer strip is one static line."],
-    ["How long is each booking?", "Monthly is 30 days, quarterly is 90 days (3 × 30) and yearly is 360 days (12 × 30), starting the day your creative goes live."],
-    ["Does a booking renew automatically?", "No. A booking ends on its last day and you are not charged again. To continue, email us before it ends; renewal is at the prices and terms current at that time."],
+    ["How often will I be billed?", "Choose recurring billing every month, every 3 months, or every year. Your first billing period starts at checkout. Sponsored blog reviews are one-time purchases."],
+    ["Does a booking renew automatically?", "Sponsorships renew automatically at the same price shown at checkout, including any promotional rate, until cancelled or the subscription ends. Email us before your next billing date to stop renewal."],
     ["Can I cancel a booking?", "Yes, at any time by email. Cancelling before your ad is live and before we have started work on it gives a refund. Cancelling a running booking stops the placement but does not give a refund, including on 3-month and 1-year plans."],
     ["Can I get a refund?", <>Payments are final except in a few cases: you cancel before the ad is live, we end a running sponsorship and you have not breached the terms (refunded pro rata for the unused days), or a change to the terms that you do not accept. A blog review is non-refundable once we start testing or writing. See the {docLink(REFUND_URL, "refund policy")} for every case and worked examples.</>],
     ["How are refunds paid?", <>Every refund has a processing fee of 5% of the total you paid deducted from it, and taxes or bank charges are not refunded. Refunds are paid in USD by card through a payment link or checkout that you provide, not back to the original payment method. Details are in the {docLink(REFUND_URL, "refund policy")}.</>],
     ["What does the sponsorship include?", "Always-visible placement means both spots: the footer strip and the results spotlight. They are sold together, in the same plan."],
-    ["Can I see my ad before paying?", "Yes. We send you a private preview link that shows your name and tagline in the real footer strip and results spotlight, so you can confirm the placement."],
-    ["What do I need to send?", "A logo (PNG with transparent background), your official URL, a short description, a footer tagline of about 60 characters, a dedicated landing-page URL and a product image."],
+    ["Can I preview my ad?", "You can preview your details in the order form. After payment, edit your private preview and submit it for manual review before publication."],
+    ["What details do I need?", "Your logo URL, official website, landing-page URL, brand name, short description and contact email. For a blog review, provide a live product or working sample URL."],
     ["How does the blog review work?", "You give us a live product or a working sample. We use it, then publish an honest, clearly labelled review. You can request factual corrections but not approve the opinion."],
     ["Who can advertise?", "Keyboards, ergonomic gear, productivity and note-taking tools, developer and AI tools, and exam and job prep platforms. We may decline anything outside these categories or misleading, and can pause or remove an ad that breaks the advertising terms."],
     ["Where do the stats come from?", "Total visits and pageviews are the last 30 days of first-party analytics from Cloudflare, refreshed regularly. They are site-wide figures, not the number of times one sponsor's ad is shown."],
@@ -232,13 +158,11 @@ function Mock({ id }: { id: string }) {
     );
 }
 
-interface Booking { name: string; term: string; price: number; kind: Kind }
-
 export default function AdvertiseContent({ stats }: { stats: { last30daysVisitors: number; last30daysPageViews: number } }) {
     const [data, setData] = useState(stats);
-    const [booking, setBooking] = useState<Booking | null>(null);
-    const [copied, setCopied] = useState(false);
-    const modal = useOverlayState();
+    const account = useStore($account);
+    const [order, setOrder] = useState<{ kind: OrderKind; term: Term | null; paymentId: string | null; edit: boolean } | null>(null);
+    const wizard = useOverlayState({ onOpenChange: open => { if (!open) setOrder(null); } });
 
     useEffect(() => {
         fetch("/info/stats.json").then(r => (r.ok ? r.json() : null)).then(d => {
@@ -246,23 +170,22 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
         }).catch(() => {});
     }, []);
 
-    const openBooking = (b: Booking) => { setBooking(b); modal.open(); };
+    const openOrder = (kind: OrderKind, term: Term | null, paymentId: string | null = null, edit = false) => { setOrder({ kind, term, paymentId, edit }); wizard.open(); };
 
-    const summary = booking ? `${booking.name} · ${booking.term} · $${booking.price} USD` : "";
-    const subject = `NinjaType booking — ${summary}`;
-    const kind = booking ? KINDS[booking.kind] : null;
-    const body = kind
-        ? `Hi,\n\nI'd like to book: ${summary}\n${kind.dateLabel}: \nCompany / brand name: \n\nAssets attached / below:\n${kind.assets.map(a => `- ${a.label}:`).join("\n")}\n`
-        : "";
-    const q = (o: Record<string, string>) => Object.entries(o).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
-    const openGmail = () => window.open(`https://mail.google.com/mail/?${q({ view: "cm", fs: "1", to: CONTACT_EMAIL, su: subject, body })}`, "_blank", "noopener");
-    const openOutlook = () => window.open(`https://outlook.office.com/mail/deeplink/compose?${q({ to: CONTACT_EMAIL, subject, body })}`, "_blank", "noopener");
-    const openMailApp = () => { window.location.href = `mailto:${CONTACT_EMAIL}?${q({ subject, body })}`; };
-    const copyEmail = async () => {
-        try { await navigator.clipboard.writeText(CONTACT_EMAIL); } catch { /* clipboard unavailable */ }
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1800);
-    };
+    // Dodo sends the customer back to /advertise/?payment_id=...: reopen the purchase flow to confirm it.
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const kind = params.get("ad_kind") === "review" ? "review" : "sponsorship";
+        const subscriptionId = params.get("subscription_id");
+        const paymentId = params.get("payment_id");
+        if (kind === "sponsorship" && subscriptionId && /^sub_\w+$/.test(subscriptionId)) openOrder(kind, null, subscriptionId);
+        else if (paymentId && /^pay_\w+$/.test(paymentId)) openOrder(kind, null, paymentId);
+        else {
+            const manage = params.get("manage");
+            if (isOrderKind(manage)) openOrder(manage, null, null, params.get("edit") === "1");
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const { active: dealActive, end: dealEnd, left: dealLeft } = useDealClock();
     const blogPrice = dealActive ? BLOG_PRICE : BLOG_REGULAR;
@@ -289,6 +212,11 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
                 <YouTubeEmbed id="G0CvoJkM1m0" title="NinjaType.com: a quick tour" />
             </section>
 
+            {account.status === "in" && account.advertiser && <section aria-label="Your advertiser orders" className="adv-wiz-form">
+                <h2>Your advertiser orders</h2>
+                <p className="acct-note">{Object.keys(account.advertiser.orders).length ? "Manage your private previews and review status." : "Advertiser features are enabled. Choose a sponsorship or blog review below to start your first order."}</p>
+                <div className="adv-wiz-actions">{(["sponsorship", "review"] as const).filter(k => account.advertiser?.orders[k]).map(k => <KeyButton key={k} onPress={() => openOrder(k, null)}>{k === "review" ? "Blog review" : "Sponsorship"} · {account.advertiser?.orders[k]?.replaceAll("_", " ")}</KeyButton>)}</div>
+            </section>}
             <section aria-label="Audience stats" className="adv-stats">
                 <StatCard label="Total visits" value={data.last30daysVisitors} />
                 <StatCard label="Pageviews" value={data.last30daysPageViews} />
@@ -358,18 +286,18 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
                                 </Card.Header>
                                 <Card.Content>
                                     <p className="adv-price">
-                                        {dealActive && <s className="adv-price-old"><span className="sr-only">Regular price </span>${t.regular}</s>}
-                                        <span className="adv-price-now">${priceOf(t)}</span><small> USD</small>
+                                        {dealActive && <s className="adv-price-old"><span className="sr-only">Regular price </span>{formatAdPrice(t.regular)}</s>}
+                                        <span className="adv-price-now">{formatAdPrice(priceOf(t))}</span><small> USD</small>
                                     </p>
                                     <p className="adv-meta">
-                                        <span>{t.days} days</span>
+                                        <span>Renews {t.cadence}</span>
                                         <span aria-hidden="true">·</span>
-                                        <span>${Math.round(perMonth(t, priceOf(t)))} / month</span>
+                                        <span>{formatAdPrice(perMonth(t, priceOf(t)))} / month</span>
                                         {best && off > 0 && <Chip size="sm" color="success" variant="soft">Save {off}%</Chip>}
                                     </p>
                                 </Card.Content>
                                 <Card.Footer>
-                                    <KeyButton variant={best ? "primary" : "secondary"} fullWidth onPress={() => openBooking({ name: PLAN_NAME, term: `${t.label} (${t.days} days)${dealActive ? " · Black Friday deal" : ""}`, price: priceOf(t), kind: "sponsorship" })}>Book now</KeyButton>
+                                    <KeyButton variant={best ? "primary" : "secondary"} fullWidth onPress={() => openOrder("sponsorship", t)}>Buy now</KeyButton>
                                 </Card.Footer>
                             </Card>
                         );
@@ -399,11 +327,11 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
                             </div>
                             <div className="adv-blog-buy">
                                 <p className="adv-price">
-                                    {dealActive && <s className="adv-price-old"><span className="sr-only">Regular price </span>${BLOG_REGULAR}</s>}
-                                    <span className="adv-price-now">${blogPrice}</span><small> USD</small>
+                                    {dealActive && <s className="adv-price-old"><span className="sr-only">Regular price </span>{formatAdPrice(BLOG_REGULAR)}</s>}
+                                    <span className="adv-price-now">{formatAdPrice(blogPrice)}</span><small> USD</small>
                                 </p>
                                 <p className="adv-meta mb-2">One time · no subscription</p>
-                                <KeyButton variant="primary" onPress={() => openBooking({ name: "Sponsored blog review", term: dealActive ? "One time · Black Friday deal" : "One time", price: blogPrice, kind: "review" })}>Book now</KeyButton>
+                                <KeyButton variant="primary" onPress={() => openOrder("review", null)}>Buy now</KeyButton>
                             </div>
                         </div>
                     </Card.Content>
@@ -445,68 +373,22 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
 
             <p className="adv-terms-line">All bookings are subject to the <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">advertising terms &amp; conditions</a> and the <a href={REFUND_URL} target="_blank" rel="noopener noreferrer">refund policy</a>.</p>
 
-            <Modal state={modal}>
+            <Modal state={wizard}>
                 <Modal.Backdrop>
                     <Modal.Container scroll="inside">
-                        <Modal.Dialog className="adv-modal">
+                        <Modal.Dialog className="adv-modal adv-wiz-dialog" aria-label="Advertiser order">
                             <Modal.CloseTrigger />
                             <Modal.Header>
                                 <Modal.Icon><Megaphone /></Modal.Icon>
-                                <Modal.Heading>{kind?.heading ?? "Request a booking"}</Modal.Heading>
-                                <p className="adv-modal-sub">{kind?.sub}</p>
+                                <Modal.Heading>{order?.kind === "review" ? "Sponsored blog review" : "Your sponsorship"}</Modal.Heading>
+                                <p className="adv-modal-sub">Enable advertiser features, add your details and submit your private preview for review.</p>
                             </Modal.Header>
-                            <Modal.Body className="adv-modal-body">
-                                {booking && kind && (
-                                    <div className="adv-order">
-                                        <div>
-                                            <div className="adv-order-name">{booking.name}</div>
-                                            <Chip size="sm" variant="soft" color="accent">{booking.term}</Chip>
-                                            <ul className="adv-order-includes">{kind.includes.map(i => <li key={i}><Check size={13} aria-hidden="true" />{i}</li>)}</ul>
-                                        </div>
-                                        <div className="adv-order-price">${booking.price}<small> USD</small></div>
-                                    </div>
-                                )}
-
-                                <div className="adv-email">
-                                    <Mail size={14} aria-hidden="true" />
-                                    <code>{CONTACT_EMAIL}</code>
-                                    <KeyButton size="sm" onPress={copyEmail} aria-label="Copy email address">
-                                        {copied ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy</>}
-                                    </KeyButton>
-                                </div>
-                                {kind && (
-                                    <>
-                                        <div>
-                                            <h3 className="adv-assets-title">What to send</h3>
-                                            <ul className="adv-assets">
-                                                {kind.assets.map(({ label, Icon }) => <li key={label}><Icon size={15} aria-hidden="true" />{label}</li>)}
-                                            </ul>
-                                        </div>
-                                        <ol className="adv-steps">
-                                            {kind.steps.map(st => (
-                                                <li key={st.title}>
-                                                    <b>{st.title}</b>
-                                                    <p>{st.text}</p>
-                                                    {st.title === "Make the payment" && PAYMENT_URL && <KeyButton variant="primary" className="mt-2" onPress={() => window.open(PAYMENT_URL, "_blank", "noopener")}>Pay now ↗</KeyButton>}
-                                                </li>
-                                            ))}
-                                        </ol>
-                                    </>
-                                )}
-                            </Modal.Body>
-                            <Modal.Footer className="adv-modal-footer">
-                                <p className="adv-send-hint">Send your request with</p>
-                                <div className="adv-mail-row" role="group" aria-label="Open in an email app">
-                                    <KeyButton variant="primary" size="lg" onPress={openGmail}><GmailLogo width={20} height={20} aria-hidden="true" />Gmail</KeyButton>
-                                    <KeyButton variant="primary" size="lg" onPress={openOutlook}><OutlookLogo width={20} height={20} aria-hidden="true" />Outlook</KeyButton>
-                                    <KeyButton variant="primary" size="lg" onPress={openMailApp}><MailIcon width={20} height={20} aria-hidden="true" />Mail app</KeyButton>
-                                </div>
-                                <p className="adv-send-foot">Opens a draft with your booking details pre-filled. By booking you agree to the <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">advertising terms &amp; conditions</a> and the <a href={REFUND_URL} target="_blank" rel="noopener noreferrer">refund policy</a>.</p>
-                            </Modal.Footer>
+                            {order && <AdvertiseWizard kind={order.kind} termId={order.term?.id ?? null} deal={dealActive} price={order.kind === "review" ? blogPrice : order.term ? priceOf(order.term) : 0} paymentId={order.paymentId} edit={order.edit} onClose={wizard.close} />}
                         </Modal.Dialog>
                     </Modal.Container>
                 </Modal.Backdrop>
             </Modal>
+
         </>
     );
 }

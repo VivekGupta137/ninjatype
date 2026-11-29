@@ -12,7 +12,11 @@
             "ALLOWED_ORIGINS": "https://ninjatype.com,https://www.ninjatype.com,https://ninjatype.pages.dev",
             "DODO_PAYMENTS_ENVIRONMENT": "live_mode",
             "DODO_PRODUCT_MONTHLY": "pdt_0Nsvl3res3AvsrrUgkWqw",
-            "DODO_PRODUCT_YEARLY": "pdt_0NsvlP7xIRXvduaF1HjMT"
+            "DODO_PRODUCT_YEARLY": "pdt_0NsvlP7xIRXvduaF1HjMT",
+            "DODO_PRODUCT_AD_MONTH": "pdt_0NswwGvIzNGyyl3WLfXqK",
+            "DODO_PRODUCT_AD_QUARTER": "pdt_0NswwGacDDRkU09xO7R2P",
+            "DODO_PRODUCT_AD_YEAR": "pdt_0NswwG7pkqliLVUHhofJZ",
+            "DODO_PRODUCT_REVIEW": "pdt_0NswwFkwG23kJwABf0IHP"
         },
     "env": {
         "production": { "vars": {
@@ -20,14 +24,22 @@
             "ALLOWED_ORIGINS": "https://ninjatype.com,https://www.ninjatype.com,https://ninjatype.pages.dev",
             "DODO_PAYMENTS_ENVIRONMENT": "live_mode",
             "DODO_PRODUCT_MONTHLY": "pdt_0Nsvl3res3AvsrrUgkWqw",
-            "DODO_PRODUCT_YEARLY": "pdt_0NsvlP7xIRXvduaF1HjMT"
+            "DODO_PRODUCT_YEARLY": "pdt_0NsvlP7xIRXvduaF1HjMT",
+            "DODO_PRODUCT_AD_MONTH": "pdt_0NswwGvIzNGyyl3WLfXqK",
+            "DODO_PRODUCT_AD_QUARTER": "pdt_0NswwGacDDRkU09xO7R2P",
+            "DODO_PRODUCT_AD_YEAR": "pdt_0NswwG7pkqliLVUHhofJZ",
+            "DODO_PRODUCT_REVIEW": "pdt_0NswwFkwG23kJwABf0IHP"
         } },
         "preview": { "vars": {
             "BETTER_AUTH_URL": "https://www.ninjatype.com",
             "ALLOWED_ORIGINS": "https://ninjatype.com,https://www.ninjatype.com,https://ninjatype.pages.dev",
             "DODO_PAYMENTS_ENVIRONMENT": "test_mode",
             "DODO_PRODUCT_MONTHLY": "pdt_0Nsvrsi21yx7JeoyyOmQI",
-            "DODO_PRODUCT_YEARLY": "pdt_0NsvrddLM0PcbzK39O1CK"
+            "DODO_PRODUCT_YEARLY": "pdt_0NsvrddLM0PcbzK39O1CK",
+            "DODO_PRODUCT_AD_MONTH": "pdt_0NswuffkgJYQYT8LNeMBJ",
+            "DODO_PRODUCT_AD_QUARTER": "pdt_0NswuyaKM2K6ucrnWxqIE",
+            "DODO_PRODUCT_AD_YEAR": "pdt_0NswvDIxdo5e20A0l7aT0",
+            "DODO_PRODUCT_REVIEW": "pdt_0NswvPFdhJcWJByDPqBfh"
         } }
     }
     // Secrets (Pages dashboard or `wrangler pages secret put`): TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, BETTER_AUTH_SECRET, DODO_PAYMENTS_API_KEY, DODO_PAYMENTS_WEBHOOK_KEY

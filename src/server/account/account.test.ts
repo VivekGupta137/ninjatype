@@ -1,3 +1,4 @@
+import { adPriceInCents } from "../../lib/adPlans";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { createClient, type Client } from "@libsql/client";
@@ -26,6 +27,9 @@ beforeAll(async () => {
     await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0002_sync.sql", import.meta.url), "utf8"));
     await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0003_pro.sql", import.meta.url), "utf8"));
     await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0004_learn.sql", import.meta.url), "utf8"));
+    await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0005_advertiser.sql", import.meta.url), "utf8"));
+    await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0006_advertiser_access.sql", import.meta.url), "utf8"));
+    await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0007_advertiser_subscriptions.sql", import.meta.url), "utf8"));
 });
 afterAll(() => client.close());
 
@@ -38,6 +42,12 @@ test("unknown routes 404", async () => {
     expect((await call("/api/nope")).status).toBe(404);
 });
 
+test("Pages Functions routes include the advertiser endpoints", () => {
+    const routes = JSON.parse(readFileSync(new URL("../../../public/_routes.json", import.meta.url), "utf8")) as { include: string[] };
+    expect(routes.include).toContain("/api/advertiser");
+    expect(routes.include).toContain("/api/advertiser/*");
+});
+
 test("email and password sign-up and sign-in work without an email service", async () => {
     const up = await call("/api/auth/sign-up/email", { method: "POST", body: JSON.stringify({ email: "pw@example.com", password: "correct horse battery", name: "Pw User" }) });
     expect(up.status).toBe(200);
@@ -48,6 +58,26 @@ test("email and password sign-up and sign-in work without an email service", asy
     const me = await (await call("/api/me", { headers: { cookie, origin: "http://localhost:4321" } })).json() as any;
     expect(me.user.email).toBe("pw@example.com");
     expect(me.pro).toBe(false);
+});
+
+test("missing advertiser migration does not break signed-in accounts, but advertiser endpoints report unavailability", async () => {
+    const oldDb = createClient({ url: "file::memory:" });
+    const oldAuth = createAuth(env, oldDb);
+    try {
+        const { runMigrations } = await getMigrations(oldAuth.options);
+        await runMigrations();
+        await oldDb.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0003_pro.sql", import.meta.url), "utf8"));
+        const request = (path: string, init: RequestInit = {}, cookie = "") => handle(new Request(`http://localhost:4321${path}`, { ...init, headers: { cookie, origin: "http://localhost:4321", "content-type": "application/json" } }), env, oldAuth, oldDb);
+        const up = await request("/api/auth/sign-up/email", { method: "POST", body: JSON.stringify({ email: "old-db@example.com", password: "correct horse battery", name: "Old DB" }) });
+        expect(up.status).toBe(200);
+        const cookie = (up.headers.getSetCookie?.() ?? []).map(c => c.split(";")[0]).join("; ");
+        const me = await request("/api/me/", {}, cookie);
+        expect(me.status).toBe(200);
+        expect(await me.json()).toMatchObject({ user: { email: "old-db@example.com" }, pro: false, advertiser: null });
+        const ads = await request("/api/advertiser/", {}, cookie);
+        expect(ads.status).toBe(503);
+        expect(await ads.json()).toMatchObject({ error: "Advertiser accounts are unavailable: database migration 0006 is not applied." });
+    } finally { oldDb.close(); }
 });
 
 test("short passwords are rejected", async () => {
@@ -95,7 +125,7 @@ async function signUpCookie(email: string) {
     const ok = await req("/api/auth/sign-in/email", { method: "POST", body: JSON.stringify({ email, password: "correct horse battery" }) });
     const cookie = (ok.headers.getSetCookie?.() ?? []).map(c => c.split(";")[0]).join("; ");
     const as = (path: string, init: RequestInit = {}) => req(path, init, cookie);
-    return { as, me: async () => (await as("/api/me")).json() as Promise<any> };
+    return { as, cookie, me: async () => (await as("/api/me")).json() as Promise<any> };
 }
 
 test("free users cannot sync (402)", async () => {
@@ -176,4 +206,205 @@ test("lesson sync: Pro only, merges best-of per level and never double counts ke
     expect(got.doc.attempts).toHaveLength(2);
     expect((await pro.as("/api/learn-sync", { method: "DELETE" })).status).toBe(200);
     expect((await (await pro.as("/api/learn-sync")).json() as any).doc.attempts).toEqual([]);
+});
+
+const details = { brand: "Acme Keys", logoUrl: "https://acme.test/logo.png", websiteUrl: "https://acme.test/", landingUrl: "https://acme.test/ninja", description: "Mechanical keyboards for typists.", contactEmail: "hi@acme.test" };
+const adEnv = { ...env, ADVERTISER_CHECKOUT_ENABLED: "true", DODO_PAYMENTS_API_KEY: "k", DODO_PRODUCT_AD_MONTH: "a", DODO_PRODUCT_AD_QUARTER: "b", DODO_PRODUCT_AD_YEAR: "c", DODO_PRODUCT_REVIEW: "r" };
+
+const enableAdvertiser = (u: Awaited<ReturnType<typeof signUpCookie>>, accepted: unknown = true) =>
+    u.as("/api/advertiser/enable", { method: "POST", body: JSON.stringify({ accepted }) });
+
+test("advertiser permission requires explicit opt-in, persists without an order and leaves Pro intact", async () => {
+    expect((await call("/api/advertiser/enable", { method: "POST", body: JSON.stringify({ accepted: true }) })).status).toBe(401);
+    const u = await signUpCookie("sync@example.com");
+    const other = await signUpCookie("no-ad-permission@example.com");
+    const post = (path: string, body: unknown) => u.as(path, { method: "POST", body: JSON.stringify(body) });
+    expect((await u.me()).advertiser).toBeNull();
+    expect((await u.as("/api/advertiser")).status).toBe(403);
+    for (const path of ["/api/advertiser", "/api/advertiser/submit", "/api/advertiser/checkout", "/api/advertiser/confirm"]) {
+        expect((await post(path, { kind: "review", details })).status).toBe(403);
+    }
+    expect((await enableAdvertiser(u, false)).status).toBe(400);
+    expect((await enableAdvertiser(u, "true")).status).toBe(400);
+    expect((await u.me()).advertiser).toBeNull();
+    expect((await enableAdvertiser(u)).status).toBe(200);
+    expect((await enableAdvertiser(u)).status).toBe(200);
+    expect(await u.me()).toMatchObject({ pro: true, advertiser: { brand: "", orders: {} } });
+    expect(await (await u.as("/api/advertiser")).json()).toEqual({ orders: [] });
+    expect((await other.me()).advertiser).toBeNull();
+});
+
+test("advertiser orders: validated, priced server-side, paid by webhook into preview mode, edited, submitted, then locked", async () => {
+    const u = await signUpCookie("brand@example.com");
+    const userId = (await u.me()).user.id;
+    const post = (path: string, body: unknown) => u.as(path, { method: "POST", body: JSON.stringify(body) });
+    const orders = async () => ((await (await u.as("/api/advertiser")).json()) as any).orders as any[];
+    expect((await call("/api/advertiser")).status).toBe(401);
+    expect((await enableAdvertiser(u)).status).toBe(200);
+    const bad = await post("/api/advertiser", { kind: "sponsorship", details: { ...details, logoUrl: "http://acme.test/logo.png", brand: "" }, term: "year" });
+    expect(bad.status).toBe(400);
+    expect(Object.keys(((await bad.json()) as any).fields).sort()).toEqual(["brand", "logoUrl"]);
+    expect((await post("/api/advertiser", { kind: "sponsorship", details, term: "forever" })).status).toBe(400);
+    expect((await post("/api/advertiser", { kind: "bogus", details })).status).toBe(400);
+    const saved = (await (await post("/api/advertiser", { kind: "sponsorship", details, term: "year", price: 1 })).json()) as any;
+    expect(saved.order).toMatchObject({ kind: "sponsorship", brand: "Acme Keys", term: "year", status: "pending_payment" });
+    expect([499.75, 1999]).toContain(saved.order.priceUsd);
+    const review = (await (await post("/api/advertiser", { kind: "review", details: { ...details, brand: "Acme Pro" } })).json()) as any;
+    expect(review.order).toMatchObject({ kind: "review", term: null });
+    expect([69.60, 120]).toContain(review.order.priceUsd);
+    expect((await u.me()).advertiser.orders).toEqual({ review: "pending_payment", sponsorship: "pending_payment" });
+    expect((await post("/api/advertiser/checkout", { kind: "sponsorship" })).status).toBe(503);
+    const disabled = await handle(new Request("http://localhost:4321/api/advertiser/checkout", { method: "POST", body: JSON.stringify({ kind: "sponsorship" }), headers: { origin: "http://localhost:4321", "content-type": "application/json", cookie: u.cookie } }), { ...adEnv, ADVERTISER_CHECKOUT_ENABLED: undefined }, auth, client);
+    expect(disabled.status).toBe(503);
+    expect((await post("/api/advertiser/submit", { kind: "sponsorship" })).status).toBe(409); // not paid yet
+
+    await client.execute({ sql: `update ad_order set checkout_token = 'checkout-test' where user_id = ? and kind = 'sponsorship'`, args: [userId] });
+    expect((await post("/api/advertiser", { kind: "sponsorship", details, term: "month" })).status).toBe(409);
+    const hook = async (id: string, event: object) => { const body = JSON.stringify(event); return handle(new Request("http://localhost:4321/api/billing/webhook", { method: "POST", body, headers: await sign(id, body) }), env, auth, client); };
+    const paid = (kind = "advertiser", order = "sponsorship") => ({ type: "payment.succeeded", data: { payment_id: "pay_1", status: "succeeded", metadata: { user_id: userId, kind, order_kind: order, checkout_token: "checkout-test" } } });
+    expect(await (await hook("p0", paid("other"))).json()).toEqual({ result: "ignored" });
+    expect(await (await hook("p1", paid())).json()).toEqual({ result: "ignored" }); // sponsorship is not a one-time payment
+    const at = Date.now();
+    const next = new Date(at + 360 * 86400000).toISOString();
+    const sub = { subscription_id: "sub_sponsor", metadata: paid().data.metadata, status: "active", next_billing_date: next, currency: "USD", recurring_pre_tax_amount: adPriceInCents(saved.order.priceUsd), trial_period_days: 0, payment_frequency_count: 1, payment_frequency_interval: "Year" };
+    const event = (type: string, time: number, data: object) => ({ type: `subscription.${type}`, timestamp: new Date(time).toISOString(), data });
+    expect(await (await hook("ad_wrong", event("active", at - 1, { ...sub, recurring_pre_tax_amount: 1 }))).json()).toEqual({ result: "applied" });
+    expect((await orders()).find(o => o.kind === "sponsorship")).toMatchObject({ status: "pending_payment", billingStatus: "terms_mismatch" });
+    expect(await (await hook("ad_active", event("active", at, sub))).json()).toEqual({ result: "applied" });
+    expect((await orders()).find(o => o.kind === "sponsorship")).toMatchObject({ status: "paid", billingStatus: "active", billingPeriodEnd: next });
+    expect((await u.me()).advertiser.orders).toEqual({ review: "pending_payment", sponsorship: "paid" });
+
+    // Preview mode: details editable, plan and price stay.
+    const edited = (await (await post("/api/advertiser", { kind: "sponsorship", details: { ...details, description: "Better copy for the ad." }, term: "month" })).json()) as any;
+    expect(edited.order).toMatchObject({ description: "Better copy for the ad.", term: "year", status: "paid", priceUsd: saved.order.priceUsd });
+    expect((await post("/api/advertiser/submit", { kind: "sponsorship" })).status).toBe(200);
+    expect((await orders()).find(o => o.kind === "sponsorship").status).toBe("submitted");
+    expect((await post("/api/advertiser", { kind: "sponsorship", details, term: "year" })).status).toBe(409); // locked while in review
+    // Admin asks for changes: back to preview mode, editable, resubmittable.
+    await client.execute({ sql: `update ad_order set status = 'changes_requested', review_note = 'Logo too small' where user_id = ? and kind = 'sponsorship'`, args: [userId] });
+    expect((await orders()).find(o => o.kind === "sponsorship")).toMatchObject({ status: "changes_requested", reviewNote: "Logo too small" });
+    expect((await post("/api/advertiser", { kind: "sponsorship", details, term: "year" })).status).toBe(200);
+    expect((await post("/api/advertiser/submit", { kind: "sponsorship" })).status).toBe(200);
+    const nextRenewal = new Date(at + 720 * 86400000).toISOString();
+    const { metadata, ...linkedSubscription } = sub;
+    expect(metadata.order_kind).toBe("sponsorship");
+    expect(await (await hook("ad_renew", event("renewed", at + 1000, { ...linkedSubscription, next_billing_date: nextRenewal }))).json()).toEqual({ result: "applied" });
+    expect(await (await hook("ad_stale", event("expired", at, linkedSubscription))).json()).toEqual({ result: "ignored" });
+    expect((await orders()).find(o => o.kind === "sponsorship")).toMatchObject({ status: "submitted", billingStatus: "active", billingPeriodEnd: nextRenewal });
+    expect(await (await hook("ad_cancel", event("updated", at + 2000, { ...linkedSubscription, next_billing_date: nextRenewal, cancel_at_next_billing_date: true }))).json()).toEqual({ result: "applied" });
+    expect((await orders()).find(o => o.kind === "sponsorship")).toMatchObject({ status: "submitted", cancelAtPeriodEnd: true });
+    const { confirmSubscription } = await import("./dodo");
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async () => Response.json(sub)) as unknown as typeof fetch;
+    try {
+        expect(await confirmSubscription(client, adEnv, userId, sub.subscription_id)).toBe("ignored");
+    } finally { globalThis.fetch = realFetch; }
+    expect((await u.me()).pro).toBe(false); // advertiser is not Pro
+});
+
+test("a product without the expected promo discount cannot open checkout", async () => {
+    const u = await signUpCookie("missing-deal@example.com");
+    expect((await enableAdvertiser(u)).status).toBe(200);
+    const userId = (await u.me()).user.id;
+    await u.as("/api/advertiser", { method: "POST", body: JSON.stringify({ kind: "review", details }) });
+    await client.execute({ sql: `update ad_order set deal = 1, price_usd = 69 where user_id = ? and kind = 'review'`, args: [userId] });
+    const stale = await handle(new Request("http://localhost:4321/api/advertiser/checkout", { method: "POST", body: JSON.stringify({ kind: "review" }), headers: { origin: "http://localhost:4321", "content-type": "application/json", cookie: u.cookie } }), adEnv, auth, client);
+    expect(stale.status).toBe(409);
+    expect(await stale.json()).toMatchObject({ error: expect.stringContaining("Your saved price is out of date") });
+    await client.execute({ sql: `update ad_order set price_usd = 69.60 where user_id = ? and kind = 'review'`, args: [userId] });
+    const { createAdCheckout } = await import("./advertiser");
+    const fetchBefore = globalThis.fetch;
+    globalThis.fetch = (async (url: string) => {
+        if (url.endsWith("/products/r")) return Response.json({ product_id: "r", is_recurring: false, price: { type: "one_time_price", currency: "USD", price: 12000 } });
+        if (url.endsWith("/checkouts/preview")) return Response.json({ currency: "USD", current_breakup: { subtotal: 12000, discount: 0 } });
+        throw new Error("A checkout session must not be created");
+    }) as unknown as typeof fetch;
+    try {
+        await expect(createAdCheckout(adEnv, client, { id: userId, email: "missing-deal@example.com" }, "review", "http://localhost:4321/advertise/")).rejects.toThrow("The Dodo checkout price does not match the price shown on NinjaType.");
+        const row = await client.execute({ sql: `select checkout_token from ad_order where user_id = ?`, args: [userId] });
+        expect(row.rows[0].checkout_token).toBeNull();
+    } finally { globalThis.fetch = fetchBefore; }
+});
+
+test("advertiser checkout locks the order, reuses the session and binds the payment token", async () => {
+    const u = await signUpCookie("checkout@example.com");
+    expect((await enableAdvertiser(u)).status).toBe(200);
+    const userId = (await u.me()).user.id;
+    await u.as("/api/advertiser", { method: "POST", body: JSON.stringify({ kind: "review", details }) });
+    const realFetch = globalThis.fetch;
+    let calls = 0;
+    let sent: any;
+    await client.execute({ sql: `update ad_order set deal = 1, price_usd = 69.60 where user_id = ? and kind = 'review'`, args: [userId] });
+    let wrongPrice = true;
+    globalThis.fetch = (async (url: unknown, init: RequestInit) => {
+        if (String(url).endsWith("/products/r")) return Response.json({ product_id: "r", is_recurring: false, price: { type: "one_time_price", currency: "USD", price: 12000, discount_bps: 4250 } });
+        if (String(url).endsWith("/checkouts/preview")) return Response.json({ currency: "USD", current_breakup: { subtotal: 12000, discount: wrongPrice ? 5100 : 5040 }, recurring_breakup: null });
+        calls++; sent = JSON.parse(String(init.body)); return Response.json({ checkout_url: "https://checkout.example/test" });
+    }) as unknown as typeof fetch;
+    const checkout = () => handle(new Request("http://localhost:4321/api/advertiser/checkout", { method: "POST", body: JSON.stringify({ kind: "review" }), headers: { origin: "http://localhost:4321", "content-type": "application/json", cookie: u.cookie } }), adEnv, auth, client);
+    try {
+        expect((await checkout()).status).toBe(503);
+        expect(calls).toBe(0);
+        wrongPrice = false;
+        expect(await (await checkout()).json()).toEqual({ url: "https://checkout.example/test" });
+        expect(await (await checkout()).json()).toEqual({ url: "https://checkout.example/test" });
+        expect(calls).toBe(1);
+        expect(sent.return_url).toContain("ad_kind=review");
+        expect(sent.metadata.checkout_token).toBeTruthy();
+        expect((await u.as("/api/advertiser", { method: "POST", body: JSON.stringify({ kind: "review", details }) })).status).toBe(409);
+        const { markOrderPaid } = await import("./advertiser");
+        expect(await markOrderPaid(client, userId, "review", "pay_old", "wrong-token")).toBe("ignored");
+        expect(await markOrderPaid(client, userId, "review", "pay_new", sent.metadata.checkout_token)).toBe("applied");
+    } finally { globalThis.fetch = realFetch; }
+});
+
+test("sponsorship checkout verifies billing cadence and the discounted renewal amount", async () => {
+    const u = await signUpCookie("renewal-checkout@example.com");
+    expect((await enableAdvertiser(u)).status).toBe(200);
+    const userId = (await u.me()).user.id;
+    await u.as("/api/advertiser", { method: "POST", body: JSON.stringify({ kind: "sponsorship", term: "quarter", details }) });
+    await client.execute({ sql: `update ad_order set deal = 1, price_usd = 199.47 where user_id = ? and kind = 'sponsorship'`, args: [userId] });
+    const { createAdCheckout } = await import("./advertiser");
+    const checkout = () => createAdCheckout(adEnv, client, { id: userId, email: "renewal-checkout@example.com" }, "sponsorship", "http://localhost:4321/advertise/");
+    const fetchBefore = globalThis.fetch;
+    let months = 1, renewalDiscount = 0, sessionCount = 0;
+    globalThis.fetch = (async (url: string) => {
+        if (url.endsWith("/products/b")) return Response.json({ product_id: "b", is_recurring: true, price: {
+            type: "recurring_price", currency: "USD", price: 59900, payment_frequency_interval: "Month", payment_frequency_count: months,
+            trial_period_days: 0, subscription_period_interval: "Year", subscription_period_count: 20,
+        } });
+        if (url.endsWith("/checkouts/preview")) return Response.json({ currency: "USD", current_breakup: { subtotal: 59900, discount: 39953 }, recurring_breakup: { subtotal: 59900, discount: renewalDiscount } });
+        sessionCount++;
+        return Response.json({ checkout_url: "https://checkout.example/test" });
+    }) as unknown as typeof fetch;
+    try {
+        await expect(checkout()).rejects.toThrow("does not match the advertised billing schedule");
+        months = 3;
+        await expect(checkout()).rejects.toThrow("does not match the price shown on NinjaType");
+        expect(sessionCount).toBe(0);
+        renewalDiscount = 39953;
+        expect(await checkout()).toBe("https://checkout.example/test");
+        expect(sessionCount).toBe(1);
+    } finally { globalThis.fetch = fetchBefore; }
+});
+
+test("advertiser confirm: only a succeeded payment that carries this user's advertiser metadata", async () => {
+    const u = await signUpCookie("brand2@example.com");
+    expect((await enableAdvertiser(u)).status).toBe(200);
+    const userId = (await u.me()).user.id;
+    await u.as("/api/advertiser", { method: "POST", body: JSON.stringify({ kind: "review", details }) });
+    await client.execute({ sql: `update ad_order set checkout_token = 'review-token' where user_id = ? and kind = 'review'`, args: [userId] });
+    const realFetch = globalThis.fetch;
+    const answer = (body: object) => { globalThis.fetch = (async () => new Response(JSON.stringify(body))) as unknown as typeof fetch; };
+    const confirm = () => handle(new Request("http://localhost:4321/api/advertiser/confirm", { method: "POST", body: JSON.stringify({ paymentId: "pay_x" }), headers: { origin: "http://localhost:4321", "content-type": "application/json", cookie: u.cookie } }), adEnv, auth, client).then(r => r.json());
+    const meta = (user_id: string) => ({ user_id, kind: "advertiser", order_kind: "review", checkout_token: "review-token" });
+    try {
+        answer({ status: "failed", metadata: meta(userId) });
+        expect(await confirm()).toEqual({ result: "ignored" });
+        answer({ status: "succeeded", metadata: meta("someone-else") });
+        expect(await confirm()).toEqual({ result: "ignored" });
+        answer({ status: "succeeded", metadata: meta(userId) });
+        expect(await confirm()).toEqual({ result: "applied" });
+        expect((await u.me()).advertiser.orders).toEqual({ review: "paid" });
+    } finally { globalThis.fetch = realFetch; }
 });

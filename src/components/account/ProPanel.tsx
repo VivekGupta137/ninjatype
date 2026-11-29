@@ -134,7 +134,7 @@ export default function ProPanel() {
                 {plan("monthly", "Monthly", `$${MONTHLY}`, "per month", "Billed monthly, switch to yearly any time")}
             </div>
             {error && <p className="pro-error" role="alert">{error}</p>}
-            <p className="pro-fineprint"><CircleCheck size={14} aria-hidden="true" /> Cancel any time from the billing portal. Payments are handled securely by Dodo Payments; we never see your card.{signedOut && " You'll create a free account first."} By subscribing you agree to the <TextLink variant="underline" size="sm" href="/terms-of-service/">terms</TextLink> and the <TextLink variant="underline" size="sm" href="/refund-policy/">refund policy</TextLink>.</p>
+            <p className="pro-fineprint"><CircleCheck size={14} aria-hidden="true" /><span>Cancel any time from the billing portal. Payments are handled securely by Dodo Payments; we never see your card.{signedOut && " You'll create a free account first."} By subscribing you agree to the <TextLink variant="underline" size="sm" href="/terms-of-service/">terms</TextLink> and the <TextLink variant="underline" size="sm" href="/refund-policy/">refund policy</TextLink>.</span></p>
         </div>
     );
 }

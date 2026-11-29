@@ -6,6 +6,7 @@ import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
 import { $account, refreshAccount } from "@/store/account";
 import HistorySyncControl from "./HistorySyncControl";
+import AdvertiserOrders from "./AdvertiserOrders";
 import { PRO_INCLUDES } from "./proContent";
 import ProfileAvatar from "./ProfileAvatar";
 import AvatarPreview from "@/components/share/AvatarPreview";
@@ -132,7 +133,7 @@ function WhyAccount() {
     );
 }
 
-function Signed({ id, name, email, pro, next }: { id: string; name: string; email: string; pro: boolean; next: string | null }) {
+function Signed({ id, name, email, pro, advertiser, next }: { id: string; name: string; email: string; pro: boolean; advertiser: boolean; next: string | null }) {
     const [confirming, setConfirming] = useState(false);
     const [password, setPassword] = useState("");
     const [error, setError] = useState<string | null>(null);
@@ -155,7 +156,7 @@ function Signed({ id, name, email, pro, next }: { id: string; name: string; emai
                     <div className="acct-profile-text">
                         <div className="acct-head">
                             <h2>{name}</h2>
-                            <Chip size="sm" variant="soft" color={pro ? "success" : "default"}><Chip.Label>{pro ? "Pro" : "Free plan"}</Chip.Label></Chip>
+                            <Chip size="sm" variant="soft" color={advertiser ? "accent" : pro ? "success" : "default"}><Chip.Label>{advertiser ? "Advertiser" : pro ? "Pro" : "Free plan"}</Chip.Label></Chip>
                         </div>
                         <p className="acct-email">{email}</p>
                     </div>
@@ -178,6 +179,7 @@ function Signed({ id, name, email, pro, next }: { id: string; name: string; emai
             </Card>
 
             {error && <ErrorAlert message={error} />}
+            {advertiser && <AdvertiserOrders key={id} />}
 
             <div className="acct-grid">
                 <Card className="acct-card">
@@ -227,5 +229,5 @@ export default function AccountPanel() {
     if (account.status === "loading") return <p className="acct-note" aria-live="polite">Loading your account…</p>;
     if (account.status === "error") return <ErrorAlert message={account.message} />;
     if (account.status === "out") return <div className="acct-grid acct-grid--auth"><AuthForm initialMode={mode} next={next} /><WhyAccount /></div>;
-    return <Signed id={account.user.id} name={account.user.name} email={account.user.email} pro={account.pro} next={next} />;
+    return <Signed id={account.user.id} name={account.user.name} email={account.user.email} pro={account.pro} advertiser={!!account.advertiser} next={next} />;
 }

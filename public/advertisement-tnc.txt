@@ -178,13 +178,14 @@ TERMS
        booking exists only when we have confirmed availability in writing
        and received payment in full. Until then we may give the slot to
        someone else or change the price.
-   4.2 Monthly is 30 days, quarterly is 90 days and yearly is 360 days,
-       starting the day the ad goes live. Days are whole calendar days in
-       UTC, and the first and last days both count. A sponsored blog
-       review is a one-time booking with no term.
-   4.3 Bookings do not renew automatically. Renewal is at the prices and
-       Terms current at the time, subject to availability, and we are not
-       obliged to offer one.
+   4.2 Sponsorships bill every month, every 3 months or every year. The first cycle
+       begins when your subscription starts at checkout. Ads go live only
+       after manual approval. A sponsored blog review is a one-time booking
+       with no recurring charge.
+   4.3 Sponsorships renew automatically each cycle at the price shown at
+       checkout, including any promotional rate, plus applicable taxes,
+       until cancelled or the subscription ends. Email us before your next
+       billing date to stop renewal.
    4.4 Bookings are personal to you. You may not resell, sublet, transfer or
        assign a placement, or use it for a different brand or product, without
        our written consent.
@@ -192,8 +193,8 @@ TERMS
        spotlight together, sold as one plan) and a sponsored blog review are
        separate bookings, each with its own price and term, even if booked
        together. Ending one does not affect the other.
-   4.6 A preferred start date is a request. The actual start date is the
-       day the ad goes live (or the date under clause 5.3).
+   4.6 A preferred publication date is a request. Publication timing does
+       not change the billing dates set at checkout.
    4.7 Quarterly and yearly prices are discounted for paying the whole term
        in advance. They are not repriced, and no part is refunded, if you
        stop using the placement early.
@@ -219,11 +220,10 @@ TERMS
        site. The 3 days start when the last usable asset arrives, not when
        you pay, and start again if you replace or change an asset. This is
        an estimate, not a deadline.
-   5.3 Late assets. If we have not received complete, usable assets within
-       7 days of payment, the booking period starts on the 8th day after
-       payment whether or not the ad is live, and the processing time in
-       clause 5.2 still applies once the assets arrive. Days lost this way
-       are not refunded, credited or added to the booking.
+   5.3 Late assets. The billing cycle starts at checkout even if assets
+       are incomplete and the ad is not live. The processing time in
+       clause 5.2 still applies once usable assets arrive. Days lost due to
+       late assets are not refunded, credited or added to the booking.
    5.4 If an ad is not shown for more than 24 consecutive hours because of a
        fault on our side, we will, as your sole remedy, extend the booking by
        the time lost. Short interruptions, maintenance, visitors who block ads
@@ -245,16 +245,17 @@ TERMS
        keeps running.
 
 6. Payment and taxes
-   6.1 Payment of the full agreed amount is due in advance, before the ad
-       goes live: for a sponsorship, once you have approved the preview;
-       for a sponsored blog review, once we have confirmed the booking and
-       before we start. Prices are in USD.
+   6.1 The first sponsorship payment or one-time blog review payment is
+       due at checkout, before publication or review work starts. After
+       payment, submit the private preview for manual review. Prices are
+       in USD. Recurring sponsorship charges are described in clause 4.3.
    6.2 Prices exclude taxes. You are responsible for any sales tax, VAT, GST,
        withholding tax, duties, bank charges and currency-conversion costs.
        If you must withhold tax, you will increase the payment so that we
        receive the full agreed amount.
    6.3 Listed prices can change at any time. A price change does not affect a
-       booking that has already been confirmed and paid.
+       sponsorship subscription that is already active, or a blog review
+       that has already been confirmed and paid.
    6.4 If a payment is reversed, disputed or charged back, we may remove the
        ad immediately, and you will owe the booking amount plus any fees we
        are charged. Contact us before raising a payment dispute.

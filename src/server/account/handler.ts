@@ -4,11 +4,21 @@ import { handleSync } from "./sync";
 import { handleLearnSync } from "./learnSync";
 import { getEntitlement } from "./pro";
 import { applyDodoEvent, billingConfigured, confirmSubscription, createCheckout, createPortal, customerIdFor, verifyWebhook, type Plan } from "./dodo";
+import { adBillingConfigured, advertiserSummary, applyAdPaymentEvent, applyAdSubscriptionEvent, confirmAdPayment, confirmAdSubscription, createAdCheckout, enableAdvertiserAccess, getOrders, hasAdvertiserAccess, saveOrder, StaleAdvertiserPriceError, submitOrder } from "./advertiser";
+import { isOrderKind } from "../../lib/adPlans";
 import { createAuth, isAllowedOrigin } from "./auth";
 import type { Env } from "./env";
 
 const json = (body: unknown, status = 200, headers: HeadersInit = {}) =>
     new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
+
+/** Only tolerate the missing advertiser migration; all other database errors must remain visible. */
+function missingAdvertiserMigration(error: unknown): string | undefined {
+    if (!(error instanceof Error)) return;
+    if (/no such column: (?:ad_order\.)?(?:provider_subscription_id|billing_status|billing_period_end|billing_event_at|cancel_at_period_end)\b/i.test(error.message)) return "0007";
+    const table = /no such table:\s*(?:main\.)?(ad_order|advertiser_access)\b/i.exec(error.message)?.[1];
+    return table === "ad_order" ? "0005" : table === "advertiser_access" ? "0006" : undefined;
+}
 
 export async function handle(request: Request, env: Env, auth: ReturnType<typeof createAuth>, client?: Client): Promise<Response> {
     // Pages serves "/api/me/" and "/api/me" alike; normalise the trailing slash.
@@ -25,7 +35,61 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
         if (!client) return json({ error: "Not found" }, 404);
         let event;
         try { event = JSON.parse(body); } catch { return json({ error: "Invalid JSON" }, 400); }
-        return json({ result: await applyDodoEvent(client, request.headers.get("webhook-id") ?? "", event) });
+        if (event?.type === "payment.succeeded") return json({ result: await applyAdPaymentEvent(client, event) });
+        const advertiser = await applyAdSubscriptionEvent(client, event ?? {});
+        return json({ result: advertiser ?? await applyDodoEvent(client, request.headers.get("webhook-id") ?? "", event ?? {}) });
+    }
+    if (pathname.startsWith("/api/advertiser") && client) {
+        const session = await auth.api.getSession({ headers: request.headers });
+        if (!session) return json({ error: "Sign in first" }, 401);
+        try {
+            if (pathname === "/api/advertiser/enable" && request.method === "POST") {
+                if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") ?? "")) return json({ error: "Expected JSON" }, 415);
+                const body = await request.json().catch(() => null) as { accepted?: unknown } | null;
+                if (body?.accepted !== true) return json({ error: "Accept to enable advertiser features." }, 400);
+                await enableAdvertiserAccess(client, session.user.id);
+                return json({ enabled: true });
+            }
+            if (!await hasAdvertiserAccess(client, session.user.id)) return json({ error: "Enable advertiser features to continue." }, 403);
+            if (pathname === "/api/advertiser" && request.method === "GET") return json({ orders: await getOrders(client, session.user.id) });
+            if (request.method !== "POST") return json({ error: "Not found" }, 404);
+            const body = (await request.json().catch(() => ({}))) as { kind?: unknown; details?: Record<string, string>; term?: unknown; paymentId?: string; subscriptionId?: string };
+            if (pathname === "/api/advertiser") {
+                const res = await saveOrder(client, session.user.id, body);
+                return res.ok ? json({ order: res.order }) : json({ error: res.error, fields: res.fields }, res.status);
+            }
+            if (pathname === "/api/advertiser/submit") {
+                const res = await submitOrder(client, session.user.id, body.kind);
+                return res.ok ? json({ order: res.order }) : json({ error: res.error }, res.status);
+            }
+            if (pathname === "/api/advertiser/checkout") {
+                if (!isOrderKind(body.kind)) return json({ error: "Unknown order type" }, 400);
+                if (!adBillingConfigured(env, body.kind)) return json({ error: "Payments are not open yet" }, 503);
+                try {
+                    const url = await createAdCheckout(env, client, session.user, body.kind, `${new URL(env.BETTER_AUTH_URL).origin}/advertise/?ad_kind=${body.kind}`);
+                    return url ? json({ url }) : json({ error: "Save your details first, or this order is already paid" }, 409);
+                } catch (e) {
+                    if (missingAdvertiserMigration(e)) throw e;
+                    if (e instanceof StaleAdvertiserPriceError) return json({ error: e.message }, 409);
+                    console.error("Advertiser checkout failed", e);
+                    return json({ error: "Checkout could not be opened. Please contact us before trying another payment." }, 503);
+                }
+            }
+            if (pathname === "/api/advertiser/confirm") {
+                if (!env.DODO_PAYMENTS_API_KEY) return json({ error: "Payments are not open yet" }, 503);
+                if (typeof body.subscriptionId === "string" && /^sub_\w+$/.test(body.subscriptionId)) {
+                    return json({ result: await confirmAdSubscription(client, env, session.user.id, body.subscriptionId) });
+                }
+                if (typeof body.paymentId !== "string" || !/^pay_\w+$/.test(body.paymentId)) return json({ error: "Unknown payment" }, 400);
+                return json({ result: await confirmAdPayment(client, env, session.user.id, body.paymentId) });
+            }
+            return json({ error: "Not found" }, 404);
+        } catch (e) {
+            const migration = missingAdvertiserMigration(e);
+            if (!migration) throw e;
+            console.error(`Advertiser database migration ${migration} is not applied`);
+            return json({ error: `Advertiser accounts are unavailable: database migration ${migration} is not applied.` }, 503);
+        }
     }
     if ((pathname === "/api/billing/checkout" || pathname === "/api/billing/portal" || pathname === "/api/billing/confirm") && request.method === "POST" && client) {
         const session = await auth.api.getSession({ headers: request.headers });
@@ -52,7 +116,16 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
         const { id, name, email } = session.user;
         // Entitlement is server-side only: subscription rows, or PRO_GRANT_EMAILS.
         const ent = client ? await getEntitlement(client, env, session.user) : { pro: false, proUntil: null, source: null };
-        return json({ user: { id, name, email }, ...ent });
+        let advertiser = null;
+        if (client) {
+            try { advertiser = await advertiserSummary(client, session.user.id); }
+            catch (e) {
+                const migration = missingAdvertiserMigration(e);
+                if (!migration) throw e;
+                console.error(`Advertiser database migration ${migration} is not applied; returning account without advertiser details`);
+            }
+        }
+        return json({ user: { id, name, email }, ...ent, advertiser });
     }
     if (pathname === "/api/learn-sync" && client) {
         const session = await auth.api.getSession({ headers: request.headers });
