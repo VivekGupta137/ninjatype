@@ -12,7 +12,6 @@ const STATS = [
     { value: "$0", label: "to start, no card" },
     { value: String(TEACHER_LIMITS.freeStudents), label: "students on Teacher Free" },
     { value: String(TEACHER_LIMITS.premiumStudents), label: "students max on Premium (fair use)" },
-    { value: "$0", label: "for students, always free" },
 ];
 
 export function TeacherStats() {
