@@ -28,6 +28,8 @@ type HistoryTableProps = {
     sessions: TypingSession[];
     /** Reset the page’s time and mode filters when no attempts match. */
     onResetFilters?: () => void;
+    /** Hide the per-row share button (sessions that belong to someone else). */
+    hideShare?: boolean;
 };
 
 const formatDate = (timestamp: number): string => {
@@ -71,7 +73,7 @@ const formatMode = (mode: string) => {
 
 const columnHelper = createColumnHelper<TypingSession>();
 
-const HistoryTable = ({ sessions, onResetFilters }: HistoryTableProps) => {
+const HistoryTable = ({ sessions, onResetFilters, hideShare = false }: HistoryTableProps) => {
     const [sorting, setSorting] = useState<SortingState>([
         { id: "timestamp", desc: true },
     ]);
@@ -185,7 +187,7 @@ const HistoryTable = ({ sessions, onResetFilters }: HistoryTableProps) => {
                     </span>
                 ),
             }),
-            columnHelper.display({
+            ...(hideShare ? [] : [columnHelper.display({
                 id: "share",
                 header: "Share",
                 enableSorting: false,
@@ -194,9 +196,9 @@ const HistoryTable = ({ sessions, onResetFilters }: HistoryTableProps) => {
                     label={compact ? "Share attempt" : undefined}
                     accessibleLabel={`Share attempt: ${row.original.wpm} WPM from ${formatDate(row.original.timestamp)}`}
                 />,
-            }),
+            })]),
         ],
-        [bestWpm, compact],
+        [bestWpm, compact, hideShare],
     );
 
     const table = useReactTable({
