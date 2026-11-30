@@ -26,7 +26,7 @@ export default function HistorySyncControl() {
     }, [userId, pro]);
 
     if (account.status === "loading" || account.status === "error") return null;
-    if (!userId) return <ProGate><KeyLink href="/account/"><Cloud size={16} aria-hidden="true" /> Sign in to sync</KeyLink></ProGate>;
+    if (!userId) return <KeyLink href="/account/"><Cloud size={16} aria-hidden="true" /> Sign in to sync</KeyLink>;
 
     if (!pro) return <ProGate><KeyLink href="/pro/"><Cloud size={16} aria-hidden="true" /> Sync history</KeyLink></ProGate>;
 
