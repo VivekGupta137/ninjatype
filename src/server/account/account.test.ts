@@ -449,3 +449,12 @@ test("sign-up captcha is enabled only when both Turnstile keys are set", async (
     expect(signupCaptchaSiteKey({ TURNSTILE_SECRET_KEY: "secret" })).toBeNull();
     expect(signupCaptchaSiteKey({ TURNSTILE_SITE_KEY: "site", TURNSTILE_SECRET_KEY: "secret" })).toBe("site");
 });
+
+test("/api/auth-config is served by the handler, not Better Auth", async () => {
+    const withKeys = { ...env, TURNSTILE_SITE_KEY: "1x00000000000000000000AA", TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA" };
+    for (const path of ["/api/auth-config", "/api/auth-config/"]) {
+        const res = await handle(new Request(`http://localhost:4321${path}`), withKeys, createAuth(withKeys, client), client);
+        expect(res.status).toBe(200);
+        expect(await res.json()).toEqual({ signupCaptchaSiteKey: "1x00000000000000000000AA" });
+    }
+});

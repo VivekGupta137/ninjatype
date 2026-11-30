@@ -27,7 +27,7 @@ function missingAdvertiserMigration(error: unknown): string | undefined {
 export async function handle(request: Request, env: Env, auth: ReturnType<typeof createAuth>, client?: Client): Promise<Response> {
     // Pages serves "/api/me/" and "/api/me" alike; normalise the trailing slash.
     const pathname = new URL(request.url).pathname.replace(/(.)\/$/, "$1");
-    if (pathname.startsWith("/api/auth")) {
+    if (pathname === "/api/auth" || pathname.startsWith("/api/auth/")) {
         // Better Auth does not match "/sign-out/"; hand it the normalised URL.
         const url = new URL(request.url);
         if (url.pathname !== pathname) { url.pathname = pathname; return auth.handler(new Request(url, request)); }
