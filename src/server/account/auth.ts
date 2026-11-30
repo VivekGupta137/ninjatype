@@ -29,7 +29,7 @@ export function createAuth(env: Env, client: Client) {
         // Isolates do not share memory, so keep rate-limit counters in the database.
         rateLimit: { enabled: true, storage: "database", window: 60, max: 30 },
         // Turnstile on account creation only (sign-in stays frictionless; it is rate limited above).
-        plugins: signupCaptchaSiteKey(env) ? [captcha({ provider: "cloudflare-turnstile", secretKey: env.TURNSTILE_SECRET_KEY!, endpoints: ["/sign-up/email"], expectedAction: "signup" })] : [],
+        plugins: signupCaptchaSiteKey(env) ? [captcha({ provider: "cloudflare-turnstile", secretKey: env.TURNSTILE_SECRET_KEY!, endpoints: ["/sign-up/email"], ...(/^[123]x0{10}/.test(env.TURNSTILE_SITE_KEY ?? "") ? {} : { expectedAction: "signup" }) })] : [],
         user: { deleteUser: { enabled: true } },
         session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
         // Cloudflare sets cf-connecting-ip; without it every visitor would share one rate-limit bucket.

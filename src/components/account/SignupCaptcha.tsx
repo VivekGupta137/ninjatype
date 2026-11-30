@@ -49,7 +49,7 @@ export default function SignupCaptcha({ siteKey, attempt, onToken, action = "sig
         void loadScript().then(() => {
             if (cancelled || !box.current || !api()) return;
             id = api()!.render(box.current, {
-                sitekey: siteKey, action, theme: "auto", appearance: "interaction-only", size: "flexible",
+                sitekey: siteKey, action, theme: "auto", appearance: "always", size: "normal",
                 callback: (t: string) => { if (!cancelled) cb.current(t); },
                 "expired-callback": () => { if (!cancelled) cb.current(""); },
                 "error-callback": () => { if (!cancelled) { cb.current(""); setFailed(true); } },
