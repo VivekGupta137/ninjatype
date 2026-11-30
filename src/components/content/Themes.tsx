@@ -1,10 +1,11 @@
 import { ColorSwatch, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { THEME, SELECTABLE_THEME_KEYS, availableTheme, isProTheme, type ThemeKey } from "@/constants/themes";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type PointerEvent } from "react";
 import { useStore } from "@nanostores/react";
 import { $config } from "@/store/config";
 import { $activeCustomId, activeCustomTheme } from "@/store/customThemes";
 import { $account, refreshAccount } from "@/store/account";
+import { endThemePreview, startThemePreview } from "@/store/themePreview";
 import KeyLink from "@/components/ui/KeyLink";
 import "@/styles/ui.css";
 
@@ -21,9 +22,18 @@ const Themes = () => {
     const customActive = !!customId && !!theme && !!activeCustomTheme();
     useEffect(() => { setTheme(storedTheme); }, [storedTheme]);
     useEffect(() => { if ($account.get().status === "loading") void refreshAccount(); }, []);
+    useEffect(() => () => endThemePreview(), []);
+
+    // Mouse hover is delegated from the wrapper: the toggle buttons don't forward pointer events.
+    const lockedKey = (target: EventTarget) => (target as Element).closest?.("[data-locked]")?.getAttribute("data-locked") as ThemeKey | null;
+    const onPointerOver = (e: PointerEvent<HTMLDivElement>) => { const key = lockedKey(e.target); if (key && e.pointerType === "mouse") startThemePreview(key); };
+    const onPointerOut = (e: PointerEvent<HTMLDivElement>) => {
+        const key = lockedKey(e.target);
+        if (key && lockedKey(e.relatedTarget ?? document.body) !== key) endThemePreview(key);
+    };
 
     return (
-        <div>
+        <div onPointerOver={onPointerOver} onPointerOut={onPointerOut}>
         <ToggleButtonGroup
             className="key-group theme-key-group not-prose"
             aria-label="Available themes"
@@ -32,14 +42,23 @@ const Themes = () => {
             selectedKeys={new Set(theme && !customActive ? [availableTheme(theme, pro)] : [])}
             onSelectionChange={keys => { const v = Array.from(keys)[0] as ThemeKey | undefined; if (v && (!isProTheme(v) || pro)) { $activeCustomId.set(""); $config.setKey("theme", v); } }}
         >
-            {SELECTABLE_THEME_KEYS.map(key => (
-                <ToggleButton key={key} id={key} className="key-btn key-btn--ghost theme-key" isDisabled={isProTheme(key) && !pro}>
-                    <ColorSwatch color={THEME[key].colors.main} colorName={THEME[key].label} size="xs" shape="circle" />
-                    {THEME[key].label}{isProTheme(key) ? " · Pro" : ""}
-                </ToggleButton>
-            ))}
+            {SELECTABLE_THEME_KEYS.map(key => {
+                // Locked Pro tiles stay hoverable/focusable so free users can preview them; selecting is still blocked above.
+                const locked = isProTheme(key) && !pro;
+                const preview = locked ? {
+                    onFocus: () => startThemePreview(key), onBlur: () => endThemePreview(key),
+                    // Not aria-disabled: HeroUI gives that pointer-events: none, which would block the hover preview.
+                    "aria-description": "Pro theme. Preview only", "data-locked": key,
+                } : {};
+                return (
+                    <ToggleButton key={key} id={key} className="key-btn key-btn--ghost theme-key" {...preview}>
+                        <ColorSwatch color={THEME[key].colors.main} colorName={THEME[key].label} size="xs" shape="circle" />
+                        {THEME[key].label}{isProTheme(key) ? " · Pro" : ""}
+                    </ToggleButton>
+                );
+            })}
         </ToggleButtonGroup>
-        {!pro && <p>Pro themes require an active subscription. <KeyLink href="/pro/" size="sm" variant="ghost">Explore Pro</KeyLink></p>}
+        {!pro && <p>Hover or focus a Pro theme to preview it. Using it requires an active subscription. <KeyLink href="/pro/" size="sm" variant="ghost">Explore Pro</KeyLink></p>}
         </div>
     );
 };

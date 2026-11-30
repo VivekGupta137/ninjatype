@@ -158,6 +158,9 @@ body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { op
 /* Theme chooser keycaps */
 .theme-key.key-btn { gap: .5rem; }
 .theme-key .color-swatch { flex: none; }
+/* Locked Pro theme (free user): looks unavailable but stays hoverable/focusable for the live preview. */
+.theme-key.key-btn[data-locked] { opacity: .6; cursor: help; }
+.theme-key.key-btn[data-locked]:hover, .theme-key.key-btn[data-locked]:focus-visible { opacity: 1; }
 .chart-settings-hint { display: flex; align-items: center; gap: .4rem; }
 .toggle-button-group.key-group.practice-key-views { gap: .4rem; padding: 0; border: 0; background: none; }
 

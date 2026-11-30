@@ -30,27 +30,33 @@ import "../../styles/fonts.css";
     import { THEME, availableTheme } from "@/constants/themes";
     import { $account } from "@/store/account";
     import { $activeCustomId, $customThemes, applyCustomTheme } from "@/store/customThemes";
+    import { $themePreview } from "@/store/themePreview";
 
     function applyTheme(target: Document = document) {
         const account = $account.get();
-        const key = availableTheme($config.get().theme, account.status === "in" && account.pro);
+        // A hovered/focused Pro theme previews temporarily; it is never saved.
+        const preview = target === document ? $themePreview.get() : null;
+        const key = preview ?? availableTheme($config.get().theme, account.status === "in" && account.pro);
         const href = THEME[key]?.path ?? THEME.amoled.path;
         const stylesheet = target.querySelector("#currentTheme");
         if (stylesheet?.getAttribute("href") !== href) {
             stylesheet?.setAttribute("href", href);
         }
-        applyCustomTheme(target);
+        if (preview) target.getElementById("customThemeStyle")?.remove();
+        else applyCustomTheme(target);
     }
 
     $config.subscribe(() => applyTheme());
     $account.subscribe(() => applyTheme());
     $activeCustomId.subscribe(() => applyTheme());
     $customThemes.subscribe(() => applyTheme());
+    $themePreview.subscribe(() => applyTheme());
     window.addEventListener("storage", () => applyTheme());
 
     // Shared scripts run once, while client navigation replaces the page head.
     // Set the incoming theme before swapping to preserve the selected colors.
     document.addEventListener("astro:before-swap", (event) => {
+        $themePreview.set(null);
         applyTheme((event as TransitionBeforeSwapEvent).newDocument);
     });
     document.addEventListener("astro:after-swap", () => applyTheme());

@@ -10,6 +10,7 @@ import { THEME, SELECTABLE_THEME_KEYS as KEYS, availableTheme, isProTheme, type 
 import { $config } from "@/store/config";
 import { $account, refreshAccount } from "@/store/account";
 import { $activeCustomId } from "@/store/customThemes";
+import { endThemePreview, startThemePreview } from "@/store/themePreview";
 
 /** Navbar theme switcher: a color swatch that opens a swatch picker of every theme. */
 export default function ThemeSwatchPicker() {
@@ -79,12 +80,20 @@ export default function ThemeSwatchPicker() {
     );
 }
 
-/** A Pro theme swatch for free users: pressing it opens a small popover explaining Pro instead of switching themes. */
+/**
+ * A Pro theme swatch for free users. Hovering or focusing it previews the theme on the page until the pointer or focus
+ * leaves; pressing it opens a small popover explaining Pro instead of switching themes.
+ */
 function LockedTheme({ themeKey }: { themeKey: ThemeKey }) {
     const { label, colors } = THEME[themeKey];
+    useEffect(() => () => endThemePreview(themeKey), [themeKey]);
+    const start = () => startThemePreview(themeKey);
+    const end = () => endThemePreview(themeKey);
     return (
         <Popover>
-            <Popover.Trigger<"button"> render={props => <button {...props} type="button" />} className="navbar-theme-locked" aria-label={`${label}, a Pro theme`}>
+            <Popover.Trigger<"button">
+                render={props => <button {...props} type="button" onMouseEnter={start} onMouseLeave={end} onFocus={start} onBlur={end} />}
+                className="navbar-theme-locked" aria-label={`${label}, a Pro theme. Hover or focus to preview`}>
                 <ColorSwatch color={colors.main} colorName={label} size="md" shape="circle" />
             </Popover.Trigger>
             <Popover.Content className="navbar-theme-popover" placement="bottom" offset={8}>
