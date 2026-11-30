@@ -11,8 +11,8 @@ import { PRO_INCLUDES } from "./proContent";
 import "@/styles/ui.css";
 import "@/styles/pro.css";
 
-const MONTHLY = 4.99;
-const YEARLY = 39;
+const MONTHLY = 3;
+const YEARLY = 18;
 const SAVE = Math.round((1 - YEARLY / (MONTHLY * 12)) * 100);
 const date = (iso: string) => new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
 

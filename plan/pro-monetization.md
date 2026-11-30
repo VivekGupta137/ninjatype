@@ -17,8 +17,8 @@ Free stays free: all tests, lessons, themes, streaks, Ghost Race, multiplayer, s
 
 ## Pricing (test values)
 
-- Monthly: $4.99
-- Annual: $39
+- Monthly: $3
+- Annual: $18
 - 7-day trial, no card
 
 ## Later
