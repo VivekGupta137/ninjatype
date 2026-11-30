@@ -30,7 +30,8 @@ describe("two-row navigation", () => {
         expect(html).not.toContain('href="/learn/"');
         const pro = links(html).find(link => link[1].includes('href="/pro/"'))!;
         expect(pro[1]).toContain('aria-current="page"');
-        expect(renderToStaticMarkup(<Navbar pathname="/de/" section="utility" locale="de" />)).not.toContain('href="/pro/"');
+        // Pro is offered in every locale (the Pro page itself is English).
+        expect(renderToStaticMarkup(<Navbar pathname="/de/" section="utility" locale="de" />)).toContain('href="/pro/"');
     });
 
     test("marks exactly the current page or section, including nested pages", () => {
