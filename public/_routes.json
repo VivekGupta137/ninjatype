@@ -1,5 +1,5 @@
 {
     "version": 1,
-    "include": ["/api/multiplayer/*", "/api/auth/*", "/api/me", "/api/me/", "/api/sync", "/api/sync/", "/api/learn-sync", "/api/learn-sync/", "/api/billing/*", "/api/advertiser", "/api/advertiser/*", "/share", "/share/"],
+    "include": ["/api/multiplayer/*", "/api/auth/*", "/api/auth-config", "/api/auth-config/", "/api/me", "/api/me/", "/api/sync", "/api/sync/", "/api/learn-sync", "/api/learn-sync/", "/api/billing/*", "/api/advertiser", "/api/advertiser/*", "/share", "/share/"],
     "exclude": []
 }
