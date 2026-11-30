@@ -26,3 +26,9 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Private outreach drafts and bulk-email import
+/research/outreach-2026-11-30/outreach-drafts.md
+/research/outreach-2026-11-30/outreach-emails.json
+/research/outreach-2026-11-30/outreach-emails-ai.json
+/research/outreach-2026-11-30/outreach-emails-education.json

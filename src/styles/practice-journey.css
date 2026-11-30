@@ -25,7 +25,7 @@
 .practice-chip-label { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
 .practice-chip-info { flex: none; opacity: .75; }
 .practice-last-chip .practice-secondary { color: var(--sub-text-color); font-size: inherit; }
-.practice-journey button:not(.key-btn), .practice-recommendation :is(button:not(.key-btn), a) {
+.practice-journey button:not(.key-btn), .practice-recommendation :is(button, a):not(.key-btn) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -39,7 +39,7 @@
     cursor: pointer;
     text-decoration: none;
 }
-.practice-journey button:not(.key-btn):hover, .practice-recommendation :is(button:not(.key-btn), a):hover {
+.practice-journey button:not(.key-btn):hover, .practice-recommendation :is(button, a):not(.key-btn):hover {
     color: var(--text-color);
 }
 .practice-journey button:disabled { opacity: .4; cursor: wait; }
