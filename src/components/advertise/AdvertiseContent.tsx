@@ -80,7 +80,7 @@ const FAQS: [string, ReactNode][] = [
     ["How does the blog review work?", "You give us a live product or a working sample. We use it, then publish an honest, clearly labelled review. You can request factual corrections but not approve the opinion."],
     ["Who can advertise?", "Keyboards, ergonomic gear, productivity and note-taking tools, developer and AI tools, and exam and job prep platforms. We may decline anything outside these categories or misleading, and can pause or remove an ad that breaks the advertising terms."],
     ["Where do the stats come from?", "Visitors and pageviews are the last 30 days of first-party analytics from Cloudflare, refreshed regularly. They are site-wide figures, not the number of times one sponsor's ad is shown."],
-    ["Is the ad space exclusive to me?", "No. Your ad is not shown on every page view or after every session, and your share of the rotation changes as sponsors join or leave."],
+    ["Is the ad space exclusive to me?", "No. At most three sponsors are active at a time and they share the space in rotation. Your ad is not shown on every page view or after every session, and your share of the rotation changes as sponsors join or leave."],
 ];
 
 const fmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(2).replace(/\.?0+$/, "")}k` : String(n));

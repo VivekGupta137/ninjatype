@@ -1,7 +1,7 @@
 NINJATYPE ADVERTISING - TERMS & CONDITIONS
 ============================================
 
-Last updated: 25 November 2026
+Last updated: 1 December 2026
 
 These terms ("Terms") govern every advertising and sponsorship booking on
 NinjaType (ninjatype.com): the Always-visible sponsorship (the footer strip
@@ -47,8 +47,8 @@ SUMMARY (the full Terms below prevail)
   - We can change these Terms at any time, and the current version applies to
     running bookings as well as new ones.
   - Each ad space is shared. Your ad rotates with other advertisers' ads
-    and only one is visible at a time. We do not disclose or cap how many
-    advertisers share a space.
+    and only one is visible at a time. At most three sponsors are active
+    at a time.
   - We do not guarantee impressions, clicks, sales, rankings or uptime.
   - Our total liability is capped at the amount you paid for the booking.
   - Extra terms apply for the United States, Canada and India (clause 19).
@@ -98,12 +98,14 @@ TERMS
        same time. The Always-visible sponsorship gives you a place in both
        rotations; it does not give you either space to yourself.
        Sponsored blog reviews are individual posts and are not rotated.
-   2.5 Number of advertisers. We do not disclose how many advertisers are
+   2.5 Number of advertisers. At most three sponsors are active at a time.
+       Within that limit, we do not disclose how many advertisers are
        booked into a space, now or at any time during your booking, and we
-       are not obliged to tell you if asked. There is no maximum. We may
-       accept any number of advertisers into a space at any time, including
-       after your booking starts, and your share of the rotation will go up
-       or down as that number changes.
+       are not obliged to tell you if asked. We may accept new advertisers,
+       up to that limit, at any time, including after your booking starts,
+       and your share of the rotation will go up or down as that number
+       changes. When the limit is reached, new bookings wait until a place
+       is free.
    2.6 Rotation. We alone decide how the rotation works, including the
        order, timing, frequency and method, and may change it at any time.
        We do not promise an equal share, a minimum share, a minimum number

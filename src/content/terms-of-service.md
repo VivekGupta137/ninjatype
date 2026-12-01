@@ -1,6 +1,6 @@
 ---
 title: "Terms of Service"
-updatedDate: "2026-11-28"
+updatedDate: "2026-12-01"
 ---
 
 These Terms of Service, also referred to as Terms and Conditions, cover your use of NinjaType's website, typing tools, multiplayer features, optional accounts, the NinjaType Pro subscription, guides, and Web Stories. NinjaType is maintained by Vivek Gupta. Questions about these terms can be sent to [vivekgupta@ninjatype.com](mailto:vivekgupta@ninjatype.com).
@@ -109,7 +109,7 @@ Links to GitHub, Discord, Google, sponsorship platforms, and other services lead
 
 NinjaType may show sponsor placements, such as a sponsor section on the results screen and a sponsor strip in the footer, and may publish sponsored blog reviews. Sponsored placements and reviews are labelled as sponsored. Placements are static and are not shown while you type; there are no popups, auto-playing media, or advertiser tracking scripts.
 
-A sponsor space is shared by the current sponsors and shows one of them at a time, so the sponsor you see can differ between visits and pages. Sponsors can change or be removed at any time.
+A sponsor space is shared by the current sponsors, with at most three sponsors active at a time, and shows one of them at a time, so the sponsor you see can differ between visits and pages. Sponsors can change or be removed at any time.
 
 Showing a sponsor is not an endorsement, recommendation, or guarantee of that sponsor, its products, or its claims. Sponsored reviews are the reviewer's own opinion. Sponsor links lead to websites that NinjaType does not operate or control. Your dealings with a sponsor, including any purchase, account, or information you give them, are between you and that sponsor and are subject to its terms and privacy policy. To the extent permitted by applicable law, the maintainer is not responsible for a sponsor's products, services, websites, or conduct.
 
