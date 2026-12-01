@@ -83,7 +83,6 @@ const FAQS: [string, ReactNode][] = [
     ["Is the ad space exclusive to me?", "No. At most three sponsors are active at a time and they share the space in rotation. Your ad is not shown on every page view or after every session, and your share of the rotation changes as sponsors join or leave."],
     ["How does the sponsor rotation work?", "The rotation runs on the clock, not per visitor. The sponsor on screen changes every 30 seconds, and every visitor sees the same sponsor at the same moment, so each sponsor gets an equal share of screen time."],
     ["Who is shown first?", "Nobody is permanently first. The order is reshuffled every day (UTC), based on each sponsor and the date, so it does not depend on who booked first or the order of our sponsor list."],
-    ["Can one sponsor get more time than another?", "Only if a sponsor has a higher weight. A weight of 2 puts a sponsor in the rotation twice per cycle, spread out rather than back to back. Equal weights give equal time."],
     ["Will the same sponsor show twice in a row?", "We avoid it. The daily order is arranged so the same sponsor does not appear in two consecutive slots, including when the cycle starts again."],
 ];
 
