@@ -19,19 +19,19 @@ describe("two-row navigation", () => {
         expect(html).not.toContain("sr-only");
     });
 
-    test("the utility row contains Pro and settings, with Pro active on its page", () => {
-        const html = renderToStaticMarkup(<Navbar pathname="/pro/" section="utility" />);
+    test("the utility row contains Sign in and settings, with Sign in active on the account page", () => {
+        const html = renderToStaticMarkup(<Navbar pathname="/account/" section="utility" />);
         expect(links(html)).toHaveLength(2);
         expect(html).not.toContain('href="/history/"');
-        expect(html).toContain('<span class="navbar-label">Pro</span>');
+        expect(html).toContain('<span class="navbar-label">Sign in</span>');
+        expect(html).not.toContain('href="/pro/"');
         expect(html).toContain('<span class="navbar-label">Settings</span>');
         expect(html).toContain("navbar-secondary-links");
-        expect(html).toContain('aria-label="Pro, settings and language"');
+        expect(html).toContain('aria-label="Account, settings and language"');
         expect(html).not.toContain('href="/learn/"');
-        const pro = links(html).find(link => link[1].includes('href="/pro/"'))!;
-        expect(pro[1]).toContain('aria-current="page"');
-        // Pro is offered in every locale (the Pro page itself is English).
-        expect(renderToStaticMarkup(<Navbar pathname="/de/" section="utility" locale="de" />)).toContain('href="/pro/"');
+        const signIn = links(html).find(link => link[1].includes('href="/account/"'))!;
+        expect(signIn[1]).toContain('aria-current="page"');
+        expect(renderToStaticMarkup(<Navbar pathname="/de/" section="utility" locale="de" />)).toContain('<span class="navbar-label">Anmelden</span>');
     });
 
     test("marks exactly the current page or section, including nested pages", () => {
@@ -57,13 +57,13 @@ import { $account } from "@/store/account";
 
 describe("signed-in profile in the top row", () => {
     const user = { id: "u1", name: "Vivek", email: "v@example.com" };
-    test("shows nothing until the account is signed in, so the Pro link stays for everyone else", () => {
+    test("shows nothing until the account is signed in, so the Sign in link stays for everyone else", () => {
         for (const state of [{ status: "loading" }, { status: "out" }, { status: "error", message: "x" }] as const) {
             $account.set(state);
             expect(renderToStaticMarkup(<NavProfile currentPath="/" />)).toBe("");
         }
         $account.set({ status: "out" });
-        expect(renderToStaticMarkup(<Navbar pathname="/" section="utility" />)).toContain('href="/pro/"');
+        expect(renderToStaticMarkup(<Navbar pathname="/" section="utility" />)).toContain('href="/account/"');
     });
     test("a Pro member gets the picture with the PRO pill and no Upgrade pill", () => {
         $account.set({ status: "in", user, pro: true, proUntil: null, source: null, advertiser: null });

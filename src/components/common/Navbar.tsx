@@ -1,11 +1,11 @@
 import {
     BookOpen,
-    Crown,
     Dumbbell,
     FileText,
     Ghost,
     GraduationCap,
     Keyboard,
+    LogIn,
     Settings,
     SquareTerminal,
 } from "lucide-react";
@@ -13,7 +13,6 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties, type SVGProp
 import "@/styles/navbar.css";
 import ThemeSwatchPicker from "./ThemeSwatchPicker";
 import LanguageSwitch from "./LanguageSwitch";
-import { ProBadge } from "@/components/ui/ProBadge";
 import KeyLink from "@/components/ui/KeyLink";
 import NavProfile from "./NavProfile";
 import { useStore } from "@nanostores/react";
@@ -49,7 +48,7 @@ const primaryLinks = (locale: LearnLocale) => [
     { href: locale === "en" ? "/blog/" : `/${locale}/blog/`, label: tr(locale, "Blog", "Blog"), icon: BookOpen, motion: "book" },
     { href: "/hacker-typer/", label: "Hacker Typer", icon: SquareTerminal, motion: "terminal" },
     ...(locale === "en" ? [{ href: "/my-material/", label: "My material", icon: FileText, motion: "book" }] : []),
-    ...(locale === "en" ? [{ href: "/training/", label: "My training", icon: Dumbbell, motion: "typing", pro: true }] : []),
+    ...(locale === "en" ? [{ href: "/training/", label: "My training", icon: Dumbbell, motion: "typing" }] : []),
     { href: "/history/", label: tr(locale, "History", "Verlauf"), icon: AnalyticsIcon, motion: "analytics" },
 ];
 
@@ -80,18 +79,18 @@ const Navbar = ({ pathname, section, locale = "en" }: Props) => {
     const signedIn = mounted && account.status === "in";
     return (
         <nav ref={navRef} className={`navbar ${section === "primary" ? "navbar-primary-links" : "navbar-secondary-links"}`}
-            aria-label={section === "primary" ? "Typing tools" : "Pro, settings and language"}>
-            {isUtility && !signedIn && <KeyLink href="/pro/" variant="ghost" size="md"
-                isActive={currentPath.startsWith("/pro/")} className="navbar-link navbar-tool-link"
-                aria-current={currentPath === "/pro/" ? "page" : currentPath.startsWith("/pro/") ? "location" : undefined}
-                data-active={currentPath.startsWith("/pro/")}>
-                <span className="navbar-icon navbar-motion-learn" aria-hidden="true"><Crown size={19} strokeWidth={1.75} /></span>
-                <span className="navbar-label">Pro</span>
+            aria-label={section === "primary" ? "Typing tools" : "Account, settings and language"}>
+            {isUtility && !signedIn && <KeyLink href="/account/" variant="ghost" size="md"
+                isActive={currentPath === "/account/"} className="navbar-link navbar-tool-link"
+                aria-current={currentPath === "/account/" ? "page" : undefined}
+                data-active={currentPath === "/account/"}>
+                <span className="navbar-icon navbar-motion-learn" aria-hidden="true"><LogIn size={19} strokeWidth={1.75} /></span>
+                <span className="navbar-label">{tr(locale, "Sign in", "Anmelden")}</span>
             </KeyLink>}
             {isUtility && mounted && <NavProfile currentPath={currentPath} />}
             {isUtility && <ThemeSwatchPicker />}
             {isUtility && <LanguageSwitch pathname={pathname} locale={locale} />}
-            {links.map(({ href, label, icon: Icon, motion, ...rest }, index) => {
+            {links.map(({ href, label, icon: Icon, motion }, index) => {
                 const active = currentPath === href || (href !== "/" && currentPath.startsWith(href));
                 const link = (
                     <KeyLink href={href} variant="ghost" size={isUtility ? "md" : "sm"} isIconOnly={isUtility} isActive={active}
@@ -101,7 +100,6 @@ const Navbar = ({ pathname, section, locale = "en" }: Props) => {
                             <Icon size={19} strokeWidth={1.75} aria-hidden="true" />
                         </span>
                         <span className="navbar-label">{label}</span>
-                        {"pro" in rest && rest.pro && <ProBadge className="navbar-pro-pill" />}
                     </KeyLink>
                 );
                 return isUtility ? <Hint key={href} text={label}>{link}</Hint> : <Fragment key={href}>{link}</Fragment>;
