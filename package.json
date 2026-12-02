@@ -7,7 +7,8 @@
         "node": ">=24 <25"
     },
     "scripts": {
-        "dev": "astro dev",
+        "dev": "bun scripts/free-dev-ports.ts && concurrently -k -n web,fn -c cyan,magenta \"bun run dev:web\" \"bun run dev:account\"",
+        "dev:web": "astro dev",
         "dev:multiplayer": "wrangler dev --config workers/multiplayer/wrangler.jsonc --port 8787 --local-upstream localhost",
         "check:multiplayer": "tsc -p workers/multiplayer/tsconfig.json",
         "test:multiplayer": "bun test workers/multiplayer src/lib/multiplayer && node scripts/test-multiplayer-runtime.mjs",
