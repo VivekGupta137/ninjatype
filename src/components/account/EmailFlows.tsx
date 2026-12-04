@@ -1,7 +1,9 @@
-import { useEffect, useState, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { Alert, Input, Label, TextField } from "@heroui/react";
 import KeyButton from "@/components/ui/KeyButton";
-import { MAX_PASSWORD, MIN_PASSWORD, requestPasswordReset, resendVerification, resetPassword, verifiedCallback } from "@/lib/accountApi";
+import { fetchMe, MAX_PASSWORD, MIN_PASSWORD, requestPasswordReset, resendVerification, resetPassword, signIn, verifiedCallback } from "@/lib/accountApi";
+import { nextPollDelay, POLL_MIN_GAP_MS } from "@/lib/verificationPoll";
+import { refreshAccount } from "@/store/account";
 import { useCaptcha } from "./SignupCaptcha";
 import "@/styles/ui.css";
 import "@/styles/account.css";
@@ -31,10 +33,50 @@ function useCooldown(): [number, () => void] {
 }
 
 /**
+ * Notices when the address gets confirmed elsewhere (usually by opening the link on a phone) and signs this tab in.
+ * With the password still in memory it retries the sign-in, which fails with EMAIL_NOT_VERIFIED until the link is
+ * opened; without it (or as well) it re-reads the session, which catches a link opened in another tab of this browser.
+ * Checks on a backoff schedule while the tab is visible, and immediately whenever the user comes back to the tab.
+ */
+function useVerificationWatch(email: string, password: string | undefined, onVerified: () => void) {
+    const done = useRef(onVerified);
+    done.current = onVerified;
+    useEffect(() => {
+        let stopped = false, inFlight = false, last = 0;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const start = Date.now();
+        const check = async () => {
+            if (stopped || inFlight || document.visibilityState !== "visible" || Date.now() - last < POLL_MIN_GAP_MS) return;
+            inFlight = true; last = Date.now();
+            try {
+                if (password) { await signIn(email, password); stopped = true; done.current(); return; }
+                // fetchMe, not refreshAccount: a failed poll must not flip the shared store to "error".
+                if ((await fetchMe()).user) { stopped = true; done.current(); }
+            } catch { /* still unconfirmed, rate limited or offline: try again later */ }
+            finally { inFlight = false; }
+        };
+        const schedule = () => {
+            const delay = nextPollDelay(Date.now() - start);
+            if (delay !== null && !stopped) timer = setTimeout(() => void check().finally(schedule), delay);
+        };
+        const onReturn = () => { if (document.visibilityState === "visible") void check(); };
+        document.addEventListener("visibilitychange", onReturn);
+        window.addEventListener("focus", onReturn);
+        schedule();
+        return () => { stopped = true; clearTimeout(timer); document.removeEventListener("visibilitychange", onReturn); window.removeEventListener("focus", onReturn); };
+    }, [email, password]);
+}
+
+/**
  * "Check your inbox" after sign-up, or after signing in with an unconfirmed address.
  * Resending needs a fresh Turnstile check, so the widget only appears when the user asks to resend.
  */
-export function CheckInbox({ email, callbackURL = verifiedCallback(), sent = true }: { email: string; callbackURL?: string; sent?: boolean }) {
+export function CheckInbox({ email, callbackURL = verifiedCallback(), sent = true, password, onVerified }: {
+    email: string; callbackURL?: string; sent?: boolean;
+    /** Kept in memory only, so this screen can sign in by itself once the link is opened on another device. */
+    password?: string;
+    onVerified?: () => void;
+}) {
     const [open, setOpen] = useState(!sent);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -42,6 +84,7 @@ export function CheckInbox({ email, callbackURL = verifiedCallback(), sent = tru
     const [cooldown, startCooldown] = useCooldown();
     const captcha = useCaptcha("verify", open);
     useEffect(() => { if (sent) startCooldown(); }, [sent]); // eslint-disable-line react-hooks/exhaustive-deps
+    useVerificationWatch(email, password, onVerified ?? (() => void refreshAccount()));
 
     const resend = async () => {
         setBusy(true); setError(null); setDone(false);
@@ -63,6 +106,7 @@ export function CheckInbox({ email, callbackURL = verifiedCallback(), sent = tru
                     ? <KeyButton size="sm" variant="primary" isDisabled={busy || !captcha.ready} onPress={() => void resend()}>{busy ? "Sending…" : "Send confirmation link"}</KeyButton>
                     : <KeyButton size="sm" isDisabled={cooldown > 0} onPress={() => setOpen(true)}>{cooldown > 0 ? `Resend link in ${cooldown}s` : "Resend link"}</KeyButton>}
             </div>
+            <p className="acct-note">This page updates by itself once you open the link, even on another device such as your phone.</p>
             <p className="acct-note">Not there? Check spam or promotions, and make sure the address is spelled right.</p>
         </div>
     );

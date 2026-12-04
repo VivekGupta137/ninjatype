@@ -106,6 +106,15 @@ function AccountStep({ signedInEmail }: { signedInEmail?: string }) {
     const emailOn = !!useAuthConfig()?.emailVerification;
     /** Set when the address must be confirmed before continuing ("sent" after sign-up, "unsent" after signing in unconfirmed). */
     const [verify, setVerify] = useState<"sent" | "unsent" | null>(null);
+    /** Last password tried, kept only in memory so the inbox screen can sign in once the link is opened on another device. */
+    const pending = useRef("");
+    /** Confirmed elsewhere: this tab is now signed in, so finish the opt-in the user already accepted. */
+    const confirmed = async () => {
+        pending.current = "";
+        try { await enableAdvertiserFeatures(); setVerify(null); }
+        catch (e) { setVerify(null); setError(e instanceof Error ? e.message : "Could not continue. Try again."); }
+        finally { await refreshAccount(); }
+    };
 
     const submit = async (event: SyntheticEvent) => {
         event.preventDefault();
@@ -123,6 +132,7 @@ function AccountStep({ signedInEmail }: { signedInEmail?: string }) {
                 if (up) {
                     // The confirmation link signs the user in and returns here, where they accept advertiser access.
                     const { verify } = await signUp(email, password, name, captcha.token, "/advertise/");
+                    pending.current = password;
                     setPassword("");
                     if (verify) { setVerify("sent"); return; }
                 } else await signIn(email, password);
@@ -131,7 +141,7 @@ function AccountStep({ signedInEmail }: { signedInEmail?: string }) {
             }
             await enableAdvertiserFeatures();
         } catch (e) {
-            if (e instanceof EmailNotVerifiedError) { setPassword(""); setVerify("unsent"); return; }
+            if (e instanceof EmailNotVerifiedError) { pending.current = password; setPassword(""); setVerify("unsent"); return; }
             setError(e instanceof Error ? e.message : "Could not continue. Try again.");
         } finally {
             if (needsCaptcha) captcha.consumed(); // tokens are single-use
@@ -143,8 +153,8 @@ function AccountStep({ signedInEmail }: { signedInEmail?: string }) {
 
     if (verify) return <div className="acct-form adv-wiz-form">
         <h3 className="adv-wiz-title">Confirm your email to continue</h3>
-        <CheckInbox email={email.trim()} callbackURL="/advertise/" sent={verify === "sent"} />
-        <div className="adv-wiz-actions"><KeyButton size="sm" variant="ghost" onPress={() => { setVerify(null); setError(null); }}>Back</KeyButton></div>
+        <CheckInbox email={email.trim()} callbackURL="/advertise/" sent={verify === "sent"} password={pending.current || undefined} onVerified={() => void confirmed()} />
+        <div className="adv-wiz-actions"><KeyButton size="sm" variant="ghost" onPress={() => { pending.current = ""; setVerify(null); setError(null); }}>Back</KeyButton></div>
     </div>;
 
     return <form className="acct-form adv-wiz-form" onSubmit={submit} noValidate>

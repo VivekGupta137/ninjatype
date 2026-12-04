@@ -1,4 +1,4 @@
-import { useEffect, useState, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { useStore } from "@nanostores/react";
 import { Alert, Card, Chip, Dropdown, Input, Label, TextField, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { ArrowRight, Check, ChevronDown, Eye, EyeOff, LogOut, Shuffle, Trash2 } from "lucide-react";
@@ -91,7 +91,9 @@ function PasswordField({ label, value, onChange, autoComplete, placeholder, hint
 
 type View = Mode | "forgot" | "reset" | "inbox" | "unverified";
 
-function AuthForm({ initialMode, next, resetToken, resetLink }: { initialMode: Mode; next: string | null; resetToken: string | null; resetLink: boolean }) {
+function AuthForm({ initialMode, next, resetToken, resetLink, onConfirmed }: { initialMode: Mode; next: string | null; resetToken: string | null; resetLink: boolean; onConfirmed: () => void }) {
+    /** The password from the last attempt, kept only in memory so the inbox screen can sign in once the link is opened elsewhere. */
+    const pending = useRef("");
     const [view, setView] = useState<View>(resetToken ? "reset" : resetLink ? "forgot" : initialMode);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -104,7 +106,13 @@ function AuthForm({ initialMode, next, resetToken, resetLink }: { initialMode: M
     const mode: Mode = view === "signUp" ? "signUp" : "signIn";
     const captcha = useCaptcha("signup", view === "signUp");
     useEffect(() => setView(resetToken ? "reset" : resetLink ? "forgot" : initialMode), [initialMode, resetToken, resetLink]);
-    const go = (v: View) => { setView(v); setError(null); setInfo(null); };
+    const go = (v: View) => { setView(v); setError(null); setInfo(null); pending.current = ""; };
+    const confirmed = async () => {
+        pending.current = "";
+        if (next) { window.location.assign(next); return; }
+        onConfirmed();
+        await refreshAccount();
+    };
     // The confirmation link returns here (or to `next`); Better Auth signs the user in when it is opened.
     const callbackURL = verifiedCallback(next ? `/account/?next=${encodeURIComponent(next)}` : "/account/");
 
@@ -118,6 +126,7 @@ function AuthForm({ initialMode, next, resetToken, resetLink }: { initialMode: M
         try {
             if (mode === "signUp") {
                 const { verify } = await signUp(email, password, name, captcha.token, callbackURL);
+                pending.current = password;
                 setPassword("");
                 if (verify) { setView("inbox"); return; }
             } else {
@@ -127,7 +136,7 @@ function AuthForm({ initialMode, next, resetToken, resetLink }: { initialMode: M
             if (next) { window.location.assign(next); return; }
             await refreshAccount();
         } catch (e) {
-            if (e instanceof EmailNotVerifiedError) { setPassword(""); setView("unverified"); return; }
+            if (e instanceof EmailNotVerifiedError) { pending.current = password; setPassword(""); setView("unverified"); return; }
             setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
         } finally {
             if (mode === "signUp") captcha.consumed(); // tokens are single-use
@@ -140,7 +149,7 @@ function AuthForm({ initialMode, next, resetToken, resetLink }: { initialMode: M
     if (view === "inbox" || view === "unverified") return (
         <Card className="acct-card">
             <h2>{view === "inbox" ? "Confirm your email" : "One more step"}</h2>
-            <CheckInbox email={email.trim()} callbackURL={callbackURL} sent={view === "inbox"} />
+            <CheckInbox email={email.trim()} callbackURL={callbackURL} sent={view === "inbox"} password={pending.current || undefined} onVerified={() => void confirmed()} />
             <div className="acct-actions"><KeyButton size="sm" variant="ghost" onPress={() => go("signIn")}>Back to sign in</KeyButton></div>
         </Card>
     );
@@ -289,6 +298,8 @@ export default function AccountPanel() {
     const account = useStore($account);
     const { next, mode, resetToken: linkToken, resetLink, verified, linkError } = useParams();
     const [resetUsed, setResetUsed] = useState(false);
+    /** Set when the inbox screen noticed the address was confirmed on another device. */
+    const [confirmedHere, setConfirmedHere] = useState(false);
     const resetToken = resetUsed ? null : linkToken;
     useEffect(() => { void refreshAccount(); }, []);
 
@@ -296,8 +307,8 @@ export default function AccountPanel() {
     if (account.status === "error") return <ErrorAlert message={account.message} />;
     const notice = resetUsed
         ? <Alert status="success" role="status"><Alert.Indicator /><Alert.Content><Alert.Title>Password updated. Sign in with your new password.</Alert.Title></Alert.Content></Alert>
-        : <LinkNotice verified={verified} resetLink={resetLink && !linkToken} linkError={linkError} />;
-    if (account.status === "out") return <div className="acct-stack">{notice}<div className="acct-grid acct-grid--auth"><AuthForm initialMode={mode} next={next} resetToken={resetToken} resetLink={resetLink} /><WhyAccount /></div></div>;
+        : <LinkNotice verified={verified || confirmedHere} resetLink={resetLink && !linkToken} linkError={linkError} />;
+    if (account.status === "out") return <div className="acct-stack">{notice}<div className="acct-grid acct-grid--auth"><AuthForm initialMode={mode} next={next} resetToken={resetToken} resetLink={resetLink} onConfirmed={() => setConfirmedHere(true)} /><WhyAccount /></div></div>;
     // A reset link opened while signed in still works; saving it signs out every session, including this one.
     const reset = resetToken ? <Card className="acct-card"><ResetPasswordForm token={resetToken} onRestart={() => window.location.assign("/account/")} onDone={() => { setResetUsed(true); void refreshAccount(); }} /></Card> : null;
     return <div className="acct-stack">{notice}{reset}<Signed id={account.user.id} name={account.user.name} email={account.user.email} pro={account.pro} advertiser={!!account.advertiser} next={next} /></div>;
