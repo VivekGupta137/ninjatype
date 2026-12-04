@@ -1,3 +1,4 @@
+import { CardInfo } from "@/components/analytics/MetricCard";
 import { useMemo, useState } from "react";
 import { useStore } from "@nanostores/react";
 import {
@@ -9,7 +10,8 @@ import {
 import { windowKeypressAnalytics } from "@/lib/keypressWindow";
 import type { HistoryTier } from "@/lib/learn/historyWindow";
 import ProKeyHeatmap from "./ProKeyHeatmap";
-import { Card, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { Card } from "@heroui/react";
+import FilterTabs from "@/components/ui/FilterTabs";
 import { Keyboard } from "lucide-react";
 import "@/styles/results.css";
 
@@ -28,7 +30,7 @@ const RANGE_ORDER: KeyAnalyticsRange[] = [
 ];
 
 const rangeDescription = (range: KeyAnalyticsRange, count: number): string => {
-    if (count === 0) return "Complete a typing test to see key analytics.";
+    if (count === 0) return "Your slowest and most error-prone keys appear here.";
     if (range === "latest") return "Latest attempt · all test modes.";
     if (range === "overTime") {
         return `${count} month${count === 1 ? "" : "s"} · all test modes.`;
@@ -51,19 +53,10 @@ const KeyAnalyticsSection = ({ tier = "pro" }: { tier?: HistoryTier }) => {
             <Card.Header>
                 <div className="history-progress-heading">
                     <div>
-                        <div className="res-card-head"><Keyboard size={16} aria-hidden="true" /><Card.Title id="key-analytics-heading">Key performance</Card.Title></div>
+                        <div className="res-card-head"><Keyboard size={16} aria-hidden="true" /><Card.Title id="key-analytics-heading">Key performance</Card.Title><CardInfo label="About key performance" title="Key performance">How quickly and accurately you hit each key. Delay rates every key against your own fastest and slowest keys; error rate is the share of mistyped presses. Great and Good keys are fine — practise the Okay and Weak ones with a lesson that drills them.</CardInfo></div>
                         <Card.Description>{rangeDescription(range, count)}</Card.Description>
                     </div>
-                    <ToggleButtonGroup
-                        className="key-group key-analytics-range"
-                        aria-label="Key analytics range"
-                        selectionMode="single"
-                        disallowEmptySelection
-                        selectedKeys={new Set([range])}
-                        onSelectionChange={keys => { const v = Array.from(keys)[0] as KeyAnalyticsRange | undefined; if (v) setRange(v); }}
-                    >
-                        {RANGE_ORDER.map(value => <ToggleButton key={value} id={value} className="key-btn key-btn--ghost">{RANGE_LABELS[value]}</ToggleButton>)}
-                    </ToggleButtonGroup>
+                    <FilterTabs size="sm" className="key-analytics-range" aria-label="Key analytics range" items={RANGE_ORDER.map(value => ({ id: value, label: RANGE_LABELS[value] }))} selectedKey={range} onSelectionChange={setRange} />
                 </div>
             </Card.Header>
             <Card.Content>

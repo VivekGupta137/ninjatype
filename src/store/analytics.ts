@@ -9,7 +9,7 @@ import {
 } from "./keyboard";
 import { KBTYPINGSTATE } from "@/constants/keyboardState";
 import { $config } from "./config";
-import { $runChallenge, $strictFailure } from "./keyboard";
+import { $kbPassage, $runChallenge, $strictFailure } from "./keyboard";
 import { isStrict } from "@/lib/strictPractice";
 import { $customRun } from "./customRun";
 import { addSession, type TypingSession } from "./history";
@@ -23,6 +23,10 @@ import { saveKeypressAttempt } from "./keypressAnalytics";
 import { summarizeSession } from "@/lib/advancedStats";
 import { $bigramTotals, resetBigramCapture } from "./bigramAnalytics";
 import { clientLocale } from "@/lib/appLocale";
+import { passageSourceFor } from "@/constants/passages";
+import type { QuoteType } from "./fetcher";
+
+const passageCredit = ({ book, author, year, source }: QuoteType) => ({ book: book!, author, ...(year ? { year } : {}), ...(source ? { source } : {}) });
 import { capturePracticeSettings } from "@/lib/practiceJourney";
 import {
     aggregateKeyStats,
@@ -166,13 +170,16 @@ effect([$kbTypingState], (typingState) => {
                             ? customRun.source ?? "custom"
                             : mode === "quotes"
                             ? $config.get().quotes
+                            : mode === "passages"
+                            ? passageSourceFor(clientLocale())
                             : $config.get().dictionary,
                     correctWpm: failure ? 0 : speedFromCount(
                         $correctCPS.get().at(-1)?.count ?? 0,
                         duration,
                     ),
                     rhythm: getRhythm($rawCPS.get()) ?? undefined,
-                    practiceSettings: customRun ? undefined : capturePracticeSettings($config.get(), challenge),
+                    ...(!customRun && mode === "passages" && $kbPassage.get()?.book ? { passage: passageCredit($kbPassage.get()!) } : {}),
+                    practiceSettings: customRun ? undefined : capturePracticeSettings($config.get(), challenge, passageSourceFor(clientLocale())),
                     advanced: summarizeSession(
                         $keypressEvents.get(),
                         // Finger assignment is only defined for QWERTY/QWERTZ.

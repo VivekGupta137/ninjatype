@@ -6,7 +6,7 @@ import "@/styles/ui.css";
 import "@/styles/pro.css";
 
 const FEATURES = [
-    { icon: CloudUpload, name: "Full practice history", text: "See older saved attempts. With sync enabled on your devices, Pro downloads your full retained history instead of the last four weeks.", href: "/history/", linkLabel: "Open history" },
+    { icon: CloudUpload, name: "Full practice history", text: "See older saved attempts. With sync enabled on your devices, Pro downloads your full retained history instead of the last two weeks.", href: "/history/", linkLabel: "Open history" },
     { icon: Dumbbell, name: "Adaptive training", text: "A daily routine built from your weakest keys, plus a weekly review that compares like-for-like tests.", href: "/training/", linkLabel: "Open training" },
     { icon: GraduationCap, name: "Lesson coaching", text: "See your lesson progress over time, get a review schedule for levels you have mastered, and build custom lessons.", href: "/learn/", linkLabel: "Open lessons" },
     { icon: Palette, name: "Custom themes", text: "Build your own colour theme, check its contrast, and import or export it as a file.", href: "/custom-themes/", linkLabel: "Open custom themes" },

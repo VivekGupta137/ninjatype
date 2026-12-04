@@ -1,10 +1,11 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import {
-    Accordion, Avatar, Card, Chip, ColorSwatch, Kbd, Label, ProgressBar, Separator, Skeleton,
-    Spinner, Switch, Tabs, TextField, ToggleButton, ToggleButtonGroup, Input,
+    Avatar, Card, Chip, ColorSwatch, Kbd, Label, Separator, Skeleton,
+    Spinner, Switch, Tabs, ToggleButton, ToggleButtonGroup,
 } from "@heroui/react";
 import { AlertTriangle, ArrowLeft, ArrowRight, Copy, Gauge, Target, Timer, X, Bell, Check, Heart, Pencil, Play, Plus, Settings, Trash2 } from "lucide-react";
 import KeyButton from "./KeyButton";
+import FilterTabs from "./FilterTabs";
 import AsyncButton from "./AsyncButton";
 import { Hint, InfoTip, PopoverCard } from "./InfoTip";
 import Notice from "./Notice";
@@ -16,9 +17,13 @@ import { SPONSOR_STRIP_VARIANTS, mountSponsorStrip, type SponsorStripVariant } f
 import type { Sponsor } from "@/lib/sponsors";
 import SponsorCarousel, { SPONSOR_CAROUSEL_VARIANTS } from "./SponsorCarousel";
 import TextLink from "./TextLink";
+import { KeyProgress } from "./Feedback";
+import { variantLabel } from "./showcaseLabels";
 import { MetricCard } from "@/components/analytics/MetricCard";
 import { FAQ_VARIANTS, FaqList, FaqSection, HelpTrigger, type FaqEntry } from "./Faq";
 import { FieldStatesDemo, FormCardDemo } from "./FormDemos";
+import { CardHeadingDemo, FileKeyDemo, KeyProgressDemo, LoadingRowDemo, PageHeaderDemo, PassageAccordionDemo, PasswordFieldDemo, SelectFieldDemo, SelectFieldRichDemo, TextAreaDemo } from "./FieldDemos";
+import { ModalConfirmDemo, ModalBackdropDemo, ModalBasicDemo, ModalPlacementDemo, ModalRequiredDemo, ModalScrollDemo, ModalSizeDemo, ModalToneDemo } from "./ModalDemos";
 import "@/styles/account.css";
 
 const FAQS: FaqEntry[] = [
@@ -28,7 +33,7 @@ const FAQS: FaqEntry[] = [
 ];
 
 const SECTIONS = [
-    ["buttons", "Buttons"], ["links", "Links"], ["cards", "Cards"], ["tooltips", "Tooltips"], ["popovers", "Popovers"], ["alerts", "Alerts"], ["faq", "FAQ"], ["sponsors", "Sponsor carousel"], ["forms", "Forms"], ["heroui", "Other components"], ["layouts", "Page layouts"],
+    ["buttons", "Buttons"], ["links", "Links"], ["cards", "Cards"], ["tooltips", "Tooltips"], ["popovers", "Popovers"], ["alerts", "Alerts"], ["modals", "Modals"], ["faq", "FAQ"], ["sponsors", "Sponsor carousel"], ["forms", "Forms"], ["heroui", "Other components"], ["layouts", "Page layouts"],
 ] as const;
 
 const TONE_LABEL: Record<OverlayTone, string> = { neutral: "Neutral", accent: "Accent", success: "Success", warning: "Warning", danger: "Danger" };
@@ -134,11 +139,11 @@ function Section({ id, title, text, children }: { id: string; title: string; tex
 
 const Wire = ({ title, used, note, children }: { title: string; used: string; note: string; children: React.ReactNode }) => (
     <Card className="cmp-layout">
-        <Card.Content>
-            <h3>{title}</h3>
-            <p>{note} Used by <code>{used}</code></p>
-            <div className="wf" aria-hidden="true">{children}</div>
-        </Card.Content>
+        <Card.Header>
+            <Card.Title>{title}</Card.Title>
+            <Card.Description>{note} Used by <code>{used}</code></Card.Description>
+        </Card.Header>
+        <Card.Content><div className="wf" aria-hidden="true">{children}</div></Card.Content>
     </Card>
 );
 
@@ -175,7 +180,7 @@ export default function ComponentsShowcase() {
                 <p className="cmp-lede">A living reference for building NinjaType pages. Every component here is themed through the app's variables, so it follows whichever theme is selected. Excludes Web Stories, product comparisons and Hacker Typer.</p>
             </section>
 
-            {/* 1. Buttons */}
+            {/* Buttons */}
             <Section id="buttons" title="Buttons" text="Keyboard-styled keycaps. Always use KeyButton from components/ui instead of styling Button directly.">
                 <div className="cmp-grid">
                     <Demo title="Primary" code={'<KeyButton variant="primary">Start typing</KeyButton>'}>
@@ -225,7 +230,7 @@ export default function ComponentsShowcase() {
                                 <KeyButton variant="danger" isDisabled>Disabled</KeyButton>
                             </div>
                         </div>
-                        <p className="cmp-sub" style={{ margin: ".75rem 0 0" }}>Outlined by default, filled with isActive (e.g. a result state). Always keep a text label: colour alone never carries the status.</p>
+                        <p className="cmp-note">Outlined by default, filled with isActive (e.g. a result state). Always keep a text label: colour alone never carries the status.</p>
                     </Demo>
                     <Demo wide title="Loading buttons (AsyncButton)" code={'<AsyncButton onAction={save} pendingLabel="Saving…" successMessage="Settings saved" errorMessage="Couldn\'t save. Try again.">Save</AsyncButton>'}>
                         <div className="cmp-row">
@@ -235,7 +240,7 @@ export default function ComponentsShowcase() {
                             <AsyncButton variant="ghost" isIconOnly aria-label="Copy share link" icon={<Copy size={16} aria-hidden="true" />} onAction={() => fakeRequest(true, 600)} successMessage="Link copied" errorMessage="Couldn't copy the link." />
                             <KeyButton isPending><Spinner size="sm" color="current" aria-hidden="true" /> Loading…</KeyButton>
                         </div>
-                        <p className="cmp-sub" style={{ margin: ".75rem 0 0" }}>Press a key: it shows a spinner and blocks repeat presses while pending, then tints green or red and pins a result tooltip for a few seconds. "Sync history" always fails in this demo. The result is also announced to screen readers.</p>
+                        <p className="cmp-note">Press a key: it shows a spinner and blocks repeat presses while pending, then tints green or red and pins a result tooltip for a few seconds. "Sync history" always fails in this demo. The result is also announced to screen readers.</p>
                     </Demo>
                     <Demo title="Ghost + active" code={'<KeyButton variant="ghost" tone?="success | warning | danger" isActive>Learn</KeyButton>'}>
                         <div className="cmp-stack">
@@ -263,7 +268,7 @@ export default function ComponentsShowcase() {
                                 {["All", "Passed", "Failed"].map(k => <ToggleButton key={k} id={k} className="key-btn key-btn--ghost">{k}</ToggleButton>)}
                             </ToggleButtonGroup>
                         </div>
-                        <p className="cmp-sub" style={{ margin: ".75rem 0 0" }}>The current item in navigation or a filter. It keeps its fill on hover; a tone fills it with that status colour.</p>
+                        <p className="cmp-note">The current item in navigation or a filter. It keeps its fill on hover; a tone fills it with that status colour.</p>
                     </Demo>
                     <Demo title="Link keycap (KeyLink)" code={'<KeyLink href="/learn/" variant="ghost" isActive>Learn</KeyLink>'}>
                         <div className="cmp-row">
@@ -271,7 +276,7 @@ export default function ComponentsShowcase() {
                             <KeyLink href="/components/#buttons">Secondary link</KeyLink>
                             <KeyLink href="/components/#buttons" variant="ghost" isActive>Active link</KeyLink>
                         </div>
-                        <p className="cmp-sub" style={{ margin: ".75rem 0 0" }}>A real &lt;a&gt; for navigation. Use KeyButton for actions.</p>
+                        <p className="cmp-note">A real &lt;a&gt; for navigation. Use KeyButton for actions.</p>
                     </Demo>
                     <Demo title="Pro pill (ProBadge, ProGate)" code={'<ProGate><KeyLink href="/pro/">Sync history</KeyLink></ProGate>'}>
                         <div className="cmp-row">
@@ -279,20 +284,13 @@ export default function ComponentsShowcase() {
                             <ProGate><KeyLink href="/components/#buttons">Sync history</KeyLink></ProGate>
                             <ProGate><KeyButton variant="primary">Custom themes</KeyButton></ProGate>
                         </div>
-                        <p className="cmp-sub" style={{ margin: ".75rem 0 0" }}>Pin the pill to any control that needs Pro, and hide it for Pro users with show=false.</p>
+                        <p className="cmp-note">Pin the pill to any control that needs Pro, and hide it for Pro users with show=false.</p>
                     </Demo>
                     <Demo title="Upgrade key (ProUpgradeLink)" code={'<ProUpgradeLink feature="historyExport">Export history</ProUpgradeLink>'}>
                         <div className="cmp-row">
                             <ProUpgradeLink feature="advancedStats" />
                             <ProUpgradeLink feature="historyExport">Export history</ProUpgradeLink>
                         </div>
-                    </Demo>
-                    <Demo title="Streak chip" code={'<Chip color="success|warning">'}>
-                        <div className="cmp-row">
-                            <Chip color="success" variant="soft">Practised today</Chip>
-                            <Chip color="warning" variant="soft">Not practised yet</Chip>
-                        </div>
-                        <p className="cmp-sub" style={{ margin: ".75rem 0 0" }}>Status chips colour by state; the navbar streak is green once you've practised today and yellow until then.</p>
                     </Demo>
                     <Demo title="Icon only" code={'<KeyButton isIconOnly aria-label="Settings">…</KeyButton>'}>
                         <div className="cmp-row">
@@ -316,19 +314,19 @@ export default function ComponentsShowcase() {
             <Section id="links" title="Links" text="Use TextLink (HeroUI Link) for every anchor in text, lists and the footer. Variants set the emphasis. Any link can carry the small ↗ marker (HeroUI Link.Icon) with showAnchorIcon; external links get it automatically and open in a new tab.">
                 <div className="cmp-grid">
                     <Demo title="Accent (default)" code={'<TextLink href="/help/" showAnchorIcon>read the guide</TextLink>'}>
-                        <p className="cmp-sub" style={{ margin: 0 }}>Inline in a sentence: <TextLink href="/help/" showAnchorIcon>read the guide</TextLink> to learn more.</p>
-                        <p className="cmp-sub" style={{ margin: ".75rem 0 0" }}>Bold, in the accent colour. External http(s) links get the ↗, target="_blank" and rel automatically.</p>
+                        <p className="cmp-text">Inline in a sentence: <TextLink href="/help/" showAnchorIcon>read the guide</TextLink> to learn more.</p>
+                        <p className="cmp-note">Bold, in the accent colour. External http(s) links get the ↗, target="_blank" and rel automatically.</p>
                     </Demo>
                     <Demo title="Muted" code={'<TextLink variant="muted" size="sm" href="/blog/" showAnchorIcon>Blog</TextLink>'}>
                         <TextLink variant="muted" size="sm" href="/blog/" showAnchorIcon>Blog</TextLink>
-                        <p className="cmp-sub" style={{ margin: ".75rem 0 0" }}>Quiet by default, accent on hover. Used for footer and list links.</p>
+                        <p className="cmp-note">Quiet by default, accent on hover. Used for footer and list links.</p>
                     </Demo>
                     <Demo title="Text" code={'<TextLink variant="text" href="/learn/" showAnchorIcon>Touch typing lessons</TextLink>'}>
                         <TextLink variant="text" href="/learn/" showAnchorIcon>Touch typing lessons</TextLink>
-                        <p className="cmp-sub" style={{ margin: ".75rem 0 0" }}>Regular weight, full-contrast text with a dotted underline; accent and solid on hover.</p>
+                        <p className="cmp-note">Regular weight, full-contrast text with a dotted underline; accent and solid on hover.</p>
                     </Demo>
                     <Demo title="Underline" code={'<TextLink variant="underline" href="/terms-of-service/" showAnchorIcon>Terms</TextLink>'}>
-                        <p className="cmp-sub" style={{ margin: 0 }}>Always underlined, for prose: see the <TextLink variant="underline" href="/terms-of-service/" showAnchorIcon>Terms of Service</TextLink>.</p>
+                        <p className="cmp-text">Always underlined, for prose: see the <TextLink variant="underline" href="/terms-of-service/" showAnchorIcon>Terms of Service</TextLink>.</p>
                     </Demo>
                     <Demo title="With icon" code={'<TextLink icon={<ArrowRight size={14} />} href="/help/" showAnchorIcon>Help</TextLink>'}>
                         <TextLink href="/help/" icon={<ArrowRight size={14} />} showAnchorIcon>Help centre</TextLink>
@@ -336,30 +334,33 @@ export default function ComponentsShowcase() {
                 </div>
             </Section>
 
-            {/* 2. Tooltips, popovers, info alerts */}
+            {/* Cards */}
             <Section id="cards" title="Cards" text="HeroUI v3 Card with the compound API (Card.Header, Card.Title, Card.Description, Card.Content, Card.Footer). Surfaces follow the theme through --surface; pick a variant for depth instead of adding borders or shadows by hand.">
                 <div className="cmp-grid">
                     <Demo wide title="Variants" code={'<Card variant="default | secondary | tertiary | transparent">'}>
                         <div className="cmp-card-variants">
                             {(["default", "secondary", "tertiary", "transparent"] as const).map(variant => (
                                 <Card key={variant} variant={variant}>
-                                    <Card.Header><Card.Title>{variant[0].toUpperCase() + variant.slice(1)}</Card.Title><Card.Description>variant="{variant}"</Card.Description></Card.Header>
+                                    <Card.Header><Card.Title>{variantLabel(variant, "")}</Card.Title><Card.Description>variant="{variant}"</Card.Description></Card.Header>
                                 </Card>
                             ))}
                         </div>
-                        <p className="cmp-sub" style={{ margin: ".75rem 0 0" }}>Default for page sections, secondary/tertiary for cards nested inside a card, transparent for grouping without a surface.</p>
+                        <p className="cmp-note">Default for page sections, secondary/tertiary for cards nested inside a card, transparent for grouping without a surface.</p>
                     </Demo>
                     <Demo title="Anatomy" code={'<Card> <Card.Header> <Card.Title/> <Card.Description/> </Card.Header> <Card.Content/> <Card.Footer/> </Card>'}>
                         <Card>
                             <Card.Header><Card.Title>Card title</Card.Title><Card.Description>Supporting description.</Card.Description></Card.Header>
-                            <Card.Content><p className="cmp-sub" style={{ margin: 0 }}>Body content goes here.</p></Card.Content>
+                            <Card.Content><p className="cmp-text">Body content goes here.</p></Card.Content>
                             <Card.Footer>
                                 <div className="cmp-row">
-                                    <KeyButton size="sm" variant="primary" isActive><Check size={14} /> Confirm</KeyButton>
+                                    <KeyButton size="sm" variant="primary"><Check size={14} aria-hidden="true" /> Confirm</KeyButton>
                                     <KeyButton size="sm">Cancel</KeyButton>
                                 </div>
                             </Card.Footer>
                         </Card>
+                    </Demo>
+                    <Demo title="Card heading level (CardHeading)" code={'<CardHeading level={2}>Title</CardHeading>'}>
+                        <CardHeadingDemo />
                     </Demo>
                     <Demo title="Status card" code={'<Card.Header> <Card.Title/> <Chip color="success" variant="soft"/> </Card.Header>'}>
                         <Card>
@@ -368,7 +369,7 @@ export default function ComponentsShowcase() {
                                 <Chip size="sm" variant="soft" color="success">Practised today</Chip>
                             </Card.Header>
                             <Card.Content>
-                                <ProgressBar aria-label="Lesson progress" value={72}><Label>Progress</Label><ProgressBar.Output /><ProgressBar.Track><ProgressBar.Fill /></ProgressBar.Track></ProgressBar>
+                                <KeyProgress label="Progress" value={72} tone="success" showLabel />
                             </Card.Content>
                             <Card.Footer><KeyLink size="sm" variant="primary" href="/components/#cards">Continue <ArrowRight size={14} aria-hidden="true" /></KeyLink></Card.Footer>
                         </Card>
@@ -382,7 +383,7 @@ export default function ComponentsShowcase() {
                                 </Card.Header>
                             </Card>
                         </a>
-                        <p className="cmp-sub" style={{ margin: ".75rem 0 0" }}>The whole card is one link; hover and focus outline it in the accent colour. Don't put other links or buttons inside.</p>
+                        <p className="cmp-note">The whole card is one link; hover and focus outline it in the accent colour. Don't put other links or buttons inside.</p>
                     </Demo>
                     <Demo title="Empty state" code={'<Card><Card.Content className="card-empty">…</Card.Content></Card>'}>
                         <Card>
@@ -430,7 +431,7 @@ export default function ComponentsShowcase() {
                             <Hint text="Edit" variant="outline" tone="accent"><KeyButton isIconOnly aria-label="Edit"><Pencil size={18} /></KeyButton></Hint>
                             <Hint text="Favourite" variant="ghost" tone="accent"><KeyButton isIconOnly variant="ghost" aria-label="Favourite"><Heart size={18} /></KeyButton></Hint>
                         </div>
-                        <p className="cmp-sub" style={{ margin: ".75rem 0 0" }}>Primary, secondary (default), outline, ghost.</p>
+                        <p className="cmp-note">Primary, secondary (default), outline, ghost.</p>
                     </Demo>
                     <Demo title="Status tones with icon" code={'<Hint text="Synced" tone="success" icon>…</Hint>'}>
                         <div className="cmp-row">
@@ -455,7 +456,7 @@ export default function ComponentsShowcase() {
                     <Demo title="Variants" code={'<PopoverCard variant="primary|secondary|outline|ghost" trigger={<KeyButton>…</KeyButton>} title="…">'}>
                         <div className="cmp-row">
                             {OVERLAY_VARIANTS.map(v => (
-                                <PopoverCard key={v} variant={v} tone={v === "secondary" ? "neutral" : "accent"} trigger={<KeyButton variant={v === "primary" ? "primary" : v === "ghost" ? "ghost" : "secondary"}>{v[0].toUpperCase() + v.slice(1)}</KeyButton>} title="Quick settings">
+                                <PopoverCard key={v} variant={v} tone={v === "secondary" ? "neutral" : "accent"} trigger={<KeyButton variant={v === "primary" ? "primary" : v === "ghost" ? "ghost" : "secondary"}>{variantLabel(v, "")}</KeyButton>} title="Quick settings">
                                     Popovers hold small, optional content anchored to a control.
                                 </PopoverCard>
                             ))}
@@ -476,8 +477,8 @@ export default function ComponentsShowcase() {
                         </PopoverCard>
                     </Demo>
                     <Demo title="Info tip → mini alert" code={'<InfoTip label="How star ratings work" tone="accent" href="/stars/">…</InfoTip>'}>
-                        <div className="cmp-stack" style={{ gap: ".4rem", justifyItems: "start" }}>
-                            <InfoTip label="How star ratings work" href="/stars/" hrefLabel="Read the full guide →">
+                        <div className="cmp-stack cmp-stack--tight cmp-stack--start">
+                            <InfoTip label="How star ratings work" href="/stars/" hrefLabel="Read the full guide">
                                 Each lesson awards one to three stars based on your speed and accuracy.
                             </InfoTip>
                             <InfoTip label="Why accuracy matters" tone="warning" variant="outline">
@@ -492,8 +493,8 @@ export default function ComponentsShowcase() {
             <Section id="alerts" title="Alerts" text="Notice (HeroUI Alert) is an inline message. Use secondary (tinted fill, tone border) by default, primary for the one message that must stand out, outline inside dense cards, ghost for quiet hints. Fills are translucent so every variant keeps contrast on any card surface.">
                 <div className="cmp-grid">
                     {OVERLAY_VARIANTS.map(v => (
-                        <Demo key={v} title={v === "secondary" ? "Secondary (default)" : v[0].toUpperCase() + v.slice(1)} code={`<Notice variant="${v}" tone="success" title="…">`}>
-                            <div className="cmp-stack" style={{ gap: ".5rem" }}>
+                        <Demo key={v} title={variantLabel(v)} code={`<Notice variant="${v}" tone="success" title="…">`}>
+                            <div className="cmp-stack cmp-stack--tight">
                                 {(["accent", "success", "warning", "danger"] as const).map(t => (
                                     <Notice key={t} variant={v} tone={t} title={ALERT_COPY[t]} />
                                 ))}
@@ -501,11 +502,20 @@ export default function ComponentsShowcase() {
                         </Demo>
                     ))}
                     <Demo title="Icons" code={'<Notice icon />  <Notice icon={<Timer />} />  <Notice icon={false} />'}>
-                        <div className="cmp-stack" style={{ gap: ".5rem" }}>
+                        <div className="cmp-stack cmp-stack--tight">
                             <Notice tone="accent" title="Default status icon">From HeroUI Alert.Indicator.</Notice>
                             <Notice tone="neutral" icon={<Timer size={16} aria-hidden="true" />} title="Custom icon">Any lucide icon, decorative only.</Notice>
                             <Notice tone="neutral" icon={false} title="No icon">For short neutral notes.</Notice>
                         </div>
+                    </Demo>
+                    <Demo title="Neutral tone" code={'<Notice tone="neutral" icon={false} title="…">'}>
+                        <div className="cmp-stack">
+                            <Notice tone="neutral" title="Your results stay on this device">Sign in to sync them across devices.</Notice>
+                            <Notice tone="neutral" variant="outline" icon={false}>Short neutral note without an icon.</Notice>
+                        </div>
+                    </Demo>
+                    <Demo title="Loading row (LoadingRow)" code={'<LoadingRow>Loading your training…</LoadingRow>'}>
+                        <LoadingRowDemo />
                     </Demo>
                     <Demo title="Actions & dismiss" code={'<Notice actions={<KeyButton size="sm">…</KeyButton>} onClose={…}>'}>
                         <DismissibleNotice />
@@ -514,8 +524,8 @@ export default function ComponentsShowcase() {
                         <div className="cmp-ov-cards">
                             {(["default", "secondary", "tertiary", "transparent"] as const).map(cv => (
                                 <Card key={cv} variant={cv} className="cmp-ov-card">
-                                    <Card.Header><Card.Title>{cv[0].toUpperCase() + cv.slice(1)} card</Card.Title></Card.Header>
-                                    <Card.Content className="cmp-stack" style={{ gap: ".5rem" }}>
+                                    <Card.Header><Card.Title>{variantLabel(cv, "")} card</Card.Title></Card.Header>
+                                    <Card.Content className="cmp-stack cmp-stack--tight">
                                         <Notice tone="success" title="Saved" />
                                         <Notice tone="warning" variant="outline" title="At risk" />
                                         <Notice tone="accent" variant="ghost" title="Tip" />
@@ -528,7 +538,37 @@ export default function ComponentsShowcase() {
                 </div>
             </Section>
 
-            {/* 3. FAQ */}
+            {/* Modals */}
+            <Section id="modals" title="Modals" text="HeroUI v3 Modal with the compound API (Modal.Backdrop → Modal.Container → Modal.Dialog → Header/Body/Footer). Open it from a KeyButton with useOverlayState; keep it for focused tasks and confirmations, not for content that fits inline. The backdrop sets the variant, the container sets size, placement and scroll; tone colours the header icon.">
+                <div className="cmp-grid">
+                    <Demo wide title="Anatomy" code={'const state = useOverlayState();\n<KeyButton onPress={state.open}/>\n<Modal state={state}><Modal.Backdrop><Modal.Container><Modal.Dialog>\n  <Modal.CloseTrigger/> <Modal.Header><Modal.Icon/><Modal.Heading/></Modal.Header>\n  <Modal.Body/> <Modal.Footer><KeyButton onPress={state.close}/></Modal.Footer>\n</Modal.Dialog></Modal.Container></Modal.Backdrop></Modal>'}>
+                        <ModalBasicDemo />
+                    </Demo>
+                    <Demo title="Backdrop variants" code={'<Modal.Backdrop variant="opaque (default) | blur | transparent">'}>
+                        <ModalBackdropDemo />
+                    </Demo>
+                    <Demo title="Tones (header icon)" code={'<Modal.Icon className="modal-tone modal-tone--accent | success | warning | danger">'}>
+                        <ModalToneDemo />
+                    </Demo>
+                    <Demo title="Sizes" code={'<Modal.Container size="xs | sm | md (default) | lg | full | cover">'}>
+                        <ModalSizeDemo />
+                    </Demo>
+                    <Demo title="Placement" code={'<Modal.Container placement="auto (default) | top | center | bottom">'}>
+                        <ModalPlacementDemo />
+                    </Demo>
+                    <Demo title="Long content" code={'<Modal.Container scroll="inside (default) | outside">'}>
+                        <ModalScrollDemo />
+                    </Demo>
+                    <Demo title="Confirm dialog (ConfirmDialog)" code={'<ConfirmDialog isOpen onOpenChange title confirmLabel onConfirm tone="danger | primary">…</ConfirmDialog>'}>
+                        <ModalConfirmDemo />
+                    </Demo>
+                    <Demo title="Non-dismissable" code={'<Modal.Backdrop isDismissable={false} isKeyboardDismissDisabled>'}>
+                        <ModalRequiredDemo />
+                    </Demo>
+                </div>
+            </Section>
+
+            {/* FAQ */}
             <Section id="faq" title="FAQ" text="FaqList (HeroUI Accordion) takes the same variants as the rest of the kit: secondary (default card list), primary (open answer tinted in the accent), outline (one keycap row per question) and ghost (dividers only, for articles and modals). FaqSection adds the heading, an optional count, expand-all and an action. Every answer stays in the HTML, so FAQ schema still matches.">
                 <div className="cmp-stack">
                     <Demo title="FaqSection (as on /help)" code={'<FaqSection title="…" faqs={faqs} numbered openFirst countLabel={n => `${n} questions`} toggleLabels={{ expand: "Expand all", collapse: "Collapse all" }} action={…} />'}>
@@ -538,37 +578,42 @@ export default function ComponentsShowcase() {
                     </Demo>
                     <div className="cmp-grid">
                         {FAQ_VARIANTS.map(v => (
-                            <Demo key={v} title={v === "secondary" ? "Secondary (default)" : v[0].toUpperCase() + v.slice(1)} code={`<FaqList variant="${v}" faqs={faqs} />`}>
+                            <Demo key={v} title={variantLabel(v)} code={`<FaqList variant="${v}" faqs={faqs} />`}>
                                 <FaqList variant={v} faqs={FAQS} openFirst numbered={v === "outline"} />
                             </Demo>
                         ))}
                     </div>
+                    <Demo title="Guide link per answer (guideHref)" code={'<FaqList faqs={[{ question, answer, guideHref: "/learn/" }]} guideLabel="Read the guide" />'}>
+                        <FaqList variant="ghost" openFirst faqs={[{ ...FAQS[0], guideHref: "/learn/" }, FAQS[1]]} />
+                    </Demo>
+                    <Demo title="Compact accordion (PassageAccordion)" code={'<PassageAccordion title="View passage">…</PassageAccordion>'}>
+                        <PassageAccordionDemo />
+                    </Demo>
                     <Demo title="Help trigger" code={'<HelpTrigger title="Typing help" faqs={faqs} floating />'}>
                         <div className="cmp-row">
                             <HelpTrigger title="Typing help" faqs={FAQS} />
-                            <span className="cmp-sub" style={{ margin: 0 }}>Opens the FAQ in a modal (ghost list, first answer open). Pass <code>floating</code> to pin it bottom-right on tool pages; it hides while typing.</span>
+                            <span className="cmp-text">Opens the FAQ in a modal (ghost list, first answer open). Pass <code>floating</code> to pin it bottom-right on tool pages; it hides while typing.</span>
                         </div>
                     </Demo>
                 </div>
             </Section>
 
-            {/* 4. Other components */}
             {/* Sponsor carousel */}
             <Section id="sponsors" title="Sponsor carousel" text="SponsorCarousel cycles sponsors as link cards (the Cards → Link card pattern: a HeroUI Card inside one card-link; [product image] label, title, description, ↗) with a crossfade and no controls. The product image comes from the optional sponsor.json image field (local 4:3, about 320×240); without it the logo or a keycap initial shows instead. Dots at the bottom right mark the active sponsor; the line along the bottom fills over the slot (30s) to show when the next one arrives. Hover, focus or touch pauses both; reduced motion drops the fade and the line. Rotation follows the wall clock, so every visitor sees the same sponsor at the same moment. Use it only in persistent slots (header, footer, results), never in the typing area.">
                 <div className="cmp-grid">
                     {SPONSOR_CAROUSEL_VARIANTS.map(v => (
-                        <Demo key={v} title={`${v === "secondary" ? "Secondary (default)" : v[0].toUpperCase() + v.slice(1)} · 6s demo`} code={`<SponsorCarousel variant="${v}" sponsors={sponsors} slot="header" client:visible />`}>
+                        <Demo key={v} title={`${variantLabel(v)} · 6s demo`} code={`<SponsorCarousel variant="${v}" sponsors={sponsors} slot="header" client:visible />`}>
                             <SponsorCarousel variant={v} sponsors={SAMPLE_SPONSORS} slot="components-demo" interval={6000} />
                         </Demo>
                     ))}
                     <Demo title="Without product image (logo mark)" code={'<SponsorCarousel sponsors={sponsors} slot="results" />  // no image field'}>
                         <SponsorCarousel sponsors={SAMPLE_SPONSORS_PLAIN} slot="components-demo" />
                     </Demo>
-                    <Demo title="One sponsor (no dots, no timer)">
+                    <Demo title="One sponsor (no dots, no timer)" code={'<SponsorCarousel sponsors={[sponsor]} slot="results" />'}>
                         <SponsorCarousel sponsors={SAMPLE_SPONSORS.slice(0, 1)} slot="components-demo" />
                     </Demo>
                     <Demo wide title="Footer sponsor strip" code={'<div className="fss fss--primary" data-sponsor-strip="footer" hidden />  ·  mountSponsorStrip(host, sponsors, { variant: "primary" })'}>
-                        <p className="cmp-sub" style={{ margin: "0 0 1rem" }}>The one-line footer version (from /sponsor.json): ⓘ ninjatype × Brand ↗, with a hover or focus card showing the sponsor and tagline. Variants as the carousel: add <code>fss--&lt;variant&gt;</code> to the host or pass <code>variant</code>. Drop the “ninjatype ×” co-brand with <code>data-cobrand="false"</code> on the host or <code>cobrand: false</code>. Demo rotates every 4s.</p>
+                        <p className="cmp-text cmp-text--lead">The one-line footer version (from /sponsor.json): ⓘ ninjatype × Brand ↗, with a hover or focus card showing the sponsor and tagline. Variants as the carousel: add <code>fss--&lt;variant&gt;</code> to the host or pass <code>variant</code>. Drop the “ninjatype ×” co-brand with <code>data-cobrand="false"</code> on the host or <code>cobrand: false</code>. Demo rotates every 4s.</p>
                         <div className="cmp-stack cmp-strips">
                             {SPONSOR_STRIP_VARIANTS.map(v => (
                                 <div key={v} className="cmp-strip-row">
@@ -593,8 +638,24 @@ export default function ComponentsShowcase() {
                     <Demo title="Field states" code={'<FormTextField label description error isDisabled multiline/> <FormCheckbox error>'}>
                         <FieldStatesDemo />
                     </Demo>
+                    <Demo title="Select (SelectField)" code={'<SelectField label="Format" value onChange options={[["text", "Plain text"], …]} />'}>
+                        <SelectFieldDemo />
+                    </Demo>
+                    <Demo title="Select with icons and badges" code={'<SelectField label="Test mode" value onChange options={[{ id: "time", label: "Time", icon: <Clock4 /> }, { id: "strict", label: "Strict", icon: <ShieldCheck />, end: <ProBadge />, textValue: "Strict (Pro)" }]} />'}>
+                        <SelectFieldRichDemo />
+                        <p className="cmp-note">Object options add a leading icon (shown in the list and the trigger) and a trailing badge such as the ★ PRO pill. Give <code>textValue</code> when the badge carries meaning. Used for the /history/ period and test-mode filters.</p>
+                    </Demo>
+                    <Demo title="Password (PasswordField)" code={'<PasswordField value onChange autoComplete="new-password" description="Use 10+ characters." />'}>
+                        <PasswordFieldDemo />
+                    </Demo>
+                    <Demo title="Text area" code={'<TextField><Label/><TextArea rows={4}/></TextField>'}>
+                        <TextAreaDemo />
+                    </Demo>
+                    <Demo title="File upload (FileKey)" code={'<FileKey accept={["application/json", ".json"]} onSelect={([file]) => …}>Upload a .json file</FileKey>'}>
+                        <FileKeyDemo />
+                    </Demo>
                     <Demo wide title="Validation rules" code={'const r = formRules(messages); z.object({ email: r.email, password: r.password(10), confirm: r.required }).refine(...r.passwordsMatch)'}>
-                        <ul className="cmp-sub" style={{ margin: 0, paddingInlineStart: "1.1rem", display: "grid", gap: ".4rem" }}>
+                        <ul className="cmp-list">
                             <li>Validate on blur, then live once a field has an error, so messages clear as soon as they are fixed.</li>
                             <li>On submit, every field is checked, a danger summary lists the problems (each links to its field) and focus moves to the first invalid field.</li>
                             <li>Hints stay visible under the field while an error shows; errors carry an icon and text, never colour alone.</li>
@@ -608,7 +669,7 @@ export default function ComponentsShowcase() {
 
             <Section id="heroui" title="Other components" text="HeroUI v3 components, already themed. Prefer these over custom markup.">
                 <div className="cmp-grid">
-                    <Demo title="Chips" code={'<Chip color="accent|success|warning|danger" variant="soft|primary">'}>
+                    <Demo wide title="Chips" code={'<Chip color="accent|success|warning|danger" variant="soft|primary">'}>
                         <div className="cmp-row">
                             <Chip size="sm" variant="soft" color="accent">Accent</Chip>
                             <Chip size="sm" variant="soft" color="success">Success</Chip>
@@ -617,13 +678,18 @@ export default function ComponentsShowcase() {
                             <Chip size="sm" variant="primary" color="accent">Primary</Chip>
                             <Chip size="sm" variant="soft">Default</Chip>
                         </div>
+                        <div className="cmp-row">
+                            <Chip size="sm" color="success" variant="soft">Practised today</Chip>
+                            <Chip size="sm" color="warning" variant="soft">Not practised yet</Chip>
+                        </div>
+                        <p className="cmp-note">Colour follows meaning (success, warning, danger, accent = current); always keep the text label. The navbar streak is green once you've practised today.</p>
                     </Demo>
                     <Demo title="Keyboard keys (Kbd)" code={'<Kbd><Kbd.Content>Space</Kbd.Content></Kbd>'}>
                         <div className="cmp-row">
                             <span>Press</span><Kbd><Kbd.Content>Tab</Kbd.Content></Kbd><span>then</span><Kbd><Kbd.Content>Enter</Kbd.Content></Kbd>
                         </div>
                     </Demo>
-                    <Demo title="Tabs">
+                    <Demo title="Tabs" code={'<Tabs><Tabs.ListContainer><Tabs.List><Tabs.Tab id>…<Tabs.Indicator/></Tabs.Tab></Tabs.List></Tabs.ListContainer><Tabs.Panel id/></Tabs>'}>
                         <Tabs defaultSelectedKey="one">
                             <Tabs.ListContainer>
                                 <Tabs.List aria-label="Demo tabs">
@@ -631,28 +697,27 @@ export default function ComponentsShowcase() {
                                     <Tabs.Tab id="two">Details<Tabs.Indicator /></Tabs.Tab>
                                 </Tabs.List>
                             </Tabs.ListContainer>
-                            <Tabs.Panel id="one"><p className="cmp-sub" style={{ margin: ".75rem 0 0" }}>Overview content.</p></Tabs.Panel>
-                            <Tabs.Panel id="two"><p className="cmp-sub" style={{ margin: ".75rem 0 0" }}>Details content.</p></Tabs.Panel>
+                            <Tabs.Panel id="one"><p className="cmp-note">Overview content.</p></Tabs.Panel>
+                            <Tabs.Panel id="two"><p className="cmp-note">Details content.</p></Tabs.Panel>
                         </Tabs>
                     </Demo>
-                    <Demo title="Switch & progress">
-                        <div className="cmp-stack">
-                            <Switch isSelected={on} onChange={setOn}>
-                                <Switch.Control><Switch.Thumb /></Switch.Control>
-                                <Switch.Content><Label>Sound effects</Label></Switch.Content>
-                            </Switch>
-                            <ProgressBar aria-label="Progress" value={64}><Label>Lesson progress</Label><ProgressBar.Output /><ProgressBar.Track><ProgressBar.Fill /></ProgressBar.Track></ProgressBar>
-                        </div>
+                    <Demo title="Filter tabs (FilterTabs)" code={'<FilterTabs aria-label="Period" items={[{ id, label }]} selectedKey={range} onSelectionChange={setRange} size="md | sm" variant="primary | secondary" fullWidth />'}>
+                        <FilterTabsDemo />
+                        <p className="cmp-note">HeroUI Tabs as a single-choice filter (period, test mode, chart metric) — no panels; the selection filters content elsewhere. The list scrolls sideways on narrow screens and keeps the selected tab in view. Use <code>sm</code> in card headers, <code>secondary</code> for a quieter underline inside a card.</p>
                     </Demo>
-                    <Demo title="Text field" code={'<TextField><Label/><Input/></TextField>'}>
-                        <TextField>
-                            <Label>Nickname</Label>
-                            <Input placeholder="Your nickname" />
-                        </TextField>
+                    <Demo title="Progress tones (KeyProgress)" code={'<KeyProgress label="Accuracy" value={60} tone="accent | success | warning | danger" showLabel />'}>
+                        <KeyProgressDemo />
                     </Demo>
-                    <Demo title="Avatar, separator, skeleton">
+                    <Demo title="Switch" code={'<Switch isSelected onChange><Switch.Control><Switch.Thumb/></Switch.Control><Switch.Content><Label/></Switch.Content></Switch>'}>
+                        <Switch isSelected={on} onChange={setOn}>
+                            <Switch.Control><Switch.Thumb /></Switch.Control>
+                            <Switch.Content><Label>Sound effects</Label></Switch.Content>
+                        </Switch>
+                        <p className="cmp-note">Text inputs, selects and file keys live under Forms.</p>
+                    </Demo>
+                    <Demo title="Avatar, separator, skeleton" code={'<Avatar><Avatar.Fallback/></Avatar> <Separator/> <Skeleton className="h-4 w-3/4 rounded"/>'}>
                         <div className="cmp-stack">
-                            <div className="cmp-row"><Avatar><Avatar.Fallback>NT</Avatar.Fallback></Avatar><span className="cmp-sub" style={{ margin: 0 }}>NinjaType</span></div>
+                            <div className="cmp-row"><Avatar><Avatar.Fallback>NT</Avatar.Fallback></Avatar><span className="cmp-text">NinjaType</span></div>
                             <Separator />
                             <Skeleton className="h-4 w-3/4 rounded" /><Skeleton className="h-4 w-1/2 rounded" />
                         </div>
@@ -661,15 +726,19 @@ export default function ComponentsShowcase() {
                         <div className="cmp-tokens">
                             {TOKENS.map(t => <div className="cmp-token" key={t}><i style={{ background: `var(${t})` }} />{t}</div>)}
                         </div>
-                        <div className="cmp-swatches" style={{ marginTop: ".75rem" }}>
-                            <ColorSwatch color="#888" size="sm" /> <span className="cmp-sub" style={{ margin: 0 }}>ColorSwatch is used by the navbar theme picker.</span>
+                        <div className="cmp-swatches">
+                            <ColorSwatch color="#888" size="sm" /> <span className="cmp-text">ColorSwatch is used by the navbar theme picker.</span>
                         </div>
                     </Demo>
                 </div>
             </Section>
 
-            {/* 5. Page layouts */}
-            <Section id="layouts" title="Page layouts" text="Four layouts cover most pages. Content is centred at max 960px with 3rem between sections; headers and footers come from the shared Header/Footer.">
+            {/* Page layouts */}
+            <Section id="layouts" title="Page layouts" text="Every page starts with a PageHeader, then one of four layouts. Content is centred at max 960px with 3rem between sections; headers and footers come from the shared Header/Footer.">
+                <Demo wide title="Page header (PageHeader)" code={'<PageHeader eyebrow={…} title="Learn touch typing" lede="…" actions={<KeyLink variant="primary"/>} aside={…} size="lg | md" />'}>
+                    <PageHeaderDemo />
+                    <p className="cmp-note">Every page opens with PageHeader: one bold accent H1 (the /training/ and /multiplayer-typing-race/ style), an optional eyebrow, a quiet lede, actions and an aside that stacks on mobile. Use size="md" for compact in-app states. Don't hand-style page H1s.</p>
+                </Demo>
                 <div className="cmp-layouts">
                     <Wire title="Tool page" used="/, /learn/, /multiplayer-typing-race/" note="Full-width workspace; help is a floating HelpTrigger.">
                         <div>Header · primary nav</div><div className="fill">Workspace (typing area, toolbar)</div><div>Results / history</div><div>Footer</div>
@@ -694,5 +763,19 @@ export default function ComponentsShowcase() {
             </div>
         </div>
         </SelectionContext.Provider>
+    );
+}
+
+function FilterTabsDemo() {
+    const [range, setRange] = useState("7d");
+    const [metric, setMetric] = useState("wpm");
+    return (
+        <div className="cmp-stack">
+            <FilterTabs aria-label="Demo period" items={[{ id: "24h", label: "24h" }, { id: "7d", label: "7 days" }, { id: "30d", label: "30 days" }, { id: "all", label: "All time" }]} selectedKey={range} onSelectionChange={setRange} />
+            <div className="cmp-row">
+                <FilterTabs size="sm" aria-label="Demo metric" items={[{ id: "wpm", label: "Speed" }, { id: "accuracy", label: "Accuracy" }]} selectedKey={metric} onSelectionChange={setMetric} />
+                <FilterTabs size="sm" variant="secondary" aria-label="Demo metric (secondary)" items={[{ id: "wpm", label: "Speed" }, { id: "accuracy", label: "Accuracy" }]} selectedKey={metric} onSelectionChange={setMetric} />
+            </div>
+        </div>
     );
 }

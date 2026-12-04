@@ -15,14 +15,14 @@ export const ENTITLEMENTS: Record<string, { surface: GateSurface; needs: Need }>
 };
 
 export const FEATURES = {
-    advancedStats: { enabled: false, free: false, pro: true },
-    historyDepth: { enabled: false, free: 28, pro: null },
-    historyExport: { enabled: false, free: false, pro: true },
-    materialCapacity: { enabled: false, free: 3, pro: 500, legacy: 20 },
-    materialLibrary: { enabled: false, free: false, pro: true },
-    strictModes: { enabled: false, free: false, pro: true },
-    themes: { enabled: false, free: 3, pro: null },
-    resultCard: { enabled: false, free: false, pro: true },
+    advancedStats: { enabled: true, free: false, pro: true },
+    historyDepth: { enabled: true, free: 14, pro: null },
+    historyExport: { enabled: true, free: false, pro: true },
+    materialCapacity: { enabled: true, free: 3, pro: 500, legacy: 20 },
+    materialLibrary: { enabled: true, free: false, pro: true },
+    strictModes: { enabled: true, free: false, pro: true },
+    themes: { enabled: true, free: 3, pro: null },
+    resultCard: { enabled: true, free: false, pro: true },
 } as const satisfies Record<string, { enabled: boolean; free: boolean | number | null; pro: boolean | number | null; legacy?: number }>;
 
 export type ProFeature = keyof typeof FEATURES;

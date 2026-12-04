@@ -4,9 +4,10 @@ import type { Key } from "react-aria-components";
 import { ChevronDown, ChevronsDownUp, ChevronsUpDown, CircleQuestionMark } from "lucide-react";
 import KeyButton from "./KeyButton";
 import { Hint } from "./InfoTip";
+import TextLink from "./TextLink";
 import "@/styles/ui.css";
 
-export interface FaqEntry { question: string; answer: string; }
+export interface FaqEntry { question: string; answer: string; /** Optional "Read the guide" link shown under the answer. */ guideHref?: string; }
 
 /**
  * Same vocabulary as KeyButton/Notice:
@@ -26,14 +27,16 @@ interface FaqListProps {
     /** Controlled expansion (used by FaqSection's expand-all toggle). */
     expandedKeys?: Set<Key>;
     onExpandedChange?: (keys: Set<Key>) => void;
+    /** Link text for entries with `guideHref` (pass the locale string). */
+    guideLabel?: string;
 }
 
 /** FAQ accordion (HeroUI Accordion). Several answers can be open at once. */
-export function FaqList({ faqs, variant = "secondary", numbered, openFirst, expandedKeys, onExpandedChange }: FaqListProps) {
+export function FaqList({ faqs, variant = "secondary", numbered, openFirst, expandedKeys, onExpandedChange, guideLabel = "Read the guide" }: FaqListProps) {
     const controlled = expandedKeys ? { expandedKeys, onExpandedChange } : { defaultExpandedKeys: openFirst && faqs.length ? ["0"] : [] };
     return (
         <Accordion variant={variant === "primary" || variant === "secondary" ? "surface" : "default"} hideSeparator={variant === "outline"} allowsMultipleExpanded className={`faq-list faq-list--${variant}`} {...controlled}>
-            {faqs.map(({ question, answer }, i) => (
+            {faqs.map(({ question, answer, guideHref }, i) => (
                 <Accordion.Item key={question} id={String(i)}>
                     <Accordion.Heading>
                         <Accordion.Trigger>
@@ -42,7 +45,7 @@ export function FaqList({ faqs, variant = "secondary", numbered, openFirst, expa
                             <Accordion.Indicator><ChevronDown /></Accordion.Indicator>
                         </Accordion.Trigger>
                     </Accordion.Heading>
-                    <Accordion.Panel><Accordion.Body>{answer}</Accordion.Body></Accordion.Panel>
+                    <Accordion.Panel><Accordion.Body>{answer}{guideHref && <p className="faq-list__guide"><TextLink size="sm" href={guideHref} aria-label={`${guideLabel}: ${question}`} showAnchorIcon>{guideLabel}</TextLink></p>}</Accordion.Body></Accordion.Panel>
                 </Accordion.Item>
             ))}
         </Accordion>

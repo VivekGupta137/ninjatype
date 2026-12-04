@@ -37,6 +37,8 @@ export type TypingSession = {
     strictFailure?: StrictFailure;
     /** Advanced stats (rhythm, burst/sustained, errors, fingers, key pairs); fields may be absent on older sessions. */
     advanced?: SessionAdvanced;
+    /** Book passage credit (Passages mode). */
+    passage?: { book: string; author: string; year?: number; source?: string };
     /** Exact solo test settings; older history remains readable without them. */
     practiceSettings?: PracticeSettings;
     /** Legacy challenge credit, retained only to preserve previously earned streak dates. */

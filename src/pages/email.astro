@@ -2,6 +2,7 @@
 import Footer from "@/components/Footer";
 import Header from "@/components/Header.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/ui/PageHeader";
 import EmailPanel from "@/components/email/EmailPanel";
 import "../styles/email.css";
 
@@ -17,10 +18,7 @@ const canonicalURL = new URL("/email/", Astro.site || Astro.url.origin).href;
     <div id="body-container">
         <Header informationPage />
         <main id="main-content" class="em-page">
-            <section>
-                <h1>Email</h1>
-                <p class="em-lede">Send or schedule transactional email from a ninjatype.com address. Add several emails to send them as one bulk run.</p>
-            </section>
+            <PageHeader title="Email" lede="Send or schedule transactional email from a ninjatype.com address. Add several emails to send them as one bulk run." />
             <EmailPanel client:only="react" />
         </main>
         <Footer />

@@ -1,4 +1,5 @@
-import { Chip, Tooltip } from "@heroui/react";
+import { Chip } from "@heroui/react";
+import { Hint } from "@/components/ui/InfoTip";
 import { useEffect, useMemo, useState } from "react";
 
 type CounterConfig = {
@@ -96,17 +97,12 @@ const LiveUserCounter = () => {
     const liveUsers = useMemo(() => now ? getLiveUserCount(now) : null, [now]);
 
     return (
-        <Tooltip delay={0}>
-            <Tooltip.Trigger>
-                <Chip color="success">
-                    <span className="live-user-dot" aria-hidden="true" />
-                    <Chip.Label>{liveUsers?.toLocaleString() ?? "…"} Online</Chip.Label>
-                </Chip>
-            </Tooltip.Trigger>
-            <Tooltip.Content>
-                <p>current concurrent active users</p>
-            </Tooltip.Content>
-        </Tooltip>
+        <Hint text="Current concurrent active users" delay={0}>
+            <Chip color="success">
+                <span className="live-user-dot" aria-hidden="true" />
+                <Chip.Label>{liveUsers?.toLocaleString() ?? "…"} Online</Chip.Label>
+            </Chip>
+        </Hint>
     );
 };
 

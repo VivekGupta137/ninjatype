@@ -1,4 +1,4 @@
-import { Chip } from "@heroui/react";
+import { Card, Chip } from "@heroui/react";
 import { useStore } from "@nanostores/react";
 import { $learnProgress } from "@/store/learn";
 import { $account } from "@/store/account";
@@ -23,7 +23,7 @@ const FingerCard = ({ finger, number, recommended, locale = 'en' }: FingerCardPr
     const started = progress.currentLevel > 1 || current.bestWPM > 0 || current.bestAccuracy > 0;
 
     return (
-        <a href={fingerHrefFor(locale, finger)} className="learn-lesson-card" data-recommended={recommended}>
+        <a href={fingerHrefFor(locale, finger)} className="card-link learn-lesson-link"><Card variant={recommended ? "secondary" : "default"} className="learn-lesson-card" data-recommended={recommended}>
             <div className="learn-lesson-top"><span className="learn-lesson-number">0{number}</span><Chip size="sm" variant="soft" color={progress.completed ? 'success' : recommended ? 'accent' : 'default'}><Chip.Label>{progress.completed ? <><Check size={12} />{tr(locale, 'Completed', 'Abgeschlossen')}</> : recommended ? tr(locale, 'Up next', 'Als Nächstes') : started ? tr(locale, 'In progress', 'In Arbeit') : tr(locale, 'Ready when you are', 'Bereit, wenn du es bist')}</Chip.Label></Chip></div>
             <div className="learn-home-keys" aria-label={tr(locale, "Home keys", "Grundstellungstasten")}>{details[finger].homeKeys.map(key => <kbd className="analytics-key" key={key}>{key}</kbd>)}</div>
             <h3>{fingerHeadingFor(locale, finger)}</h3>
@@ -33,7 +33,7 @@ const FingerCard = ({ finger, number, recommended, locale = 'en' }: FingerCardPr
                 <div><span className="learn-best-stats"><strong>{current.stars} / {LEVEL_STAR_TARGET}</strong> {tr(locale, "stars this level", "Sterne auf diesem Level")}</span><StarDisplay stars={current.stars} tier={getStarTier(current.stars)} size={11} /><span>{progress.completed ? tr(locale, 'All levels mastered', 'Alle Level gemeistert') : tr(locale, 'Unlock with 95% accuracy', 'Mit 95 % Genauigkeit freischalten')}</span></div>
                 <ArrowUpRight size={17} />
             </div>
-        </a>
+        </Card></a>
     );
 };
 

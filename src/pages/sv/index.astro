@@ -1,5 +1,10 @@
 ---
 import LocaleLayout from "@/layouts/LocaleLayout.astro";
+import PageHeader from "@/components/ui/PageHeader";
+import KeyLink from "@/components/ui/KeyLink";
+import TextLink from "@/components/ui/TextLink";
+import { Card, Chip } from "@heroui/react";
+import { ArrowUpRight } from "lucide-react";
 
 const title = "Tangentbordsträning & skrivhastighetstest — NinjaType";
 const description =
@@ -7,49 +12,49 @@ const description =
 ---
 
 <LocaleLayout locale="sv" title={title} description={description}>
-    <section class="sv-hero">
-        <div>
-            <h1>
-                <span class="sv-kicker">SKRIVHASTIGHETSTEST · TANGENTBORDSTRÄNING · UTAN KONTO</span>
-                Skriva snabbare.<br />Utan att titta ner.
-            </h1>
-            <p class="sv-lede">
-                NinjaType är ett minimalistiskt skrivhastighetstest med lektioner per finger, Ghost Race och
-                tävlingar med kompisar. Mät ord per minut och träffsäkerhet — gratis, direkt i webbläsaren.
-                Och för skolan: tangentbordsträning med övningar som passar både barn och vuxna.
-            </p>
-            <div class="sv-actions">
-                <a class="sv-primary" href="/sv/skrivhastighetstest/">Starta skrivhastighetstestet<span aria-hidden="true">↗</span></a>
-                <a class="sv-text-link" href="/sv/tangentbordstraning/">Tangentbordsträning →</a>
+    <section class="locale-hero">
+        <PageHeader eyebrow="SKRIVHASTIGHETSTEST · TANGENTBORDSTRÄNING · UTAN KONTO" title="Skriva snabbare. Utan att titta ner.">
+            <Fragment slot="lede">
+                <p>NinjaType är ett minimalistiskt skrivhastighetstest med lektioner per finger, Ghost Race och tävlingar med kompisar. Mät ord per minut och träffsäkerhet — gratis, direkt i webbläsaren. Och för skolan: tangentbordsträning med övningar som passar både barn och vuxna.</p>
+                <p class="locale-note">Övningen är på svenska — med svensk ordbok och svenska lektioner.</p>
+            </Fragment>
+            <Fragment slot="actions">
+                <KeyLink variant="primary" size="lg" href="/sv/skrivhastighetstest/">Starta skrivhastighetstestet<ArrowUpRight size={16} aria-hidden="true" /></KeyLink>
+                <TextLink variant="text" href="/sv/tangentbordstraning/">Tangentbordsträning →</TextLink>
+            </Fragment>
+            <div slot="aside" class="locale-passage" aria-label="Dekorativt skrivexempel">
+                <small>TIME / WORDS / QUOTES</small>
+                <p><span>skriva snabbare</span> <mark>börjar smått</mark><br />tio fingrar, ett rytm</p>
+                <small>Illustration · ditt riktiga test startar på övningssidan.</small>
             </div>
-            <p class="sv-note">Övningen är på svenska — med svensk ordbok och svenska lektioner.</p>
-        </div>
-        <div class="sv-passage" aria-label="Dekorativt skrivexempel">
-            <small>TIME / WORDS / QUOTES</small>
-            <p><span>skriva snabbare</span> <mark>börjar smått</mark><br />tio fingrar, ett rytm</p>
-            <small>Illustration · ditt riktiga test startar på övningssidan.</small>
-        </div>
+        </PageHeader>
     </section>
 
     <section class="sv-grid">
-        <article>
-            <span>01 / MÄTA</span>
-            <h2><a href="/sv/skrivhastighetstest/">Skrivhastighetstest</a></h2>
-            <p>Mät i stället för att gissa: tids- eller ordläge, en minut räcker för ett första tillförlitligt värde. Ord per minut och träffsäkerhet förklarat.</p>
-            <b><a href="/sv/skrivhastighetstest/">Så fungerar testet →</a></b>
-        </article>
-        <article>
-            <span>02 / TRÄNA</span>
-            <h2><a href="/sv/tangentbordstraning/">Tangentbordsträning</a></h2>
-            <p>Fingersättning steg för steg: grundställning, lektioner per fingergrupp, skriva utan att titta på tangenterna — för nybörjare, barn och vuxna.</p>
-            <b><a href="/sv/tangentbordstraning/">Övningarna och lektionerna →</a></b>
-        </article>
-        <article>
-            <span>03 / JÄMFÖRA</span>
-            <h2><a href="/sv/lp/monkeytype-alternative/">Alternativ i jämförelse</a></h2>
-            <p>Ärliga jämförelser med kända skrivsidor som Monkeytype, 10FastFingers och TypingClub — utan säljsnack.</p>
-            <b><a href="/sv/lp/monkeytype-alternative/">Läs jämförelserna →</a></b>
-        </article>
+        <Card className="sv-card">
+            <Card.Header>
+                <Chip size="sm" variant="soft" color="accent">01 / MÄTA</Chip>
+                <h2 class="card__title sv-card-title"><TextLink variant="text" href="/sv/skrivhastighetstest/">Skrivhastighetstest</TextLink></h2>
+            </Card.Header>
+            <Card.Content><Card.Description>Mät i stället för att gissa: tids- eller ordläge, en minut räcker för ett första tillförlitligt värde. Ord per minut och träffsäkerhet förklarat.</Card.Description></Card.Content>
+            <Card.Footer><TextLink href="/sv/skrivhastighetstest/">Så fungerar testet →</TextLink></Card.Footer>
+        </Card>
+        <Card className="sv-card">
+            <Card.Header>
+                <Chip size="sm" variant="soft" color="accent">02 / TRÄNA</Chip>
+                <h2 class="card__title sv-card-title"><TextLink variant="text" href="/sv/tangentbordstraning/">Tangentbordsträning</TextLink></h2>
+            </Card.Header>
+            <Card.Content><Card.Description>Fingersättning steg för steg: grundställning, lektioner per fingergrupp, skriva utan att titta på tangenterna — för nybörjare, barn och vuxna.</Card.Description></Card.Content>
+            <Card.Footer><TextLink href="/sv/tangentbordstraning/">Övningarna och lektionerna →</TextLink></Card.Footer>
+        </Card>
+        <Card className="sv-card">
+            <Card.Header>
+                <Chip size="sm" variant="soft" color="accent">03 / JÄMFÖRA</Chip>
+                <h2 class="card__title sv-card-title"><TextLink variant="text" href="/sv/lp/monkeytype-alternative/">Alternativ i jämförelse</TextLink></h2>
+            </Card.Header>
+            <Card.Content><Card.Description>Ärliga jämförelser med kända skrivsidor som Monkeytype, 10FastFingers och TypingClub — utan säljsnack.</Card.Description></Card.Content>
+            <Card.Footer><TextLink href="/sv/lp/monkeytype-alternative/">Läs jämförelserna →</TextLink></Card.Footer>
+        </Card>
     </section>
 
     <section class="sv-guides">
@@ -63,93 +68,11 @@ const description =
             vecka för vecka. Hur du följer dem — och vilka övningar som verkligen hjälper — står i de svenska
             guiderna.
         </p>
-        <a class="sv-primary" href="/sv/blog/">Läs de svenska guiderna<span aria-hidden="true">↗</span></a>
+        <KeyLink variant="primary" size="lg" href="/sv/blog/">Läs de svenska guiderna<ArrowUpRight size={16} aria-hidden="true" /></KeyLink>
     </section>
 </LocaleLayout>
 
 <style>
-    .sv-hero {
-        max-width: 1100px;
-        margin-inline: auto;
-        padding: 96px 24px 56px;
-        display: grid;
-        grid-template-columns: 1.2fr 1fr;
-        gap: 60px;
-        align-items: center;
-    }
-    .sv-kicker {
-        display: block;
-        font-weight: 400;
-        line-height: 1.5;
-        letter-spacing: 0.16em;
-        text-transform: none;
-        font-size: 11px;
-        letter-spacing: 0.16em;
-        color: var(--muted);
-        margin-bottom: 18px;
-    }
-    .sv-hero h1 {
-        font-family: ui-monospace, monospace;
-        font-size: clamp(38px, 5.4vw, 68px);
-        line-height: 1.05;
-        letter-spacing: -0.06em;
-    }
-    .sv-lede {
-        margin-top: 22px;
-        max-width: 58ch;
-        color: var(--muted);
-        font-size: 17px;
-        line-height: 1.6;
-    }
-    .sv-actions {
-        margin-top: 30px;
-        display: flex;
-        gap: 26px;
-        align-items: center;
-        flex-wrap: wrap;
-    }
-    .sv-primary {
-        background: var(--accent);
-        color: var(--accent-foreground);
-        padding: 14px 22px;
-        border-radius: 10px;
-        font-weight: 600;
-        text-decoration: none;
-        font-size: 15px;
-        display: inline-flex;
-        gap: 8px;
-    }
-    .sv-text-link {
-        color: var(--foreground);
-        text-decoration: none;
-        border-bottom: 1px solid var(--accent);
-    }
-    .sv-note {
-        margin-top: 18px;
-        font-size: 13px;
-        color: var(--muted);
-    }
-    .sv-passage {
-        border-block: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
-        padding: 34px 0;
-    }
-    .sv-passage small {
-        display: block;
-        font-size: 10px;
-        letter-spacing: 0.14em;
-        color: var(--muted);
-    }
-    .sv-passage p {
-        font-family: ui-monospace, monospace;
-        font-size: clamp(20px, 2.6vw, 30px);
-        line-height: 1.7;
-        margin-block: 24px;
-        letter-spacing: -0.03em;
-    }
-    .sv-passage mark {
-        color: var(--accent);
-        background: none;
-    }
     .sv-grid {
         max-width: 1100px;
         margin-inline: auto;
@@ -157,38 +80,6 @@ const description =
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 26px;
-    }
-    .sv-grid article {
-        border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
-        border-radius: 10px;
-        padding: 26px;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        background: var(--surface);
-    }
-    .sv-grid article > span {
-        font-size: 10px;
-        letter-spacing: 0.14em;
-        color: var(--accent);
-    }
-    .sv-grid h2 {
-        font-size: 20px;
-    }
-    .sv-grid h2 a,
-    .sv-grid b a {
-        color: var(--foreground);
-        text-decoration: none;
-    }
-    .sv-grid p {
-        color: var(--muted);
-        font-size: 14px;
-        line-height: 1.6;
-        flex: 1;
-    }
-    .sv-grid b a {
-        font-size: 13px;
-        color: var(--accent);
     }
     .sv-guides {
         max-width: 1100px;
@@ -209,13 +100,25 @@ const description =
         font-size: 15px;
     }
     @media (max-width: 900px) {
-        .sv-hero {
-            grid-template-columns: 1fr;
-            padding-top: 56px;
-        }
         .sv-grid,
-        .sv-guides {
+    .sv-guides {
             grid-template-columns: 1fr;
         }
+    }
+    .sv-card-title {
+        opacity: 1;
+        font-size: 1.25rem;
+        line-height: 1.3;
+        margin-block: .5rem 0;
+    }
+    .sv-guides > * {
+        min-width: 0;
+    }
+    .sv-guides :global(.key-btn) {
+        max-width: 100%;
+        height: auto;
+        min-height: 2.75rem;
+        white-space: normal;
+        text-align: center;
     }
 </style>

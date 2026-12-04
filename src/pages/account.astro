@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import AccountPanel from "@/components/account/AccountPanel";
+import PageHeader from "@/components/ui/PageHeader";
 import TextLink from "@/components/ui/TextLink";
 import "../styles/account.css";
 import { Chip } from "@heroui/react";
@@ -19,11 +20,12 @@ const canonicalURL = new URL("/account/", Astro.site || Astro.url.origin).href;
     <div id="body-container">
         <Header informationPage />
         <main id="main-content" class="acct-page">
-            <section class="acct-hero">
-                <Chip size="sm" variant="soft">Optional · free typing stays free</Chip>
-                <h1>Your NinjaType account</h1>
-                <p class="acct-lede">Sign in to sync your practice across devices and manage Pro. Typing tests, lessons and races never need an account.</p>
-            </section>
+            <PageHeader
+                title="Your NinjaType account"
+                lede="Sign in to sync your practice across devices and manage Pro. Typing tests, lessons and races never need an account."
+            >
+                <Fragment slot="eyebrow"><Chip size="sm" variant="soft">Optional · free typing stays free</Chip></Fragment>
+            </PageHeader>
             <AccountPanel client:only="react" />
             <section class="acct-contact" aria-labelledby="acct-contact-title">
                 <h2 id="acct-contact-title">Facing issues?</h2>

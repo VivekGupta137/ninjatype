@@ -1,5 +1,5 @@
 import { Check, Flag, Trophy } from 'lucide-react';
-import { Tooltip } from '@heroui/react';
+import { ProgressBar, Tooltip } from '@heroui/react';
 import type { CSSProperties } from 'react';
 import type { Standing } from '@/lib/multiplayer/standings';
 import Avatar from './Avatar';
@@ -33,7 +33,7 @@ export default function RaceLeaderboard({ players, selfId, finished, track = fal
                     <Avatar username={player.nickname} settings={player.avatar} />
                     <div className="multiplayer-leaderboard-runner">
                         <div className="multiplayer-leaderboard-player"><span title={player.nickname}>{player.nickname}</span>{you && <small>{tr(locale, 'you', 'du')}</small>}{complete && <Check className="multiplayer-leaderboard-complete" size={12} aria-label={tr(locale, 'Passage complete', 'Text fertig')} />}</div>
-                        <div className="multiplayer-leaderboard-progress" role="progressbar" aria-label={`${player.nickname} ${tr(locale, 'completion', 'Fortschritt')}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={player.completion ?? undefined} aria-valuetext={player.completion === null ? tr(locale, 'No score available', 'Kein Ergebnis verfügbar') : `${player.completion}% ${tr(locale, 'complete', 'fertig')}`}><span style={{ width: `${player.completion ?? 0}%` }} /></div>
+                        <ProgressBar className="multiplayer-leaderboard-progress" aria-label={`${player.nickname} ${tr(locale, 'completion', 'Fortschritt')}`} aria-valuetext={player.completion === null ? tr(locale, 'No score available', 'Kein Ergebnis verfügbar') : `${player.completion}% ${tr(locale, 'complete', 'fertig')}`} minValue={0} maxValue={100} value={player.completion ?? 0}><ProgressBar.Track><ProgressBar.Fill /></ProgressBar.Track></ProgressBar>
                     </div>
                     <div className="multiplayer-leaderboard-score"><strong className="multiplayer-leaderboard-wpm">{player.wpm ?? '—'}<small> {tr(locale, 'WPM', 'WPM')}</small></strong><span className="multiplayer-leaderboard-completion">{player.completion === null ? '—' : `${player.completion}%`}</span></div>
                 </li>;

@@ -1,11 +1,13 @@
+import { PasswordField } from "@/components/ui/Fields";
 import { useCallback, useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import { useStore } from "@nanostores/react";
-import { Alert, Chip, Description, FieldError, Input, Label, Modal, Switch, TextField, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { Checkbox, Chip, Description, FieldError, Input, Label, Modal, Switch, TextField, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { ArrowLeft, ArrowRight, Check, CircleCheck, Eye, EyeOff, Hourglass, Link as LinkIcon, LoaderCircle, Lock, LogOut, ShieldCheck } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
 import { useAuthConfig, useCaptcha } from "@/components/account/SignupCaptcha";
 import { CheckInbox } from "@/components/account/EmailFlows";
 import TextLink from "@/components/ui/TextLink";
+import Notice from "@/components/ui/Notice";
 import { formatAdPrice, termById, type OrderKind, type TermId } from "@/lib/adPlans";
 import { EMPTY_DETAILS, MAX_BRAND, MAX_DESCRIPTION, httpsUrl, validateDetails, type AdvertiserDetails, type DetailsErrors } from "@/lib/advertiserForm";
 import { FieldError as ServerFieldError, MIN_PASSWORD, orderCheckoutUrl, confirmOrderPayment, enableAdvertiserFeatures, EmailNotVerifiedError, fetchOrders, saveOrder, submitOrder, signIn, signOut, signUp, validateCredentials, type AdvertiserRecord } from "@/lib/accountApi";
@@ -67,28 +69,9 @@ function SponsorPreview({ details, kind = "sponsorship" }: { details: Advertiser
     );
 }
 
-function PasswordInput({ value, onChange, autoComplete, hint }: { value: string; onChange: (v: string) => void; autoComplete: string; hint?: string }) {
-    const [show, setShow] = useState(false);
-    return (
-        <TextField name="password" type={show ? "text" : "password"} autoComplete={autoComplete} value={value} onChange={onChange} isRequired>
-            <Label>Password</Label>
-            <div className="acct-pw">
-                <Input placeholder={`At least ${MIN_PASSWORD} characters`} />
-                <button type="button" className="acct-pw-toggle" aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} onClick={() => setShow(!show)}>
-                    {show ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
-                </button>
-            </div>
-            {hint && <Description>{hint}</Description>}
-        </TextField>
-    );
-}
-
 function ErrorAlert({ message }: { message: string }) {
     return (
-        <Alert status="danger" role="alert">
-            <Alert.Indicator />
-            <Alert.Content><Alert.Title>Something went wrong</Alert.Title><Alert.Description>{message}</Alert.Description></Alert.Content>
-        </Alert>
+        <Notice tone="danger" role="alert" title="Something went wrong">{message}</Notice>
     );
 }
 
@@ -172,13 +155,13 @@ function AccountStep({ signedInEmail }: { signedInEmail?: string }) {
                 <Label>Email</Label>
                 <Input placeholder="you@company.com" spellCheck={false} />
             </TextField>
-            <PasswordInput value={password} onChange={setPassword} autoComplete={up ? "new-password" : "current-password"} hint={up ? (emailOn ? `Use ${MIN_PASSWORD}+ characters. We'll email you a link to confirm your address.` : `Use ${MIN_PASSWORD}+ characters. There is no password reset yet, so keep it somewhere safe.`) : undefined} />
+            <PasswordField isRequired placeholder={`At least ${MIN_PASSWORD} characters`} value={password} onChange={setPassword} autoComplete={up ? "new-password" : "current-password"} description={up ? (emailOn ? `Use ${MIN_PASSWORD}+ characters. We'll email you a link to confirm your address.` : `Use ${MIN_PASSWORD}+ characters. There is no password reset yet, so keep it somewhere safe.`) : undefined} />
             {!up && emailOn && <p className="acct-note"><TextLink variant="muted" size="sm" href="/account/?mode=reset">Forgot password?</TextLink></p>}
         </>}
-        <label className="adv-wiz-consent">
-            <input type="checkbox" name="advertiserAccess" checked={accepted} onChange={event => setAccepted(event.currentTarget.checked)} required disabled={busy} />
-            <span>I agree to enable advertiser features on my NinjaType account.</span>
-        </label>
+        <Checkbox className="adv-wiz-consent" name="advertiserAccess" isSelected={accepted} onChange={setAccepted} isRequired isDisabled={busy}>
+            <Checkbox.Control><Checkbox.Indicator /></Checkbox.Control>
+            <Checkbox.Content><Label>I agree to enable advertiser features on my NinjaType account.</Label></Checkbox.Content>
+        </Checkbox>
         {captcha.widget}
         {error && <ErrorAlert message={error} />}
         <div className="adv-wiz-actions adv-wiz-actions--end">
@@ -273,13 +256,7 @@ function PaymentStep({ rec, onBack, paymentUnconfirmed, children }: { rec: Adver
                         {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
                     </dl>
                     <SponsorPreview details={rec} kind={rec.kind} />
-                    <Alert status="accent">
-                        <Alert.Indicator />
-                        <Alert.Content>
-                            <Alert.Title>Manual verification before going live</Alert.Title>
-                            <Alert.Description>After payment, edit your private preview and submit it for manual review. Nothing is published automatically.{rec.term ? " Your billing period starts at checkout; your ad will not appear until approved." : " We will review the product and publish an honest, labelled review."}</Alert.Description>
-                        </Alert.Content>
-                    </Alert>
+                    <Notice tone="accent" title="Manual verification before going live">After payment, edit your private preview and submit it for manual review. Nothing is published automatically.{rec.term ? " Your billing period starts at checkout; your ad will not appear until approved." : " We will review the product and publish an honest, labelled review."}</Notice>
                     <p className="adv-wiz-secure"><ShieldCheck size={14} aria-hidden="true" />{rec.checkoutLocked ? "Your order is locked while checkout is open. Contact us if you need to change it." : "Payments are handled by Dodo Payments. We never see your card."}</p>
                 </div>
             </div>
@@ -312,7 +289,7 @@ function PreviewPanel({ rec, onEdit, onSubmitted }: { rec: AdvertiserRecord; onE
         <Chip size="sm" color="warning" variant="soft"><Chip.Label>Preview mode · not public</Chip.Label></Chip>
         <h3 className="adv-wiz-title">Review your details before submitting</h3>
         <p className="acct-note">This is a preview of the details, not a published {rec.kind === "review" ? "blog post" : "advertisement"}. Edit them as needed, then send them to our team for review.</p>
-        {rec.reviewNote && <Alert status="warning"><Alert.Indicator /><Alert.Content><Alert.Title>Changes requested</Alert.Title><Alert.Description>{rec.reviewNote}</Alert.Description></Alert.Content></Alert>}
+        {rec.reviewNote && <Notice tone="warning" title="Changes requested">{rec.reviewNote}</Notice>}
         <SponsorPreview details={rec} kind={rec.kind} />
         <dl className="adv-wiz-review">{([["Brand",rec.brand],["Logo",rec.logoUrl],["Website",rec.websiteUrl],[rec.kind === "review" ? "Product" : "Landing page",rec.landingUrl],["Description",rec.description],["Contact",rec.contactEmail]] as [string,string][]).map(([k,v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         {error && <ErrorAlert message={error} />}
@@ -387,7 +364,7 @@ export default function AdvertiseWizard({ kind, termId, deal, price, paymentId, 
     const effectiveTerm = kind === "review" ? null : rec && (rec.checkoutLocked || rec.status !== "pending_payment") ? rec.term : termId ?? rec?.term ?? "year";
     const overview = <>
         <Stepper step={current} />
-        {phase === "failed" && <Alert status="warning" role="alert"><Alert.Indicator /><Alert.Content><Alert.Title>Payment not confirmed yet</Alert.Title><Alert.Description>If you just paid, do not pay again. Reopen this page shortly or contact us.</Alert.Description></Alert.Content></Alert>}
+        {phase === "failed" && <Notice tone="warning" role="alert" title="Payment not confirmed yet">If you just paid, do not pay again. Reopen this page shortly or contact us.</Notice>}
         <Summary kind={kind} termId={effectiveTerm} price={rec && (current >= 3 || rec.checkoutLocked || rec.status !== "pending_payment" || !termId) ? rec.priceUsd : price} deal={rec && (current >= 3 || rec.checkoutLocked || rec.status !== "pending_payment" || !termId) ? rec.deal : deal} />
     </>;
     if (current === 3 && rec) return <PaymentStep rec={rec} paymentUnconfirmed={phase === "failed"} onBack={() => setStep(2)}>{overview}</PaymentStep>;

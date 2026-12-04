@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Card, Chip } from "@heroui/react";
+import { Card, Chip, Label, ListBox, Select, Skeleton, TextArea, TextField } from "@heroui/react";
 import { Send } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
+import Notice from "@/components/ui/Notice";
 import { teacherApi } from "@/lib/teacher/api";
 import { TEACHER_LIMITS, type FeedbackMessage, type TypingSession } from "@/lib/teacher/types";
 import "@/styles/ui.css";
@@ -54,8 +55,8 @@ export default function FeedbackThread({ linkId, sessions = [], disabled = false
         <Card className="tdt-feedback" aria-labelledby="tdt-feedback-heading">
             <Card.Header><Card.Title id="tdt-feedback-heading">Feedback</Card.Title></Card.Header>
             <Card.Content>
-                {loadError ? <p role="alert" className="tdt-error">{loadError}</p>
-                    : messages === null ? <p className="tdt-note" role="status">Loading feedback…</p>
+                {loadError ? <Notice tone="danger" role="alert">{loadError}</Notice>
+                    : messages === null ? <Skeleton className="tdt-skel" role="status" aria-label="Loading feedback" />
                     : messages.length === 0 ? <p className="tdt-note">No messages yet. Send the first note below.</p>
                     : (
                         <ul className="tdt-thread" ref={listRef} aria-label="Feedback messages">
@@ -68,29 +69,30 @@ export default function FeedbackThread({ linkId, sessions = [], disabled = false
                         </ul>
                     )}
 
-                {disabled ? <p className="tdt-note">This link is paused, so new feedback is turned off.</p> : (
+                {disabled ? <Notice tone="neutral" icon={false}>This link is paused, so new feedback is turned off.</Notice> : (
                     <form className="tdt-composer" onSubmit={e => { e.preventDefault(); void send(); }}>
                         <div className="tdt-templates" role="group" aria-label="Quick templates">
                             {TEMPLATES.map(t => <KeyButton key={t} size="sm" variant="ghost" onPress={() => setBody(t)}>{t}</KeyButton>)}
                         </div>
-                        <label className="tdt-field">
-                            <span>Message</span>
-                            <textarea value={body} onChange={e => setBody(e.target.value)} rows={3} maxLength={TEACHER_LIMITS.feedbackMax} placeholder="Write a note to this student" />
-                        </label>
+                        <TextField className="tdt-field" value={body} onChange={setBody}>
+                            <Label>Message</Label>
+                            <TextArea rows={3} maxLength={TEACHER_LIMITS.feedbackMax} placeholder="Write a note to this student" />
+                        </TextField>
                         <div className="tdt-composer-row">
                             {recent.length > 0 && (
-                                <label className="tdt-field tdt-field--select">
-                                    <span>Attach to a session (optional)</span>
-                                    <select value={sessionId} onChange={e => setSessionId(e.target.value)}>
-                                        <option value="">No session</option>
-                                        {recent.map(s => <option key={s.id} value={s.id}>{sessionLabel(s)}</option>)}
-                                    </select>
-                                </label>
+                                <Select className="tdt-field tdt-field--select" value={sessionId || "__none"} onChange={v => setSessionId(v === "__none" ? "" : String(v ?? ""))}>
+                                    <Label>Attach to a session (optional)</Label>
+                                    <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
+                                    <Select.Popover><ListBox>
+                                        <ListBox.Item id="__none" textValue="No session"><Label>No session</Label></ListBox.Item>
+                                        {recent.map(x => <ListBox.Item id={x.id!} key={x.id} textValue={sessionLabel(x)}><Label>{sessionLabel(x)}</Label></ListBox.Item>)}
+                                    </ListBox></Select.Popover>
+                                </Select>
                             )}
                             <span className="tdt-count" aria-live="polite">{body.length}/{TEACHER_LIMITS.feedbackMax}</span>
                             <KeyButton type="submit" variant="primary" isDisabled={!canSend}><Send size={14} aria-hidden="true" />{sending ? "Sending…" : "Send"}</KeyButton>
                         </div>
-                        {sendError && <p role="alert" className="tdt-error">{sendError}</p>}
+                        {sendError && <Notice tone="danger" role="alert">{sendError}</Notice>}
                     </form>
                 )}
             </Card.Content>

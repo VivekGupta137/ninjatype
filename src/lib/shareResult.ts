@@ -15,6 +15,7 @@ export const CHALLENGES = {
     time: { label: 'Timed typing', href: '/' },
     words: { label: 'Word challenge', href: '/' },
     quotes: { label: 'Quote typing', href: '/' },
+    passages: { label: 'Book passage typing', href: '/' },
     ghost: { label: 'Ghost Race', href: '/ghost-race/' },
     multiplayer: { label: 'Multiplayer race', href: '/multiplayer-typing-race/' },
     learn: { label: 'Touch typing', href: '/learn/' },
@@ -93,7 +94,7 @@ export function encodeShareResult(value: ShareResult): string {
     const result = validateShareResult(value);
     if (!result) throw new Error('This result cannot be shared. Check its fields.');
     const type = result.challenge === 'multiplayer' ? '1' : result.challenge === 'learn' ? '2' : result.challenge !== undefined ? '0' : undefined;
-    const modes = { words: 'w', quotes: 'q', ghost: 'g' } as const;
+    const modes = { words: 'w', quotes: 'q', passages: 'p', ghost: 'g' } as const;
     // Old links can carry a dictionary label instead of its key. Compact it when possible.
     const dictionary = result.dictionary ?? Object.keys(SHARE_DICTIONARIES).find(key =>
         result.detail?.includes(SHARE_DICTIONARIES[key as keyof typeof SHARE_DICTIONARIES].label));
@@ -135,7 +136,7 @@ function decodeCompact(text: string): ShareResult | null {
     if (fields.has('c') && !/^[0-7]$/.test(fields.get('c')!)) return null;
     if (type !== undefined && !['0', '1', '2'].includes(type)) return null;
     const mode = fields.get('m');
-    if (mode !== undefined && (type !== '0' || !['t', 'w', 'q', 'g'].includes(mode))) return null;
+    if (mode !== undefined && (type !== '0' || !['t', 'w', 'q', 'p', 'g'].includes(mode))) return null;
     const speed = fields.get('st');
     if (speed !== undefined && !['raw', 'r', 'correct', 'c'].includes(speed)) return null;
     const theme = fields.get('th');
@@ -154,7 +155,7 @@ function decodeCompact(text: string): ShareResult | null {
         ...(fields.has('sk') ? { streak: Number(fields.get('sk')) } : {}),
         ...(fields.has('c') ? { message: Number(fields.get('c')) } : {}),
         ...(fields.has('a') ? { accuracy: Number(fields.get('a')) } : {}),
-        ...(type !== undefined ? { challenge: type === '1' ? 'multiplayer' : type === '2' ? 'learn' : mode === 'w' ? 'words' : mode === 'q' ? 'quotes' : mode === 'g' ? 'ghost' : 'time' } : {}),
+        ...(type !== undefined ? { challenge: type === '1' ? 'multiplayer' : type === '2' ? 'learn' : mode === 'w' ? 'words' : mode === 'q' ? 'quotes' : mode === 'p' ? 'passages' : mode === 'g' ? 'ghost' : 'time' } : {}),
         speed: speed === 'c' || speed === 'correct' ? 'correct' : 'raw',
         ...(fields.has('dk') ? { dictionary: fields.get('dk') } : {}),
         ...(fields.has('d') ? { duration: Number(fields.get('d')) } : {}),

@@ -17,7 +17,7 @@ const KeyboardToolbar = ({ locale = "en" }: { locale?: LearnLocale }) => {
     const mode = customRun ? (customRun.timeLimit ? "time" : "words") : config?.mode || "time";
     return ( <div id="keyboard-toolbar">
         {mode === "time" && <CountdownToolbar locale={locale} />}
-        {(mode === "words" || mode === "quotes" ) && <WordcountToolbar locale={locale} />}
+        {(mode === "words" || mode === "quotes" || mode === "passages") && <WordcountToolbar locale={locale} />}
     </div> );
 }
  

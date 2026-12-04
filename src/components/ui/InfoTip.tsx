@@ -18,16 +18,19 @@ interface InfoTipProps {
     hrefLabel?: string;
     tone?: OverlayTone;
     variant?: OverlayVariant;
+    /** Round ⓘ key only (card corners, metric labels); `label` becomes its accessible name, e.g. "About average speed". */
+    iconOnly?: boolean;
+    placement?: Placement;
 }
 
 /** Inline help link that opens a mini info alert in a popover. */
-export function InfoTip({ label, title, children, href, hrefLabel = "Learn more →", tone = "accent", variant = "secondary" }: InfoTipProps) {
+export function InfoTip({ label, title, children, href, hrefLabel = "Learn more →", tone = "accent", variant = "secondary", iconOnly = false, placement = "bottom start" }: InfoTipProps) {
     return (
         <Popover>
-            <Popover.Trigger<"button"> render={props => <button {...props} type="button" />} className="info-tip-trigger">
-                <Info size={14} aria-hidden="true" />{label}
+            <Popover.Trigger<"button"> render={props => <button {...props} type="button" aria-label={iconOnly ? label : undefined} />} className={iconOnly ? "info-tip-trigger info-tip-trigger--icon" : "info-tip-trigger"}>
+                <Info size={iconOnly ? 15 : 14} aria-hidden="true" />{!iconOnly && label}
             </Popover.Trigger>
-            <Popover.Content className={overlayClass(variant, tone, "info-tip-popover")} placement="bottom start" offset={10}>
+            <Popover.Content className={overlayClass(variant, tone, "info-tip-popover")} placement={placement} offset={10}>
                 <Popover.Arrow />
                 <Popover.Dialog aria-label={title ?? label}>
                     <Alert status={ALERT_STATUS[tone]}>

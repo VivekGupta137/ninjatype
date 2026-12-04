@@ -46,7 +46,7 @@ export function normalizeHex(value: unknown): string | null {
     return m ? `#${m[1]}${m[1]}${m[2]}${m[2]}${m[3]}${m[3]}` : null;
 }
 
-function luminance(hex: string): number {
+export function luminance(hex: string): number {
     const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
@@ -125,7 +125,18 @@ export function parseImport(text: string): { theme: CustomTheme } | { error: str
     return theme ? { theme } : { error: "The theme needs a name and valid hex colors." };
 }
 
-/** CSS that overrides the base theme. Only validated hex values reach it. */
+/** A custom theme has one palette; its mode follows the background (light backgrounds get HeroUI's light tokens). */
+export const customThemeMode = (colors: Pick<CustomColors, "bg">): "light" | "dark" => (luminance(colors.bg) > 0.4 ? "light" : "dark");
+
+/** CSS that overrides the base theme in either mode. Only validated hex values reach it. */
 export function toCss(t: CustomTheme): string {
-    return `:root{${CUSTOM_COLOR_FIELDS.map(f => `${f.cssVar}:${t.colors[f.key]}`).join(";")}}`;
+    return `:root,:root[data-theme]{${CUSTOM_COLOR_FIELDS.map(f => `${f.cssVar}:${t.colors[f.key]}`).join(";")}}`;
+}
+
+/** Name for a duplicated theme, kept within MAX_NAME. */
+export const copyName = (name: string): string => `${name.slice(0, MAX_NAME - 5)} copy`;
+
+/** True when an editor draft differs from the saved theme it started from (name or any color, case-insensitive hex). */
+export function draftChanged(draft: { name: string; colors: CustomColors }, base: { name: string; colors: CustomColors }): boolean {
+    return draft.name !== base.name || CUSTOM_COLOR_FIELDS.some(f => draft.colors[f.key].toLowerCase() !== base.colors[f.key].toLowerCase());
 }

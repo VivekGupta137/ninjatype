@@ -1,6 +1,7 @@
-import { Chip, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { Chip, ProgressBar, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
+import PageHeader from "@/components/ui/PageHeader";
 import { InfoTip } from "@/components/ui/InfoTip";
 import ShareResultButton from '@/components/share/ShareResultButton';
 import { useEffect, useRef, useState } from "react";
@@ -98,10 +99,12 @@ const FingerPractice = ({ finger, locale = 'en' }: { finger: FingerType; locale?
                 </div>
             </nav>
 
-            <header className="practice-heading">
-                <div><span className="learn-eyebrow">{tr(locale, "finger", "Finger")} 0{lessonIndex + 1} / 04 · {tr(locale, "level", "Level")} {currentLevel} / {FINGER_LEVEL_COUNT}</span><h1>{fingerHeadingFor(locale, finger)}</h1><p>{level.name}. {level.cue}</p></div>
-                <div className="practice-personal-best"><span className="learn-eyebrow">{tr(locale, "this level's best", "Bestwert dieses Levels")}</span>{levelProgress.bestWPM > 0 || levelProgress.bestAccuracy > 0 ? <p><strong>{levelProgress.bestWPM}</strong> wpm <span>·</span> <strong>{levelProgress.bestAccuracy}%</strong> {tr(locale, "accuracy", "Genauigkeit")}</p> : <p>{tr(locale, "A fresh level. Start with a light touch.", "Ein neues Level. Fang mit leichtem Druck an.")}</p>}</div>
-            </header>
+            <PageHeader
+                eyebrow={<>{tr(locale, "finger", "Finger")} 0{lessonIndex + 1} / 04 · {tr(locale, "level", "Level")} {currentLevel} / {FINGER_LEVEL_COUNT}</>}
+                title={fingerHeadingFor(locale, finger)}
+                lede={<>{level.name}. {level.cue}</>}
+                aside={<div className="practice-personal-best"><span className="learn-eyebrow">{tr(locale, "this level's best", "Bestwert dieses Levels")}</span>{levelProgress.bestWPM > 0 || levelProgress.bestAccuracy > 0 ? <p><strong>{levelProgress.bestWPM}</strong> wpm <span>·</span> <strong>{levelProgress.bestAccuracy}%</strong> {tr(locale, "accuracy", "Genauigkeit")}</p> : <p>{tr(locale, "A fresh level. Start with a light touch.", "Ein neues Level. Fang mit leichtem Druck an.")}</p>}</div>}
+            />
 
             <section className="practice-levels" aria-label={tr(locale, "Finger level progress", "Level-Fortschritt")}>
                 <ToggleButtonGroup className="key-group practice-level-path" aria-label={tr(locale, "Choose a level", "Level wählen")} selectionMode="single" disallowEmptySelection selectedKeys={new Set([String(currentLevel)])} onSelectionChange={keys => { const v = Number(Array.from(keys)[0]); if (v && v <= best.currentLevel) chooseLevel(v); }}>
@@ -126,7 +129,7 @@ const FingerPractice = ({ finger, locale = 'en' }: { finger: FingerType; locale?
                     </ToggleButtonGroup>}
                     <div className="practice-live-stats" aria-label={tr(locale, "Session statistics", "Session-Statistik")}><span><strong>{started ? wpm : '—'}</strong> wpm</span><span><strong>{started ? `${accuracy}%` : '—'}</strong> {tr(locale, 'accuracy', 'Genauigkeit')}</span><span><strong>{finishedWords}<span> / {wordCount}</span></strong> {tr(locale, 'words', 'Wörter')}</span></div>
                 </div>
-                <div className="practice-progress" role="progressbar" aria-label={tr(locale, "Words completed", "Wörter abgeschlossen")} aria-valuenow={finishedWords} aria-valuemin={0} aria-valuemax={wordCount}><span style={{ width: `${finishedWords / wordCount * 100}%` }} /></div>
+                <ProgressBar className="practice-progress" size="sm" aria-label={tr(locale, "Words completed", "Wörter abgeschlossen")} minValue={0} maxValue={wordCount} value={finishedWords}><ProgressBar.Track><ProgressBar.Fill /></ProgressBar.Track></ProgressBar>
 
                 <RequireAccount surface="learn" enabled={gateOn && lessonRequiresAccount(currentLevel)} labels={gateLabels(locale)}
                     title={tr(locale, `Unlock Level ${currentLevel}`, `Level ${currentLevel} freischalten`)}

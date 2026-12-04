@@ -236,3 +236,5 @@ a.navbar-profile-pill.navbar-profile-pill { background: var(--star-yellow); colo
 @media (prefers-reduced-motion: reduce) {
     .navbar-primary-links .navbar-tool-link .navbar-icon svg { transition: none; }
 }
+.navbar-theme-mode.key-group { width: 100%; }
+.navbar-theme-mode.key-group .key-btn { flex: 1 1 0; gap: .3rem; padding-inline: .4rem; }

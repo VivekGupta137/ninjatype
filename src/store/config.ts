@@ -14,7 +14,7 @@ const chartBinsValues = CHART_BINS_OPTIONS.map((option) => option.value) as [
 // Zod schema for config validation
 export const configSchema = z.object({
     theme: z.enum(Object.keys(THEME) as [keyof typeof THEME, ...Array<keyof typeof THEME>]),
-    mode: z.enum(["time", "words", "quotes"]),
+    mode: z.enum(["time", "words", "quotes", "passages"]),
     maxWordCount: z.string().regex(/^\d+$/, "Must be a numeric string"),
     countdownTime: z.string().regex(/^\d+(s|m|h)$/, "Must be a time string like '25s'"),
     dictionary: z.enum(Object.keys(WORD_TYPES) as [keyof typeof WORD_TYPES, ...Array<keyof typeof WORD_TYPES>]),

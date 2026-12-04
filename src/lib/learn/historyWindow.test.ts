@@ -14,9 +14,9 @@ describe("visibleWindow", () => {
     test("guests see no past attempts", () => {
         expect(visibleWindow([NOW, NOW - DAY], { tier: "guest", now: NOW, at })).toEqual({ visible: [], lockedCount: 2 });
     });
-    test("free accounts see the last 4 weeks, newest first", () => {
-        const r = visibleWindow([NOW - 29 * DAY, NOW - 27 * DAY, NOW], { tier: "free", now: NOW, at });
-        expect(r.visible).toEqual([NOW, NOW - 27 * DAY]);
+    test("free accounts see the last 2 weeks, newest first", () => {
+        const r = visibleWindow([NOW - 15 * DAY, NOW - 13 * DAY, NOW], { tier: "free", now: NOW, at });
+        expect(r.visible).toEqual([NOW, NOW - 13 * DAY]);
         expect(r.lockedCount).toBe(1);
     });
     test("free accounts are not capped by count", () => {

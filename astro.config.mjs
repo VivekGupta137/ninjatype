@@ -78,7 +78,10 @@ export default defineConfig({
         }),
     ],
     output: "static",
-    prefetch: true,
+    prefetch: {
+        prefetchAll: true,
+        defaultStrategy: "hover",
+    },
 
     markdown: {
         rehypePlugins: [

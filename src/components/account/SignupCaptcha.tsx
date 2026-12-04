@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import KeyButton from "@/components/ui/KeyButton";
 import { fetchAuthConfig, type AuthConfig } from "@/lib/accountApi";
 
 /** Turnstile action per form; must match `CAPTCHA_ACTIONS` in `src/server/account/auth.ts`. */
@@ -96,6 +97,6 @@ export default function SignupCaptcha({ siteKey, attempt, onToken, action = "sig
 
     return <div className="acct-captcha">
         <div ref={box} />
-        {failed && <p className="acct-note" role="alert">The security check could not load. <button type="button" className="acct-captcha-retry" onClick={() => setRetry(n => n + 1)}>Try again</button></p>}
+        {failed && <p className="acct-note" role="alert">The security check could not load. <KeyButton size="sm" variant="ghost" onPress={() => setRetry(n => n + 1)}>Try again</KeyButton></p>}
     </div>;
 }

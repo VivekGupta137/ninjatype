@@ -1,5 +1,6 @@
 import { ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import KeyLink from "@/components/ui/KeyLink";
+import PageHeader from "@/components/ui/PageHeader";
 import TextLink from "@/components/ui/TextLink";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { useState } from "react";
@@ -26,21 +27,21 @@ const FingerSelection = ({ locale = 'en' }: { locale?: LearnLocale }) => {
 
     return (
         <div className="learn-hub">
-            <header className="learn-intro">
-                <div>
-                    <span className="learn-eyebrow">{tr(locale, "a little practice, a lasting skill", "ein wenig Übung, eine bleibende Fähigkeit")}</span>
-                    <h1>{tr(locale, "Learn touch typing.", "Tippen lernen.")}</h1>
-                    <p>{tr(locale, "Learn touch typing, one finger at a time.", "Tippen lernen, ein Finger nach dem anderen.")}<br />{tr(locale, "Level 1 is open to everyone — sign up for a free account anytime to unlock the remaining levels and sync your progress.", "Level 1 steht allen offen – erstelle jederzeit ein kostenloses Konto, um die weiteren Level freizuschalten und deinen Fortschritt zu synchronisieren.")}<br />{tr(locale, "Find your keys. Build a rhythm. Let muscle memory take over.", "Finde deine Tasten. Baue einen Rhythmus auf. Lass den Muskelspeicher übernehmen.")}</p>
-                </div>
-                <div className="learn-progress-summary">
-                    <span className="learn-eyebrow">{tr(locale, "your learning progress", "dein Lernfortschritt")}</span>
-                    <div className="learn-progress-count"><strong>{levelsCompleted}<span> / {fingers.length * FINGER_LEVEL_COUNT}</span></strong><span>{tr(locale, "levels mastered", "Level gemeistert")}</span></div>
-                    <div className="learn-progress-track" role="img" aria-label={`${levelsCompleted} of ${fingers.length * FINGER_LEVEL_COUNT} levels mastered`}>
-                        {fingers.flatMap(finger => progress[finger].levels.map((level, index) => <span key={`${finger}-${index}`} data-completed={level.completed} />))}
+            <PageHeader
+                eyebrow={tr(locale, "a little practice, a lasting skill", "ein wenig Übung, eine bleibende Fähigkeit")}
+                title={tr(locale, "Learn touch typing.", "Tippen lernen.")}
+                lede={<>{tr(locale, "Learn touch typing, one finger at a time.", "Tippen lernen, ein Finger nach dem anderen.")}<br />{tr(locale, "Level 1 is open to everyone — sign up for a free account anytime to unlock the remaining levels and sync your progress.", "Level 1 steht allen offen – erstelle jederzeit ein kostenloses Konto, um die weiteren Level freizuschalten und deinen Fortschritt zu synchronisieren.")}<br />{tr(locale, "Find your keys. Build a rhythm. Let muscle memory take over.", "Finde deine Tasten. Baue einen Rhythmus auf. Lass den Muskelspeicher übernehmen.")}</>}
+                aside={
+                    <div className="learn-progress-summary">
+                        <span className="learn-eyebrow">{tr(locale, "your learning progress", "dein Lernfortschritt")}</span>
+                        <div className="learn-progress-count"><strong>{levelsCompleted}<span> / {fingers.length * FINGER_LEVEL_COUNT}</span></strong><span>{tr(locale, "levels mastered", "Level gemeistert")}</span></div>
+                        <div className="learn-progress-track" role="img" aria-label={`${levelsCompleted} of ${fingers.length * FINGER_LEVEL_COUNT} levels mastered`}>
+                            {fingers.flatMap(finger => progress[finger].levels.map((level, index) => <span key={`${finger}-${index}`} data-completed={level.completed} />))}
+                        </div>
+                        <p>{completed === 4 ? tr(locale, 'TypeNinja unlocked. Keep refining your touch.', 'TypeNinja freigeschaltet. Feinschliff geht weiter.') : tr(locale, 'Small steps. Steadier hands.', 'Kleine Schritte. Sicherere Hände.')}</p>
                     </div>
-                    <p>{completed === 4 ? tr(locale, 'TypeNinja unlocked. Keep refining your touch.', 'TypeNinja freigeschaltet. Feinschliff geht weiter.') : tr(locale, 'Small steps. Steadier hands.', 'Kleine Schritte. Sicherere Hände.')}</p>
-                </div>
-            </header>
+                }
+            />
 
             <section className="learn-preview" aria-labelledby="learn-preview-title">
                 <div className="learn-preview-copy">

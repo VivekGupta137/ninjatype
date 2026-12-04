@@ -1,5 +1,15 @@
 ---
 import "../../styles/fonts.css";
+import { THEME, PRO_THEME_KEYS } from "@/constants/themes";
+import { THEME_SWATCHES } from "@/constants/themeSwatches";
+import { COLOR_MODE_KEY } from "@/lib/colorMode";
+// Data for the pre-paint script: theme paths, native modes and Pro-only keys.
+const themeBoot = {
+    paths: Object.fromEntries(Object.entries(THEME).map(([k, t]) => [k, t.path])),
+    light: Object.entries(THEME_SWATCHES).filter(([, t]) => t.native === "light").map(([k]) => k),
+    pro: PRO_THEME_KEYS,
+    modeKey: COLOR_MODE_KEY,
+};
 ---
 
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -23,20 +33,54 @@ import "../../styles/fonts.css";
 
 <!-- Theme -->
 <link rel="stylesheet" as="style" id="currentTheme" href="/themes/amoled.css" />
+<!-- Before paint: load the saved theme and set data-theme (light/dark) so there is no flash. The module script below
+     keeps both in sync afterwards (src/lib/colorMode.ts has the same resolution rules). -->
+<script is:inline define:vars={{ themeBoot }}>
+    try {
+        var ls = localStorage, root = document.documentElement;
+        var pro = ls.getItem("account:pro") === "1";
+        var key = ls.getItem("config:theme") || "amoled";
+        if (!themeBoot.paths[key] || (themeBoot.pro.indexOf(key) >= 0 && !pro)) key = "amoled";
+        var link = document.getElementById("currentTheme");
+        if (link) link.setAttribute("href", themeBoot.paths[key]);
+        var mode = themeBoot.light.indexOf(key) >= 0 ? "light" : "dark";
+        var pref = ls.getItem(themeBoot.modeKey);
+        if (pref === "light" || pref === "dark") mode = pref;
+        else if (pref === "system") mode = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var customId = ls.getItem("customThemeActive");
+        if (customId && pro) {
+            var custom = JSON.parse(ls.getItem("customThemes") || "[]").filter(function (t) { return t && t.id === customId; })[0];
+            var hex = custom && custom.colors && custom.colors.bg;
+            if (/^#[0-9a-f]{6}$/i.test(hex || "")) {
+                var lum = [1, 3, 5].map(function (i) { var c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+                mode = 0.2126 * lum[0] + 0.7152 * lum[1] + 0.0722 * lum[2] > 0.4 ? "light" : "dark";
+            }
+        }
+        root.setAttribute("data-theme", mode);
+    } catch (e) { /* storage blocked: native dark */ }
+</script>
 
 <script>
     import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
     import { $config } from "@/store/config";
     import { THEME, availableTheme } from "@/constants/themes";
     import { $account } from "@/store/account";
-    import { $activeCustomId, $customThemes, applyCustomTheme } from "@/store/customThemes";
+    import { $activeCustomId, $customThemes, activeCustomTheme, applyCustomTheme, cachedPro } from "@/store/customThemes";
     import { $themePreview } from "@/store/themePreview";
+    import { $colorMode } from "@/store/colorMode";
+    import { THEME_SWATCHES } from "@/constants/themeSwatches";
+    import { resolveColorMode, setDocumentMode } from "@/lib/colorMode";
+    import { customThemeMode } from "@/lib/customTheme";
+
+    const prefersLight = window.matchMedia("(prefers-color-scheme: light)");
 
     function applyTheme(target: Document = document) {
         const account = $account.get();
         // A hovered/focused Pro theme previews temporarily; it is never saved.
         const preview = target === document ? $themePreview.get() : null;
-        const key = preview ?? availableTheme($config.get().theme, account.status === "in" && account.pro);
+        // While the account loads, trust the cached Pro flag (as the pre-paint script does) so Pro themes don't flicker.
+        const pro = account.status === "loading" ? cachedPro() : account.status === "in" && account.pro;
+        const key = preview ?? availableTheme($config.get().theme, pro);
         const href = THEME[key]?.path ?? THEME.amoled.path;
         const stylesheet = target.querySelector("#currentTheme");
         if (stylesheet?.getAttribute("href") !== href) {
@@ -44,6 +88,10 @@ import "../../styles/fonts.css";
         }
         if (preview) target.getElementById("customThemeStyle")?.remove();
         else applyCustomTheme(target);
+        // A custom theme has a single palette, so its own background decides the mode.
+        const custom = preview ? null : activeCustomTheme();
+        setDocumentMode(target, custom ? customThemeMode(custom.colors)
+            : resolveColorMode($colorMode.get(), (THEME_SWATCHES[key] ?? THEME_SWATCHES.amoled).native, prefersLight.matches));
     }
 
     $config.subscribe(() => applyTheme());
@@ -51,6 +99,8 @@ import "../../styles/fonts.css";
     $activeCustomId.subscribe(() => applyTheme());
     $customThemes.subscribe(() => applyTheme());
     $themePreview.subscribe(() => applyTheme());
+    $colorMode.subscribe(() => applyTheme());
+    prefersLight.addEventListener("change", () => applyTheme());
     window.addEventListener("storage", () => applyTheme());
 
     // Shared scripts run once, while client navigation replaces the page head.

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Card, Chip } from "@heroui/react";
+import Notice from "@/components/ui/Notice";
 import { Send } from "lucide-react";
 import { dueLabel, kindLabel, targetsLabel } from "@/lib/teacher/challengeRun";
 import type { StudentChallenge } from "@/lib/teacher/types";
@@ -25,7 +26,7 @@ export default function ChallengeIntro({ challenge, children, label = "Challenge
                 <Chip size="sm" variant="soft"><Chip.Label>{dueLabel(challenge.dueAt)}</Chip.Label></Chip>
             </div>
             <p className="chl-note">{content}</p>
-            <p className="chl-privacy"><Send size={16} aria-hidden="true" /><span><strong>Your teacher sees this result.</strong> Challenge results are always sent to your teacher, even if general sharing is off. Your other practice stays private.</span></p>
+            <Notice tone="accent" variant="outline" icon={<Send size={16} />} title="Your teacher sees this result.">Challenge results are always sent to your teacher, even if general sharing is off. Your other practice stays private.</Notice>
             {children}
         </Card>
     );

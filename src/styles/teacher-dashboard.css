@@ -1,12 +1,7 @@
 /* Teacher dashboard + settings (prefix tdb-). Theme variables only. */
 .tdb-page { inline-size: 100%; max-inline-size: 960px; margin-inline: auto; padding: 1rem; display: flex; flex-direction: column; gap: 1.25rem; box-sizing: border-box; }
 .tdb-nav { display: flex; flex-wrap: wrap; gap: .5rem; }
-.tdb-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; }
-.tdb-header h1 { margin: 0; font-size: 1.6rem; color: var(--text-color); }
-.tdb-lede { margin: .25rem 0 0; color: var(--sub-text-color); }
 .tdb-status { display: flex; align-items: center; gap: .5rem; color: var(--sub-text-color); margin: 0; }
-.tdb-spin { animation: tdb-spin 1s linear infinite; }
-@keyframes tdb-spin { to { transform: rotate(360deg); } }
 .tdb-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tdb-note { margin: .5rem 0 0; color: var(--sub-text-color); font-size: .85rem; }
 .tdb-empty { margin: 0; padding: 1.25rem; text-align: center; color: var(--sub-text-color); border: 1px dashed var(--sub-alt-text-color); border-radius: 8px; }
@@ -44,23 +39,17 @@
 .tdb-search-field svg { position: absolute; inset-inline-start: .6rem; color: var(--sub-text-color); pointer-events: none; }
 .tdb-search-field input { padding-inline-start: 2rem; inline-size: 100%; }
 .tdb-groupfilter { display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; color: var(--sub-text-color); }
-.tdb-groupfilter select { min-block-size: 2.25rem; padding-inline: .5rem; color: var(--text-color); background: var(--alt-bg-color); border: 1px solid var(--sub-alt-text-color); border-radius: 6px; font: inherit; }
 .tdb-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem .75rem; margin-block-end: .75rem; background: color-mix(in srgb, var(--main-color) 12%, var(--bg-color)); border: 1px solid var(--main-color); border-radius: 6px; color: var(--text-color); font-weight: 600; }
 .tdb-table-wrap { overflow-x: auto; }
 .tdb-table { inline-size: 100%; border-collapse: collapse; font-size: .85rem; color: var(--text-color); }
 .tdb-table th, .tdb-table td { padding: .55rem .35rem; text-align: start; border-block-end: 1px solid color-mix(in srgb, var(--sub-text-color) 25%, transparent); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tdb-table thead th { color: var(--sub-text-color); font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; }
 .tdb-table tbody th { font-weight: 600; }
-.tdb-sort { display: inline-flex; align-items: center; gap: .25rem; background: none; border: 0; padding: .25rem 0; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; min-block-size: 2rem; }
-.tdb-sort:hover { color: var(--text-color); }
-.tdb-sort:focus-visible, .tdb-table input:focus-visible, .tdb-groupfilter select:focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; }
-.tdb-table input[type="checkbox"] { inline-size: 1.1rem; block-size: 1.1rem; accent-color: var(--main-color); }
+.tdb-sort.tdb-sort { padding-inline: .25rem; min-block-size: 2rem; text-transform: inherit; letter-spacing: inherit; }
+.tdb-sort:focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; }
 .tdb-check { inline-size: 2rem; }
 .tdb-row { cursor: pointer; }
 .tdb-row:hover, .tdb-row[data-selected="true"] { background: color-mix(in srgb, var(--main-color) 8%, transparent); }
-.tdb-name a { color: var(--text-color); text-decoration: none; margin-inline-end: .4rem; }
-.tdb-name a:hover { color: var(--main-color); text-decoration: underline; }
-.tdb-name a:focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; }
 .tdb-trend[data-tone="success"] { color: var(--success-color); }
 .tdb-trend[data-tone="danger"] { color: var(--error-color); }
 
@@ -99,12 +88,11 @@
     body * { visibility: hidden !important; }
     .tdb-poster, .tdb-poster * { visibility: visible !important; }
     .tdb-poster { display: block; position: fixed; inset: 0; padding: 3rem; text-align: center; color: CanvasText; background: Canvas; }
-    .tdb-poster h1 { font-size: 2.4rem; margin: 0 0 1rem; }
+    .tdb-poster h2 { font-size: 2.4rem; margin: 0 0 1rem; }
     .tdb-poster p { font-size: 1.4rem; margin: .75rem 0; }
     .tdb-poster-code { font: 700 4.5rem/1.2 ui-monospace, monospace; letter-spacing: .3em; margin: 2rem 0; }
     .tdb-poster-link { font-size: 1rem !important; word-break: break-all; }
 }
-@media (prefers-reduced-motion: reduce) { .tdb-spin { animation: none; } }
 
 /* Short pages must start at the top of the analytics grid instead of centring vertically. */
 #main-content:has(> .tdb-page) { align-self: start; }

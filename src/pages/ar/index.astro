@@ -1,9 +1,15 @@
 ---
 import LocaleLayout from "@/layouts/LocaleLayout.astro";
+import PageHeader from "@/components/ui/PageHeader";
+import KeyLink from "@/components/ui/KeyLink";
+import TextLink from "@/components/ui/TextLink";
+import { Card, Chip } from "@heroui/react";
+import { ArrowUpRight } from "lucide-react";
 
 const title = "اختبار سرعة الكتابة وتعلم الطباعة على الكيبورد | NinjaType";
 const description =
     "اختبار سرعة الكتابة بالعربي مجانًا: قِس كلمات الدقيقة والدقة، ثم تدرّب على دروس الأصابع ولوحة المفاتيح العربية 101. بدون تسجيل، وتعمل في متصفحك.";
+import { FaqList } from "@/components/ui/Faq";
 import { getFAQPageSchema, createSchemaGraph } from "@/lib/schema-templates";
 
 const faqs = [
@@ -36,42 +42,51 @@ const faqSchema = createSchemaGraph(getFAQPageSchema(faqs));
 
 <LocaleLayout locale="ar" title={title} description={description}>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
-    <section class="ar-hero">
-        <div>
-            <p class="ar-kicker">اختبار سرعة · تعلّم الطباعة · بدون تسجيل</p>
-            <h1>اختبار سرعة الكتابة بالعربي وتعلّم الطباعة على الكيبورد</h1>
-            <p class="ar-lede">
-                NinjaType أداة مجانية لقياس سرعة الكتابة على الكيبورد بالعربية: عدد الكلمات في الدقيقة ونسبة الدقة،
-                ثم دروس منظمة لكل إصبع لتتعلم الكتابة باللمس خطوة بخطوة.
-            </p>
-            <div class="ar-actions">
-                <a class="ar-primary" href="/ar/typing-test/">ابدأ اختبار السرعة <span aria-hidden="true">↗</span></a>
-                <a class="ar-text-link" href="/ar/learn-typing/">دروس تعلّم الطباعة ←</a>
-            </div>
-        </div>
+    <section class="locale-hero">
+        <PageHeader eyebrow="اختبار سرعة · تعلّم الطباعة · بدون تسجيل" title="اختبار سرعة الكتابة بالعربي وتعلّم الطباعة على الكيبورد">
+            <Fragment slot="lede">
+                <p>NinjaType أداة مجانية لقياس سرعة الكتابة على الكيبورد بالعربية: عدد الكلمات في الدقيقة ونسبة الدقة، ثم دروس منظمة لكل إصبع لتتعلم الكتابة باللمس خطوة بخطوة.</p>
+            </Fragment>
+            <Fragment slot="actions">
+                <KeyLink variant="primary" size="lg" href="/ar/typing-test/">ابدأ اختبار السرعة<ArrowUpRight size={16} aria-hidden="true" /></KeyLink>
+                <TextLink variant="text" href="/ar/learn-typing/">دروس تعلّم الطباعة ←</TextLink>
+            </Fragment>
+        </PageHeader>
     </section>
 
     <section class="ar-grid">
-        <article>
-            <h2><a href="/ar/typing-test/">اختبار سرعة الكتابة</a></h2>
-            <p>قِس كلمات الدقيقة والدقة بنص عربي بدون حركات، بالمدة أو بعدد الكلمات.</p>
-            <b><a href="/ar/typing-test/">ابدأ الاختبار ←</a></b>
-        </article>
-        <article>
-            <h2><a href="/ar/learn-typing/">دروس الأصابع</a></h2>
-            <p>أربعة دروس حسب الأصابع، كل درس بثلاثة مستويات على تخطيط العربية 101.</p>
-            <b><a href="/ar/learn-typing/">افتح الدروس ←</a></b>
-        </article>
-        <article>
-            <h2><a href="/ar/typing-race/">سباق الكتابة</a></h2>
-            <p>تنافس مع نتيجتك السابقة في سباق قصير يعتمد على كلمات عربية.</p>
-            <b><a href="/ar/typing-race/">ابدأ السباق ←</a></b>
-        </article>
-        <article>
-            <h2><a href="/ar/multiplayer-typing-race/">لعبة مع الأصدقاء</a></h2>
-            <p>أنشئ غرفة وادعُ أصدقاءك لسباق كتابة مباشر.</p>
-            <b><a href="/ar/multiplayer-typing-race/">افتح اللعبة ←</a></b>
-        </article>
+        <Card className="ar-card">
+            <Card.Header>
+                
+                <h2 class="card__title ar-card-title"><TextLink variant="text" href="/ar/typing-test/">اختبار سرعة الكتابة</TextLink></h2>
+            </Card.Header>
+            <Card.Content><Card.Description>قِس كلمات الدقيقة والدقة بنص عربي بدون حركات، بالمدة أو بعدد الكلمات.</Card.Description></Card.Content>
+            <Card.Footer><TextLink href="/ar/typing-test/">ابدأ الاختبار ←</TextLink></Card.Footer>
+        </Card>
+        <Card className="ar-card">
+            <Card.Header>
+                
+                <h2 class="card__title ar-card-title"><TextLink variant="text" href="/ar/learn-typing/">دروس الأصابع</TextLink></h2>
+            </Card.Header>
+            <Card.Content><Card.Description>أربعة دروس حسب الأصابع، كل درس بثلاثة مستويات على تخطيط العربية 101.</Card.Description></Card.Content>
+            <Card.Footer><TextLink href="/ar/learn-typing/">افتح الدروس ←</TextLink></Card.Footer>
+        </Card>
+        <Card className="ar-card">
+            <Card.Header>
+                
+                <h2 class="card__title ar-card-title"><TextLink variant="text" href="/ar/typing-race/">سباق الكتابة</TextLink></h2>
+            </Card.Header>
+            <Card.Content><Card.Description>تنافس مع نتيجتك السابقة في سباق قصير يعتمد على كلمات عربية.</Card.Description></Card.Content>
+            <Card.Footer><TextLink href="/ar/typing-race/">ابدأ السباق ←</TextLink></Card.Footer>
+        </Card>
+        <Card className="ar-card">
+            <Card.Header>
+                
+                <h2 class="card__title ar-card-title"><TextLink variant="text" href="/ar/multiplayer-typing-race/">لعبة مع الأصدقاء</TextLink></h2>
+            </Card.Header>
+            <Card.Content><Card.Description>أنشئ غرفة وادعُ أصدقاءك لسباق كتابة مباشر.</Card.Description></Card.Content>
+            <Card.Footer><TextLink href="/ar/multiplayer-typing-race/">افتح اللعبة ←</TextLink></Card.Footer>
+        </Card>
     </section>
 
     <section class="ar-guides">
@@ -83,16 +98,11 @@ const faqSchema = createSchemaGraph(getFAQPageSchema(faqs));
                 لفهم الأرقام قبل أن تقارن نتيجتك بغيرك.
             </p>
         </div>
-        <a class="ar-primary" href="/ar/blog/">اقرأ المدونة <span aria-hidden="true">↗</span></a>
+        <KeyLink variant="primary" size="lg" href="/ar/blog/">اقرأ المدونة<ArrowUpRight size={16} aria-hidden="true" /></KeyLink>
     </section>
     <section class="ar-faq" aria-labelledby="ar-faq-title">
         <h2 id="ar-faq-title">أسئلة شائعة</h2>
-        {faqs.map((f) => (
-            <details>
-                <summary>{f.question}</summary>
-                <p>{f.answer}</p>
-            </details>
-        ))}
+        <FaqList client:visible faqs={faqs} />
     </section>
 </LocaleLayout>
 
@@ -105,59 +115,6 @@ const faqSchema = createSchemaGraph(getFAQPageSchema(faqs));
     .ar-faq h2 {
         margin-block-end: 16px;
     }
-    .ar-faq details {
-        border-block-start: 1px solid var(--border);
-        padding-block: 14px;
-    }
-    .ar-faq summary {
-        cursor: pointer;
-        font-weight: 700;
-    }
-    .ar-faq details p {
-        margin-block-start: 8px;
-        color: var(--muted);
-    }
-    .ar-hero {
-        max-width: 1100px;
-        margin-inline: auto;
-        padding: 96px 24px 56px;
-    }
-    .ar-kicker {
-        font-size: 14px;
-        color: var(--accent);
-        margin-block-end: 14px;
-    }
-    .ar-hero h1 {
-        font-size: clamp(32px, 5vw, 52px);
-        line-height: 1.3;
-    }
-    .ar-lede {
-        margin-block-start: 18px;
-        max-width: 640px;
-        color: var(--muted);
-        font-size: 17px;
-        line-height: 1.8;
-    }
-    .ar-actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 18px;
-        margin-block-start: 28px;
-    }
-    .ar-primary {
-        display: inline-flex;
-        gap: 8px;
-        background: var(--accent);
-        color: var(--accent-foreground);
-        padding: 14px 22px;
-        border-radius: 10px;
-        font-weight: 600;
-        text-decoration: none;
-    }
-    .ar-text-link {
-        color: var(--accent);
-    }
     .ar-grid {
         max-width: 1100px;
         margin-inline: auto;
@@ -165,24 +122,6 @@ const faqSchema = createSchemaGraph(getFAQPageSchema(faqs));
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 20px;
-    }
-    .ar-grid article {
-        border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
-        border-radius: 10px;
-        padding: 24px;
-        background: var(--surface);
-    }
-    .ar-grid h2 {
-        font-size: 19px;
-        margin-block-end: 8px;
-    }
-    .ar-grid p {
-        color: var(--muted);
-        line-height: 1.7;
-    }
-    .ar-grid b {
-        display: inline-block;
-        margin-block-start: 10px;
     }
     .ar-guides {
         max-width: 1100px;
@@ -204,11 +143,24 @@ const faqSchema = createSchemaGraph(getFAQPageSchema(faqs));
         line-height: 1.7;
     }
     @media (max-width: 720px) {
-        .ar-hero {
-            padding-block: 56px 32px;
-        }
         .ar-grid {
             grid-template-columns: 1fr;
         }
+    }
+    .ar-card-title {
+        opacity: 1;
+        font-size: 1.25rem;
+        line-height: 1.3;
+        margin-block: .5rem 0;
+    }
+    .ar-guides > * {
+        min-width: 0;
+    }
+    .ar-guides :global(.key-btn) {
+        max-width: 100%;
+        height: auto;
+        min-height: 2.75rem;
+        white-space: normal;
+        text-align: center;
     }
 </style>

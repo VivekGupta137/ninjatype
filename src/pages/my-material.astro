@@ -1,9 +1,11 @@
 ---
 import Footer from "@/components/Footer";
 import Header from "@/components/Header.astro";
+import PageHeader from "@/components/ui/PageHeader";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import MaterialApp from "@/components/material/MyMaterial";
 import { FaqSection } from "@/components/ui/Faq";
+import PassageAccordion from "@/components/ui/PassageAccordion";
 import TextLink from "@/components/ui/TextLink";
 import PracticeGuide from "@/components/seo/PracticeGuide.astro";
 import TrainingGuides from "@/components/blog/TrainingGuides.astro";
@@ -39,14 +41,15 @@ const schemaMarkup = createSchemaGraph(
         <Header informationPage />
         <main id="main-content" class="mm-shell">
             <section class="online-workspace mm-workspace" aria-labelledby="mm-page-title">
-                <header class="online-heading mm-heading">
-                    <div>
-                        <span class="online-eyebrow"><FileText size={14} aria-hidden="true" />YOUR OWN TEXT · CUSTOM PRACTICE</span>
-                        <h1 id="mm-page-title">Typing practice with your own text<span>.</span></h1>
-                        <p>Paste notes, clauses, code or vocabulary once, then practise it until it flows, with live WPM and accuracy.</p>
-                    </div>
-                    <TextLink variant="muted" size="sm" href="#mm-how-to">How it works →</TextLink>
-                </header>
+                <PageHeader
+                    titleId="mm-page-title"
+                    title="Typing practice with your own text"
+                    className="mm-heading"
+                >
+                    <Fragment slot="eyebrow"><FileText size={14} aria-hidden="true" />Your own text · custom practice</Fragment>
+                    <Fragment slot="lede"><p>Paste notes, clauses, code or vocabulary once, then practise it until it flows, with live WPM and accuracy.</p></Fragment>
+                    <Fragment slot="actions"><TextLink variant="muted" size="sm" href="#mm-how-to">How it works →</TextLink></Fragment>
+                </PageHeader>
                 <MaterialApp client:only="react">
                     <div slot="fallback" class="mm-fallback" aria-hidden="true"></div>
                 </MaterialApp>
@@ -54,17 +57,18 @@ const schemaMarkup = createSchemaGraph(
                     <TextLink variant="muted" size="sm" href="/">Free practice →</TextLink>
                     <TextLink variant="muted" size="sm" href="/learn/">Touch typing lessons →</TextLink>
                 </nav>
-                <details id="mm-how-to" class="mm-how-to">
-                    <summary>How custom practice works<span aria-hidden="true">+</span></summary>
-                    <div class="mm-how-to-copy">
-                        <ol>
-                            <li><strong>Paste your text.</strong> Add notes, a clause, a code snippet or vocabulary and give it a name.</li>
-                            <li><strong>Choose how to practise.</strong> Type the whole text, or work through it section by section and resume where you stopped.</li>
-                            <li><strong>Type and improve.</strong> See WPM and accuracy as you type, then repeat until the text feels automatic.</li>
-                        </ol>
-                        <p>Your material is saved in this browser only and is never uploaded to NinjaType. Clearing site data removes it. Custom text practice uses a free account with a verified email, while the typing test, Level 1 lessons, and Quick race remain open to everyone.</p>
-                    </div>
-                </details>
+                <div id="mm-how-to" class="mm-how-to">
+                    <PassageAccordion client:load title="How custom practice works">
+                        <div class="mm-how-to-copy">
+                            <ol>
+                                <li><strong>Paste your text.</strong> Add notes, a clause, a code snippet or vocabulary and give it a name.</li>
+                                <li><strong>Choose how to practise.</strong> Type the whole text, or work through it section by section and resume where you stopped.</li>
+                                <li><strong>Type and improve.</strong> See WPM and accuracy as you type, then repeat until the text feels automatic.</li>
+                            </ol>
+                            <p>Your material is saved in this browser only and is never uploaded to NinjaType. Clearing site data removes it. Custom text practice uses a free account with a verified email, while the typing test, Level 1 lessons, and Quick race remain open to everyone.</p>
+                        </div>
+                    </PassageAccordion>
+                </div>
             </section>
             <div class="online-workspace mm-faq"><FaqSection client:visible title="Custom typing practice FAQ" faqs={myMaterialFAQs} /></div>
             <PracticeGuide title="What people practise with their own text">
@@ -79,11 +83,16 @@ const schemaMarkup = createSchemaGraph(
 </BaseLayout>
 
 <script>
+    // "How it works" link: open the accordion once it has hydrated.
     const revealHowTo = () => {
-        if (window.location.hash === '#mm-how-to') {
-            const help = document.querySelector<HTMLDetailsElement>('#mm-how-to');
-            if (help) help.open = true;
-        }
+        if (window.location.hash !== '#mm-how-to') return;
+        let tries = 0;
+        const open = () => {
+            const trigger = document.querySelector<HTMLButtonElement>('#mm-how-to button[aria-expanded="false"]');
+            if (trigger) trigger.click();
+            else if (!document.querySelector('#mm-how-to button[aria-expanded="true"]') && tries++ < 40) setTimeout(open, 100);
+        };
+        open();
     };
     document.addEventListener('astro:page-load', revealHowTo);
     window.addEventListener('hashchange', revealHowTo);

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@nanostores/react";
-import { Card, Chip, Input, Label, TextField } from "@heroui/react";
+import { Card, Chip, Input, Label, Skeleton, TextField } from "@heroui/react";
 import { MessageSquare, Send } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
+import Notice from "@/components/ui/Notice";
 import { studentApi } from "@/lib/teacher/api";
 import { TEACHER_LIMITS, type FeedbackMessage } from "@/lib/teacher/types";
 import { $teacherLink, setTeacherLink } from "@/store/classroom";
@@ -55,7 +56,7 @@ export default function FeedbackPanel() {
             <h2 className="cls-h2"><MessageSquare size={20} aria-hidden="true" /> Messages from {link.teacherName}
                 {unread > 0 && <Chip size="sm" variant="soft" color="accent"><Chip.Label>{unread} new</Chip.Label></Chip>}
             </h2>
-            {messages === null && !error && <p className="cls-note" aria-live="polite">Loading…</p>}
+            {messages === null && !error && <div className="cls-skel" role="status" aria-live="polite" aria-label="Loading messages"><Skeleton className="cls-skel-line" /><Skeleton className="cls-skel-line" /></div>}
             {messages?.length === 0 && <p className="cls-note">No messages yet. Feedback from your teacher shows up here.</p>}
             {!!messages?.length && (
                 <ul className="cls-thread" aria-label="Messages">
@@ -67,7 +68,7 @@ export default function FeedbackPanel() {
                     ))}
                 </ul>
             )}
-            {error && <p className="cls-error" role="alert">{error}</p>}
+            {error && <Notice tone="danger" role="alert">{error}</Notice>}
             {link.status === "active" && (
                 <form className="cls-reply" onSubmit={e => { e.preventDefault(); void send(); }}>
                     <TextField className="cls-reply-field" value={reply} onChange={setReply}>

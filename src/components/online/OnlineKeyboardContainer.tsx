@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '@nanostores/react';
 import { Accordion, Chip, Dropdown, Label, ToggleButton, ToggleButtonGroup } from '@heroui/react';
+import PassageAccordion from '@/components/ui/PassageAccordion';
+import { KeyProgress } from '@/components/ui/Feedback';
+import PageHeader from '@/components/ui/PageHeader';
 import KeyButton from '@/components/ui/KeyButton';
 import TextLink from '@/components/ui/TextLink';
 import { MetricCard } from '@/components/analytics/ResultOverview';
@@ -87,7 +90,10 @@ export default function OnlineKeyboardContainer({ locale = 'en' }: { locale?: Le
     const newRace = () => { prepareOnlineRace(target); startOnlineRace(); };
 
     return <div className="online-workspace online-solo-workspace" data-phase={phase}>
-        <header className="online-heading shadow-heading"><div><span className="online-eyebrow"><Ghost size={14} />{T('SOLO CHALLENGE · GHOST RACE', 'SOLO-CHALLENGE · GHOST RACE')}</span><h1>{T('Ghost typing race', 'Tippgeschwindigkeit üben')}<span>.</span></h1><p>{T('A solo typing game against today’s best pace. Just you and your shadow.', 'Ghost Race: Tippe gegen dein bestes Tempo von heute — mit deinem Schatten als Gegner.')}</p></div><TextLink variant="muted" size="sm" href="#shadow-how-to">{T('How it works →', 'So funktioniert es →')}</TextLink></header>
+        <PageHeader size={racing || phase === 'countdown' || phase === 'finished' ? 'md' : 'lg'} title={T('Ghost typing race', 'Tippgeschwindigkeit üben')}
+            eyebrow={<><Ghost size={14} aria-hidden="true" />{T('SOLO CHALLENGE · GHOST RACE', 'SOLO-CHALLENGE · GHOST RACE')}</>}
+            lede={<p>{T('A solo typing game against today’s best pace. Just you and your shadow.', 'Ghost Race: Tippe gegen dein bestes Tempo von heute — mit deinem Schatten als Gegner.')}</p>}
+            actions={<TextLink variant="muted" size="sm" href="#shadow-how-to">{T('How it works', 'So funktioniert es')}</TextLink>} />
 
         <section className="shadow-setup" data-busy={racing || phase === 'countdown'} aria-label={T("Set up your solo race", "Richte dein Solo-Rennen ein")}>
             <div className="shadow-length">{racing || phase === 'countdown' ? <span className="shadow-active-length"><Flag size={14} />{target} {T('words', 'Wörter')}</span> : <><span>{T('Race length', 'Rennlänge')}</span><ToggleButtonGroup className="key-group shadow-length-picker" aria-label={T("Race length", "Rennlänge")} selectionMode="single" disallowEmptySelection isDisabled={!ready && !finished} selectedKeys={new Set([String(target)])} onSelectionChange={keys => {
@@ -124,13 +130,13 @@ export default function OnlineKeyboardContainer({ locale = 'en' }: { locale?: Le
                 <MetricCard icon={<Flag size={14} />} label={T('Words', 'Wörter')} value={`${completed} / ${target}`} tone={completed === target ? 'success' : 'primary'} />
                 <MetricCard icon={<Clock3 size={14} />} label={finished ? T('Run time', 'Laufzeit') : T('Time', 'Zeit')} value={finished ? `${elapsed.toFixed(1)}s` : formatTime(elapsed)} tone={timedOut ? 'warning' : undefined} />
             </div>
-            {!finished && <><div className="online-you-progress" role="progressbar" aria-label={T("Your race progress", "Dein Renn-Fortschritt")} aria-valuemin={0} aria-valuemax={target} aria-valuenow={completed}><span style={{ width: `${completed / target * 100}%` }} /></div><div className="online-writing-area"><div id="keyboard-container" data-kb-loaded={sentence ? 1 : 0}><div id="keyboard-wrapper">
+            {!finished && <><KeyProgress size="sm" label={T("Your race progress", "Dein Renn-Fortschritt")} maxValue={target} value={completed} /><div className="online-writing-area"><div id="keyboard-container" data-kb-loaded={sentence ? 1 : 0}><div id="keyboard-wrapper">
                 {racing && <input ref={input} id="kb-hidden-input" type="text" value={typed} onChange={event => typeOnlineText(event.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} aria-label={T("Solo race typing input", "Solo-Rennen-Eingabe")} aria-describedby="online-typing-instructions" />}
                 <div id="keyboard" data-kb-focused={!racing || focused ? 1 : 0} data-preview={ready}><Paragraph paragraphText={sentence} typedText={typed} isActive={racing} ghostTypedChars={ghostTypedChars} /></div>
             </div></div>{(ready || phase === 'countdown') && <OnlineLobby locale={locale} />}{racing && !focused && <KeyButton className="online-focus-button" onPress={() => input.current?.focus()}><MousePointer2 size={16} />{T('Click to keep typing', 'Klicke, um weiter zu tippen')}</KeyButton>}</div><div className="online-panel-footer"><p id="online-typing-instructions">{ready ? T('A three-second countdown. Then the track is yours.', 'Ein Drei-Sekunden-Countdown. Dann gehört die Strecke dir.') : phase === 'countdown' ? T('Read the opening words. Typing starts when the countdown ends.', 'Lies die Anfangswörter. Das Tippen startet nach dem Countdown.') : shadow ? T('Underlined characters show your shadow’s progress. Correct each word, then press space.', 'Unterstrichene Zeichen zeigen den Fortschritt deines Schattens. Korrigiere jedes Wort, dann Leertaste.') : T('Correct the word, then press space to move ahead.', 'Korrigiere das Wort, dann Leertaste für das nächste.')}</p>{racing && <KeyButton variant="ghost" size="sm" onPress={newRace}><RotateCcw size={14} />{T('Restart', 'Neustart')}</KeyButton>}</div></>}
             <OnlineAnalyticsContainer locale={locale} />
             {finished && <SponsorSpotlight locale={locale} />}
-            {finished && <div className="shadow-result-footer"><p>{completed}/{target} {T('words', 'Wörter')} · {errors} {T('incorrect', 'falsche')} {errors === 1 ? T('press', 'Anschlag') : T('presses', 'Anschläge')}</p><details><summary>{T('View passage', 'Text ansehen')}<span aria-hidden="true">+</span></summary><p>{sentence}</p></details></div>}
+            {finished && <div className="shadow-result-footer"><p>{completed}/{target} {T('words', 'Wörter')} · {errors} {T('incorrect', 'falsche')} {errors === 1 ? T('press', 'Anschlag') : T('presses', 'Anschläge')}</p><PassageAccordion className="shadow-passage" title={T('View passage', 'Text ansehen')}>{sentence}</PassageAccordion></div>}
         </section>
         <div className="shadow-bottom-links"><TextLink variant="muted" size="sm" href={practiceHrefFor(locale)}>{T('Free practice →', 'Kostenlos üben →')}</TextLink><TextLink variant="muted" size="sm" href={raceHrefFor(locale)}>{T('Race with friends →', 'Mit Freunden tippen →')}</TextLink></div>
         <ShadowHowTo locale={locale} />

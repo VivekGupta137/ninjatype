@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { LoadingRow } from "@/components/ui/Feedback";
 import { useStore } from "@nanostores/react";
 import { ArrowLeft, RotateCcw } from "lucide-react";
-import { Chip } from "@heroui/react";
+import { Chip, Spinner } from "@heroui/react";
+import PageHeader from "@/components/ui/PageHeader";
 import KeyButton from "@/components/ui/KeyButton";
+import Notice from "@/components/ui/Notice";
 import KeyLink from "@/components/ui/KeyLink";
 import TextLink from "@/components/ui/TextLink";
 import KeyboardContainer from "@/components/KeyboardContainer";
@@ -99,12 +102,12 @@ export default function ChallengeRunner() {
         void report(session);
     }, [completed, session, report]);
 
-    if (load.status === "loading") return <div className="chl-page" aria-busy="true"><p className="chl-note">Loading challenge...</p></div>;
+    if (load.status === "loading") return <div className="chl-page" aria-busy="true"><LoadingRow>Loading challenge…</LoadingRow></div>;
     if (load.status === "error") {
         return (
             <div className="chl-page">
-                <h1 className="chl-title">Challenge</h1>
-                <p className="chl-error" role="alert">{load.message}</p>
+                <PageHeader size="md" title="Challenge" />
+                <Notice tone="danger" role="alert">{load.message}</Notice>
                 <div className="chl-actions">
                     {load.signedOut && <KeyLink href="/account/" variant="primary">Sign in</KeyLink>}
                     <KeyLink href="/classroom/" variant="secondary"><ArrowLeft size={14} aria-hidden="true" />Back to classroom</KeyLink>
@@ -117,9 +120,9 @@ export default function ChallengeRunner() {
     if (!running) {
         return (
             <div className="chl-page">
-                <div className="chl-head"><div><h1 className="chl-title">Challenge</h1></div><KeyLink href="/classroom/" variant="ghost" size="sm"><ArrowLeft size={14} aria-hidden="true" />Classroom</KeyLink></div>
+                <PageHeader size="md" title="Challenge" actions={<KeyLink href="/classroom/" variant="ghost" size="sm"><ArrowLeft size={14} aria-hidden="true" />Classroom</KeyLink>} />
                 <ChallengeIntro challenge={c} label="From your teacher">
-                    {startError && <p className="chl-error" role="alert">{startError}</p>}
+                    {startError && <Notice tone="danger" role="alert">{startError}</Notice>}
                     <div className="chl-actions"><KeyButton variant="primary" onPress={() => void begin()}>Start challenge</KeyButton></div>
                 </ChallengeIntro>
             </div>
@@ -139,27 +142,26 @@ export default function ChallengeRunner() {
             </div>
             <div id="analytics-container">
                 {verdict && session && (
-                    <div className="chl-result" data-met={verdict.met} role="status">
-                        <p className="chl-result-title">
-                            <Chip size="sm" variant="soft" color={verdict.met ? "success" : "warning"}><Chip.Label>{verdict.met ? "Target met" : "Target not met"}</Chip.Label></Chip>
-                            {Math.round(session.wpm)} WPM, {Math.round(session.accuracy)}% accuracy
-                        </p>
-                        <p>{verdict.summary}</p>
-                        <p className="chl-send" aria-live="polite">
-                            {send === "sending" && "Sending to your teacher..."}
-                            {send === "sent" && <Chip size="sm" variant="soft" color="success"><Chip.Label>Sent to your teacher</Chip.Label></Chip>}
-                            {send === "failed" && (<>
-                                <Chip size="sm" variant="soft" color="danger"><Chip.Label>Not sent yet</Chip.Label></Chip>
-                                <span>We couldn't reach the server. Your result is saved here.</span>
-                                <KeyButton size="sm" variant="secondary" onPress={() => void report(session)}>Retry sending</KeyButton>
-                            </>)}
-                        </p>
-                        <div className="chl-actions">
+                    <Notice className="chl-result" tone={verdict.met ? "success" : "warning"} role="status" icon={false}
+                        title={<span className="chl-result-title"><Chip size="sm" variant="soft" color={verdict.met ? "success" : "warning"}><Chip.Label>{verdict.met ? "Target met" : "Target not met"}</Chip.Label></Chip>{Math.round(session.wpm)} WPM, {Math.round(session.accuracy)}% accuracy</span>}
+                        actions={<div className="chl-actions">
                             <KeyButton variant="primary" onPress={() => void begin()}><RotateCcw size={16} aria-hidden="true" />Try again</KeyButton>
                             <KeyLink href="/classroom/" variant="secondary">Back to classroom</KeyLink>
-                        </div>
-                        <p className="chl-note">Trying again is fine: your teacher sees your best result. This run is also in your <TextLink href="/history/">history</TextLink>.</p>
-                    </div>
+                        </div>}>
+                        <span className="chl-result-body">
+                            <span>{verdict.summary}</span>
+                            <span className="chl-send" aria-live="polite">
+                                {send === "sending" && <><Spinner size="sm" aria-hidden="true" /> Sending to your teacher…</>}
+                                {send === "sent" && <Chip size="sm" variant="soft" color="success"><Chip.Label>Sent to your teacher</Chip.Label></Chip>}
+                                {send === "failed" && (<>
+                                    <Chip size="sm" variant="soft" color="danger"><Chip.Label>Not sent yet</Chip.Label></Chip>
+                                    <span>We couldn't reach the server. Your result is saved here.</span>
+                                    <KeyButton size="sm" variant="secondary" onPress={() => void report(session)}>Retry sending</KeyButton>
+                                </>)}
+                            </span>
+                            <span className="chl-note">Trying again is fine: your teacher sees your best result. This run is also in your <TextLink href="/history/">history</TextLink>.</span>
+                        </span>
+                    </Notice>
                 )}
                 <SessionResults />
             </div>

@@ -4,6 +4,7 @@ import {
     AxisPointerComponent,
     GridComponent,
     LegendComponent,
+    MarkLineComponent,
     TooltipComponent,
 } from "echarts/components";
 import { SVGRenderer } from "echarts/renderers";
@@ -12,6 +13,7 @@ import type {
     AxisPointerComponentOption,
     GridComponentOption,
     LegendComponentOption,
+    MarkLineComponentOption,
     TooltipComponentOption,
 } from "echarts/components";
 import type { ComposeOption } from "echarts/core";
@@ -22,6 +24,7 @@ echarts.use([
     GridComponent,
     TooltipComponent,
     LegendComponent,
+    MarkLineComponent,
     AxisPointerComponent,
     SVGRenderer,
 ]);
@@ -32,6 +35,7 @@ export type ECOption = ComposeOption<
     | GridComponentOption
     | TooltipComponentOption
     | LegendComponentOption
+    | MarkLineComponentOption
     | AxisPointerComponentOption
 >;
 

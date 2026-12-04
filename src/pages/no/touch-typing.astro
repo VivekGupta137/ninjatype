@@ -1,5 +1,7 @@
 ---
 import LocaleLayout from "@/layouts/LocaleLayout.astro";
+import KeyLink from "@/components/ui/KeyLink";
+import { ArrowUpRight } from "lucide-react";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema.astro";
 import FingerSelection from "@/components/learn/FingerSelection";
 import "../../styles/learn.css";
@@ -32,7 +34,7 @@ const schema = {
             Touch typing gir hver fingergruppe faste taster: færre blikk mot tastaturet, en jevnere rytme og
             færre feil. Her er metoden steg for steg — og NinjaType hjelper deg hele veien.
         </p>
-        <a class="kw-primary" href="#learn-main-container">Åpne leksjonene<span aria-hidden="true">↗</span></a>
+        <KeyLink className="kw-primary" variant="primary" size="lg" href="#learn-main-container">Åpne leksjonene<ArrowUpRight size={16} aria-hidden="true" /></KeyLink>
     </section>
 
     <div id="learn-main-container">
@@ -76,7 +78,7 @@ const schema = {
     <section class="kw-cta">
         <h2>Begynn med en leksjon i dag.</h2>
         <p>Gratis, direkte i nettleseren, med progresjon pr. fingergruppe.</p>
-        <a class="kw-primary" href="#learn-main-container">Start fingerleksjonene<span aria-hidden="true">↗</span></a>
+        <KeyLink className="kw-primary" variant="primary" size="lg" href="#learn-main-container">Start fingerleksjonene<ArrowUpRight size={16} aria-hidden="true" /></KeyLink>
     </section>
 </LocaleLayout>
 
@@ -108,16 +110,12 @@ const schema = {
         font-size: 17px;
         line-height: 1.65;
     }
-    .kw-primary {
-        display: inline-flex;
-        gap: 8px;
+    .kw-hero :global(.kw-primary),
+    .kw-cta :global(.kw-primary) {
         margin-top: 28px;
-        background: var(--accent);
-        color: var(--accent-foreground);
-        padding: 14px 22px;
-        border-radius: 10px;
-        font-weight: 600;
-        text-decoration: none;
+        max-width: 100%;
+        height: auto;
+        white-space: normal;
     }
     .kw-section {
         padding-block: 20px 40px;

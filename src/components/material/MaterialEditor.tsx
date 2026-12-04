@@ -1,5 +1,7 @@
 import { useId, useMemo, useState } from "react";
-import { ArrowLeft, Save } from "lucide-react";
+import { Accordion, Input, Label, TextArea, TextField } from "@heroui/react";
+import { ArrowLeft, ChevronDown, Save } from "lucide-react";
+import Notice from "@/components/ui/Notice";
 import KeyButton from "@/components/ui/KeyButton";
 import { MAX_MATERIAL_CHARS, MAX_TITLE_CHARS, checkDraft, countWords, defaultTitle, type Material } from "@/lib/customMaterial";
 import type { SaveError } from "@/store/customMaterial";
@@ -44,34 +46,31 @@ export default function MaterialEditor({ material, onSave, onCancel }: Props) {
             </header>
 
             <form className="mm-form" onSubmit={event => { event.preventDefault(); submit(); }}>
-                <div className="mm-field">
-                    <label htmlFor={`${id}-title`}>Title <span className="mm-optional">(optional)</span></label>
-                    <input id={`${id}-title`} className="mm-input" type="text" value={title} maxLength={MAX_TITLE_CHARS} autoComplete="off"
-                        placeholder={cleaned ? defaultTitle(cleaned) : "e.g. Contract law, clause 4"}
-                        onChange={event => { setTitle(event.target.value); setError(null); }} />
-                </div>
-                <div className="mm-field">
-                    <label htmlFor={`${id}-text`}>Text to practise</label>
-                    <textarea id={`${id}-text`} className="mm-textarea" value={text} spellCheck={false} rows={14} autoFocus={!material}
-                        placeholder="Paste or type your text here"
-                        aria-describedby={`${id}-stats`}
-                        onChange={event => { setText(event.target.value); setError(null); }} />
+                <TextField className="mm-field" value={title} onChange={value => { setTitle(value); setError(null); }}>
+                    <Label>Title <span className="mm-optional">(optional)</span></Label>
+                    <Input maxLength={MAX_TITLE_CHARS} autoComplete="off" placeholder={cleaned ? defaultTitle(cleaned) : "e.g. Contract law, clause 4"} />
+                </TextField>
+                <TextField className="mm-field" value={text} onChange={value => { setText(value); setError(null); }} autoFocus={!material} isInvalid={!check.ok && check.error === "too-long"}>
+                    <Label>Text to practise</Label>
+                    <TextArea className="mm-textarea" spellCheck={false} rows={14} placeholder="Paste or type your text here" aria-describedby={`${id}-stats`} />
                     <p id={`${id}-stats`} className="mm-stats">
                         {countWords(cleaned).toLocaleString("en")} words · {cleaned.length.toLocaleString("en")} / {MAX_MATERIAL_CHARS.toLocaleString("en")} characters
                         {replaced > 0 && <> · {replaced} converted to plain characters</>}
                         {removed > 0 && <> · {removed} unsupported removed</>}
                     </p>
-                    {!check.ok && check.error === "too-long" && <p className="mm-error" role="alert">{MESSAGES["too-long"]}</p>}
-                </div>
+                    {!check.ok && check.error === "too-long" && <Notice tone="danger" role="alert">{MESSAGES["too-long"]}</Notice>}
+                </TextField>
 
                 {cleaned && (replaced > 0 || removed > 0) && (
-                    <details className="mm-preview">
-                        <summary>Preview what you will type</summary>
-                        <p className="mm-preview-text">{cleaned.length > 800 ? `${cleaned.slice(0, 800)}...` : cleaned}</p>
-                    </details>
+                    <Accordion className="mm-preview">
+                        <Accordion.Item id="preview">
+                            <Accordion.Heading><Accordion.Trigger>Preview what you will type<Accordion.Indicator><ChevronDown /></Accordion.Indicator></Accordion.Trigger></Accordion.Heading>
+                            <Accordion.Panel><Accordion.Body><p className="mm-preview-text">{cleaned.length > 800 ? `${cleaned.slice(0, 800)}...` : cleaned}</p></Accordion.Body></Accordion.Panel>
+                        </Accordion.Item>
+                    </Accordion>
                 )}
 
-                {error && <p className="mm-error" role="alert">{MESSAGES[error]}</p>}
+                {error && <Notice tone="danger" role="alert">{MESSAGES[error]}</Notice>}
                 <div className="mm-actions">
                     <KeyButton type="submit" variant="primary" isDisabled={!canSave}><Save size={16} aria-hidden="true" />Save material</KeyButton>
                     <KeyButton variant="ghost" onPress={onCancel}>Cancel</KeyButton>

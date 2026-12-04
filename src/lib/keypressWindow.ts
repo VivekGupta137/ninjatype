@@ -7,7 +7,7 @@ const DAY_MS = 86_400_000;
 /**
  * Key analytics visible to a tier. Stored data is never changed; this returns a view.
  * - pro: everything. guest: nothing.
- * - free: attempts carry timestamps so `recentAttempts` is cut exactly at 28 days.
+ * - free: attempts carry timestamps so `recentAttempts` is cut exactly at 14 days.
  *   Monthly buckets have no finer granularity, so months that overlap the 28-day window are kept
  *   (the "6 months" range can therefore include up to ~1 month of older presses for free accounts).
  */

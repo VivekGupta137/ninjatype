@@ -1,9 +1,9 @@
 # Pro gating: more reasons to upgrade
 
-Status: Implemented in 5.1.0; staged, not deployed. The new gates remain off by default in `src/lib/entitlements.ts`. Existing Free history and account rules are unchanged.
+Status: Implemented in 5.1.0. All gates in `src/lib/entitlements.ts` are switched on (`enabled: true`); set a flag back to `false` to roll a single gate back. Existing Free history and account rules are unchanged.
 
 - Implemented: sample-only locked analytics; history ranges and CSV/JSON exports; grandfathered material capacity and library tools; strict rules and custom lengths; three Free themes plus Violet Dusk for Pro; result-card style controls; and per-feature conversion events and dismissible nudges.
-- Apply `bun run db:account 0014` before deploying the updated account sync service. Keep verified sync opt-in per device. The account archive stays separate from a downgraded account’s rolling Free upload pool.
+- `bun run db:account 0014` was applied to the Turso account DB (`ninjatype-vivekgupta137`) on 4 Dec 2026; re-running is safe. Apply it to any other environment before deploying the updated account sync service. Keep verified sync opt-in per device. The account archive stays separate from a downgraded account’s rolling Free upload pool.
 - Existing links continue to render their encoded styles. New basic cards are landscape; Pro adds layout, palette and avatar controls. URL editing can still select cosmetic styles; the server grants no account access or Pro status based on a share URL. Every card retains `ninjatype.com` attribution.
 - No free trial or one-time theme migration notice. The settings remain saved on downgrade. Newly added shared challenge copy follows the existing English/German strings; full translation to other locale UIs is separate.
 **Prerequisite:** `plan/feature/free-account-gating.md` ships first. It creates `src/lib/entitlements.ts` (with `requires: "account"`) and `RequireAccount`; this plan extends them with `requires: "pro"`.
@@ -72,6 +72,7 @@ Add tangible Pro value without gating anything that ranks or that is the core ty
 - Enforcement in typing logic (`hooks/useTypedText.tsx`) and a result flag `strictMode` recorded on the session so history can filter.
 - Free users can see the toggles with Pro badges. A saved Pro-only config reverts to defaults when not Pro (same pattern as `availableTheme`), but the saved value is preserved.
 - Exclude hacker typer and learn lessons.
+- UI (`components/toolbar/TestSettings.tsx`): the practice toolbar is one line — `Time Words Quotes [settings] | [quick presets]`. The settings key is icon-only until a challenge or custom length is active (then it is filled and shows a short summary such as `90s · ≥95%`; the summary hides at ≤600px but stays in the accessible name). Its dialog holds every test option: mode, duration/word count/quote set as keycap choices with a Pro **Custom** key that reveals an input, and the challenge rules (switches plus minimum accuracy Off/90/95/98/100/Custom). Defaults: 25s, 25 words, Motivate, accuracy Off, rules off; *Reset to defaults* restores them. A custom length appears as a selected key in the quick presets.
 - Needs tests in `useTypedText` and config schema; Japanese romaji and Arabic modes must be checked for compatibility.
 
 ### 6. Pro themes

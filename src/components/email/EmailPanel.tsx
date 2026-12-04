@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { Card, Chip } from "@heroui/react";
+import { SelectField, FileKey } from "@/components/ui/Fields";
+import { Card, Chip, Input, Label, ListBox, Select, TextField } from "@heroui/react";
+import Notice from "@/components/ui/Notice";
+import { FormTextField } from "@/components/ui/Form";
 import { parseEmailImport } from "@/lib/emailImport";
 import KeyButton from "@/components/ui/KeyButton";
 import "@/styles/ui.css";
@@ -93,8 +96,8 @@ export default function EmailPanel() {
     if (!token) return (
         <Card className="em-card"><form onSubmit={signIn} className="em-form">
             <h2>Access token</h2>
-            <label className="em-field">Token<input className="chl-input" type="password" autoComplete="current-password" value={input} onChange={e => setInput(e.target.value)} required /></label>
-            {msg && <p role="alert" className="em-msg em-msg--bad">{msg.text}</p>}
+            <FormTextField name="token" label="Token" type="password" autoComplete="current-password" value={input} onChange={setInput} isRequired />
+            {msg && <Notice tone="danger" role="alert">{msg.text}</Notice>}
             <KeyButton variant="primary" type="submit" isDisabled={busy}>Unlock</KeyButton>
         </form></Card>
     );
@@ -105,9 +108,9 @@ export default function EmailPanel() {
                 <div className="em-row"><h2>Import from JSON</h2><KeyButton size="sm" onPress={() => setImportOpen(o => !o)}>{importOpen ? "Close" : "Import JSON"}</KeyButton></div>
                 {importOpen && <>
                     <p className="em-note">An array of emails, or {`{ "emails": [...] }`}. Fields: from, to (string or array), subject, body, and optionally fromName, bcc, replyTo, format ("text" or "html"), scheduledAt (ISO 8601). Replaces the emails below.</p>
-                    <label className="em-field">JSON<textarea className="chl-textarea em-mono" rows={10} value={importText} onChange={e => setImportText(e.target.value)} placeholder={SAMPLE} /></label>
+                    <FormTextField name="json" label="JSON" multiline rows={10} className="em-mono" value={importText} onChange={setImportText} placeholder={SAMPLE} />
                     <div className="em-row">
-                        <label className="em-note">Or upload a .json file <input type="file" accept="application/json,.json" onChange={async e => { const f = e.target.files?.[0]; if (f) setImportText(await f.text()); }} /></label>
+                        <FileKey accept={["application/json", ".json"]} onSelect={async ([f]) => { if (f) setImportText(await f.text()); }}>Upload a .json file</FileKey>
                         <KeyButton variant="primary" onPress={() => applyImport(importText)} isDisabled={!importText.trim()}>Load emails</KeyButton>
                     </div>
                 </>}
@@ -118,26 +121,22 @@ export default function EmailPanel() {
                         <div className="em-row"><h2>Email {i + 1}</h2>
                             {drafts.length > 1 && <KeyButton size="sm" variant="ghost" onPress={() => setDrafts(x => x.filter(y => y.key !== d.key))}>Remove</KeyButton>}</div>
                         <div className="em-grid">
-                            <label className="em-field">From
-                                <select className="chl-select" value={d.sender} onChange={e => patch(d.key, { sender: e.target.value })}>
-                                    {SENDERS.map(s => <option key={s}>{s}</option>)}<option value={CUSTOM}>Custom @ninjatype.com…</option>
-                                </select></label>
-                            {d.sender === CUSTOM && <label className="em-field">Custom name<span className="em-suffix"><input className="chl-input" value={d.custom} onChange={e => patch(d.key, { custom: e.target.value })} placeholder="support" required /><span>@ninjatype.com</span></span></label>}
-                            <label className="em-field">Display name (optional)<input className="chl-input" value={d.fromName} onChange={e => patch(d.key, { fromName: e.target.value })} maxLength={80} /></label>
-                            <label className="em-field">Reply-to (optional)<input className="chl-input" type="email" value={d.replyTo} onChange={e => patch(d.key, { replyTo: e.target.value })} /></label>
+                            <SelectField label="From" value={d.sender} onChange={v => patch(d.key, { sender: v })} options={[...SENDERS.map((x): [string, string] => [x, x]), [CUSTOM, "Custom @ninjatype.com…"]]} />
+                            {d.sender === CUSTOM && <FormTextField name={`custom-${d.key}`} label="Custom name (before @ninjatype.com)" value={d.custom} onChange={v => patch(d.key, { custom: v })} placeholder="support" isRequired />}
+                            <FormTextField name={`fromName-${d.key}`} label="Display name (optional)" value={d.fromName} onChange={v => patch(d.key, { fromName: v })} maxLength={80} />
+                            <FormTextField name={`replyTo-${d.key}`} label="Reply-to (optional)" type="email" value={d.replyTo} onChange={v => patch(d.key, { replyTo: v })} />
                         </div>
-                        <label className="em-field">To (comma or space separated, max 50)<input className="chl-input" value={d.to} onChange={e => patch(d.key, { to: e.target.value })} required /></label>
-                        <label className="em-field">Bcc (optional, counts toward the 50 limit)<input className="chl-input" value={d.bcc} onChange={e => patch(d.key, { bcc: e.target.value })} /></label>
-                        <label className="em-field">Subject<input className="chl-input" value={d.subject} onChange={e => patch(d.key, { subject: e.target.value })} maxLength={300} required /></label>
-                        <label className="em-field">Body<textarea className="chl-textarea" rows={8} value={d.body} onChange={e => patch(d.key, { body: e.target.value })} required /></label>
+                        <FormTextField name={`to-${d.key}`} label="To (comma or space separated, max 50)" value={d.to} onChange={v => patch(d.key, { to: v })} isRequired />
+                        <FormTextField name={`bcc-${d.key}`} label="Bcc (optional, counts toward the 50 limit)" value={d.bcc} onChange={v => patch(d.key, { bcc: v })} />
+                        <FormTextField name={`subject-${d.key}`} label="Subject" value={d.subject} onChange={v => patch(d.key, { subject: v })} maxLength={300} isRequired />
+                        <FormTextField name={`body-${d.key}`} label="Body" multiline rows={8} value={d.body} onChange={v => patch(d.key, { body: v })} isRequired />
                         <div className="em-grid">
-                            <label className="em-field">Format
-                                <select className="chl-select" value={d.format} onChange={e => patch(d.key, { format: e.target.value as "text" | "html" })}><option value="text">Plain text</option><option value="html">HTML</option></select></label>
-                            <label className="em-field">Schedule (your local time; empty = send now)<input className="chl-input" type="datetime-local" value={d.scheduledAt} onChange={e => patch(d.key, { scheduledAt: e.target.value })} /></label>
+                            <SelectField label="Format" value={d.format} onChange={v => patch(d.key, { format: v as "text" | "html" })} options={[["text", "Plain text"], ["html", "HTML"]]} />
+                            <TextField value={d.scheduledAt} onChange={v => patch(d.key, { scheduledAt: v })}><Label>Schedule (your local time; empty = send now)</Label><Input type="datetime-local" /></TextField>
                         </div>
                     </div></Card>
                 ))}
-                {msg && <p role="status" className={`em-msg ${msg.ok ? "em-msg--ok" : "em-msg--bad"}`}>{msg.text}</p>}
+                {msg && <Notice tone={msg.ok ? "success" : "danger"} role={msg.ok ? "status" : "alert"}>{msg.text}</Notice>}
                 <div className="em-row">
                     <KeyButton onPress={() => setDrafts(d => [...d, blank()])} isDisabled={drafts.length >= 100}>+ Add another email</KeyButton>
                     <KeyButton variant="primary" type="submit" isDisabled={busy}>{busy ? "Sending…" : drafts.length > 1 ? `Send ${drafts.length} emails` : "Send"}</KeyButton>

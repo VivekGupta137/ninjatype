@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Card, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { LoadingRow } from "@/components/ui/Feedback";
+import { Card, Skeleton, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import Notice from "@/components/ui/Notice";
 import { ArrowLeft } from "lucide-react";
 import KeyLink from "@/components/ui/KeyLink";
 import TeacherNav from "./TeacherNav";
@@ -26,7 +28,7 @@ function Back() {
     return <KeyLink href="/teacher/dashboard/" variant="ghost" size="sm"><ArrowLeft size={14} aria-hidden="true" />Back to dashboard</KeyLink>;
 }
 
-function Notice({ title, children }: { title: string; children?: React.ReactNode }) {
+function EmptyState({ title, children }: { title: string; children?: React.ReactNode }) {
     return (
         <Card className="tdt-empty"><Card.Content>
             <h2>{title}</h2>
@@ -70,10 +72,10 @@ export default function StudentDetail() {
         </div>
     );
 
-    if (linkId === undefined || (linkId && state.kind === "loading")) return shell(<p className="tdt-note" role="status">Loading student…</p>);
-    if (!linkId) return shell(<Notice title="No student selected"><p>Open a student from your dashboard to see their progress.</p></Notice>);
-    if (state.kind === "error") return shell(<Notice title="Could not load this student"><p role="alert" className="tdt-error">{state.message}</p></Notice>);
-    if (state.kind === "missing") return shell(<Notice title="Student not found"><p>This student does not exist or is not in your class.</p></Notice>);
+    if (linkId === undefined || (linkId && state.kind === "loading")) return shell(<LoadingRow>Loading student…</LoadingRow>);
+    if (!linkId) return shell(<EmptyState title="No student selected"><p>Open a student from your dashboard to see their progress.</p></EmptyState>);
+    if (state.kind === "error") return shell(<Notice tone="danger" role="alert" title="Could not load this student">{state.message}</Notice>);
+    if (state.kind === "missing") return shell(<EmptyState title="Student not found"><p>This student does not exist or is not in your class.</p></EmptyState>);
     if (state.kind !== "ready") return null;
 
     const { student, sessions } = state;
@@ -83,7 +85,7 @@ export default function StudentDetail() {
     return shell(
         <>
             <StudentHeader student={student} onChange={s => setState({ kind: "ready", student: s, sessions })} onRemoved={() => { window.location.href = "/teacher/dashboard/"; }} />
-            {paused && <p className="tdt-banner" role="status">This link is paused because your plan limit was reached. The student’s data is read-only until it resumes.</p>}
+            {paused && <Notice tone="warning" role="status">This link is paused because your plan limit was reached. The student’s data is read-only until it resumes.</Notice>}
             <ToggleButtonGroup className="key-group tdt-tabs" aria-label="Student sections" selectionMode="single" disallowEmptySelection selectedKeys={new Set([tab])}
                 onSelectionChange={keys => { const v = Array.from(keys)[0] as Tab | undefined; if (v) setTab(v); }}>
                 {TABS.map(t => <ToggleButton key={t.id} id={t.id} className="key-btn key-btn--ghost">{t.label}</ToggleButton>)}
@@ -91,11 +93,11 @@ export default function StudentDetail() {
 
             {tab === "feedback" ? <FeedbackThread linkId={student.linkId} sessions={sessions} disabled={paused} />
                 : noSessions ? (
-                    <Notice title={student.status === "pending" ? "Waiting for approval" : student.shareEnabled ? "No practice shared yet" : "Not sharing practice yet"}>
+                    <EmptyState title={student.status === "pending" ? "Waiting for approval" : student.shareEnabled ? "No practice shared yet" : "Not sharing practice yet"}>
                         <p>{student.status === "pending" ? "Approve this student from the dashboard to see their progress." : student.shareEnabled ? "Once they complete a typing test it will appear here." : "This student has not shared their practice history with you yet. Challenge results will still appear here once they complete one."}</p>
-                    </Notice>
+                    </EmptyState>
                 ) : tab === "overview" ? <StudentOverview sessions={sessions} />
-                : <Suspense fallback={<p className="tdt-note" role="status">Loading analytics…</p>}><StudentAnalytics sessions={sessions} /></Suspense>}
+                : <Suspense fallback={<Skeleton className="tdt-skel" role="status" aria-label="Loading analytics" />}><StudentAnalytics sessions={sessions} /></Suspense>}
         </>,
     );
 }

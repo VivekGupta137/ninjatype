@@ -2,6 +2,7 @@
 import Footer from '@/components/Footer';
 import Header from '@/components/Header.astro';
 import { FaqSection } from '@/components/ui/Faq';
+import TextLink from '@/components/ui/TextLink';
 import HowToRace from '@/components/multiplayer/HowToRace';
 import MultiplayerContainer from '@/components/multiplayer/MultiplayerContainer';
 import TrainingGuides from '@/components/blog/TrainingGuides.astro';
@@ -42,8 +43,8 @@ const schemaMarkup = createSchemaGraph(
             <MultiplayerContainer client:load />
             <div class="online-workspace multiplayer-workspace multiplayer-learn-more">
                 <HowToRace client:visible />
-                <p class="multiplayer-guide-link">Want a solo round? Try <a href="/ghost-race/">Ghost Race</a>, <a href="/">typing practice</a>, or <a href="/learn/">free touch typing lessons</a>.</p>
-                <p class="multiplayer-guide-link">Looking for a TypeRacer alternative? Explore our <a href="/lp/typeracer-alternative/">TypeRacer alternative comparison</a> to compare the experience and choose your next typing game.</p>
+                <p class="multiplayer-guide-link">Want a solo round? Try <TextLink variant="underline" href="/ghost-race/">Ghost Race</TextLink>, <TextLink variant="underline" href="/">typing practice</TextLink>, or <TextLink variant="underline" href="/learn/">free touch typing lessons</TextLink>.</p>
+                <p class="multiplayer-guide-link">Looking for a TypeRacer alternative? Explore our <TextLink variant="underline" href="/lp/typeracer-alternative/">TypeRacer alternative comparison</TextLink> to compare the experience and choose your next typing game.</p>
                 <TrainingGuides app="multiplayer" />
                 <FaqSection client:visible title="Multiplayer typing test FAQ" faqs={multiplayerPageFAQs} />
             </div>

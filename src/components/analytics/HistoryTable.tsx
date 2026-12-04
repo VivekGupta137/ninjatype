@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Chip, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { Chip, ListBox, Select } from "@heroui/react";
+import FilterTabs from "@/components/ui/FilterTabs";
 import KeyButton from "@/components/ui/KeyButton";
 import type { TypingSession } from "@/store/history";
 import ShareResultButton from "@/components/share/ShareResultButton";
@@ -28,8 +29,12 @@ type HistoryTableProps = {
     sessions: TypingSession[];
     /** Reset the page’s time and mode filters when no attempts match. */
     onResetFilters?: () => void;
+    /** Label of the empty-state key that calls `onResetFilters`. */
+    resetLabel?: string;
     /** Hide the per-row share button (sessions that belong to someone else). */
     hideShare?: boolean;
+    /** Cap the table to the N most recent attempts and hide pagination / page-size controls. */
+    maxRows?: number;
 };
 
 const formatDate = (timestamp: number): string => {
@@ -67,13 +72,14 @@ const formatMode = (mode: string) => {
     if (mode === "time") return "Time";
     if (mode === "words") return "Words";
     if (mode === "quotes") return "Quotes";
+    if (mode === "passages") return "Passages";
     if (mode === "custom") return "My material";
     return mode;
 };
 
 const columnHelper = createColumnHelper<TypingSession>();
 
-const HistoryTable = ({ sessions, onResetFilters, hideShare = false }: HistoryTableProps) => {
+const HistoryTable = ({ sessions, onResetFilters, resetLabel = "Reset filters", hideShare = false, maxRows }: HistoryTableProps) => {
     const [sorting, setSorting] = useState<SortingState>([
         { id: "timestamp", desc: true },
     ]);
@@ -81,6 +87,15 @@ const HistoryTable = ({ sessions, onResetFilters, hideShare = false }: HistoryTa
         pageIndex: 0,
         pageSize: 10,
     });
+    const isCapped = maxRows != null;
+
+    const visibleSessions = useMemo(
+        () =>
+            isCapped
+                ? [...sessions].sort((a, b) => b.timestamp - a.timestamp).slice(0, maxRows)
+                : sessions,
+        [sessions, isCapped, maxRows],
+    );
 
     const [compact, setCompact] = useState(false);
     useEffect(() => {
@@ -92,8 +107,8 @@ const HistoryTable = ({ sessions, onResetFilters, hideShare = false }: HistoryTa
     }, []);
 
     const bestWpm = useMemo(
-        () => (sessions.length ? Math.max(...sessions.map((s) => s.wpm)) : 0),
-        [sessions],
+        () => (visibleSessions.length ? Math.max(...visibleSessions.map((s) => s.wpm)) : 0),
+        [visibleSessions],
     );
 
     const columns = useMemo(
@@ -194,18 +209,19 @@ const HistoryTable = ({ sessions, onResetFilters, hideShare = false }: HistoryTa
                 enableSorting: false,
                 cell: ({ row }) => row.original.strictFailure ? null : <ShareResultButton
                     result={practiceShareSnapshot(row.original)}
-                    label={compact ? "Share attempt" : undefined}
                     accessibleLabel={`Share attempt: ${row.original.wpm} WPM from ${formatDate(row.original.timestamp)}`}
                 />,
             })]),
         ],
-        [bestWpm, compact, hideShare],
+        [bestWpm, hideShare],
     );
 
+    const effectivePagination = isCapped ? { pageIndex: 0, pageSize: maxRows } : pagination;
+
     const table = useReactTable({
-        data: sessions,
+        data: visibleSessions,
         columns,
-        state: { sorting, pagination },
+        state: { sorting, pagination: effectivePagination },
         onSortingChange: setSorting,
         onPaginationChange: setPagination,
         getCoreRowModel: getCoreRowModel(),
@@ -225,7 +241,7 @@ const HistoryTable = ({ sessions, onResetFilters, hideShare = false }: HistoryTa
                 <p>Choose a different period or test mode.</p>
                 {onResetFilters && (
                     <KeyButton variant="primary" onPress={onResetFilters}>
-                        Reset filters<ArrowRight size={14} aria-hidden="true" />
+                        {resetLabel}<ArrowRight size={14} aria-hidden="true" />
                     </KeyButton>
                 )}
             </div>
@@ -252,37 +268,45 @@ const HistoryTable = ({ sessions, onResetFilters, hideShare = false }: HistoryTa
         <div className="history-datatable">
             <div className="history-datatable-toolbar">
                 <span className="history-result-count" aria-live="polite">
-                    {from}–{to} of {sessions.length}
+                    {isCapped
+                        ? sessions.length > maxRows
+                            ? `Recent ${visibleSessions.length} of ${sessions.length}`
+                            : `${visibleSessions.length} ${visibleSessions.length === 1 ? "attempt" : "attempts"}`
+                        : `${from}–${to} of ${sessions.length}`}
                 </span>
                 <div className="history-table-options">
-                    <label className="history-mobile-sort">
-                        <span className="sr-only">Sort attempts</span>
-                        <select
-                            aria-label="Sort attempts"
-                            value={sortValue}
-                            onChange={(event) => {
-                                const [id, direction] =
-                                    event.target.value.split(":");
-                                setSorting([
-                                    { id, desc: direction === "desc" },
-                                ]);
-                            }}
-                        >
-                            {!sortOptions.some(
-                                (option) => option.value === sortValue,
-                            ) && <option value={sortValue}>Custom sort</option>}
-                            {sortOptions.map((option) => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <div className="history-page-size"><span>Rows</span>
-                        <ToggleButtonGroup className="key-group" aria-label="Rows per page" selectionMode="single" disallowEmptySelection selectedKeys={new Set([String(pageSize)])} onSelectionChange={keys => { const v = Number(Array.from(keys)[0]); if (v) table.setPageSize(v); }}>
-                            {[10, 25, 50].map(size => <ToggleButton key={size} id={String(size)} className="key-btn key-btn--ghost">{size}</ToggleButton>)}
-                        </ToggleButtonGroup>
-                    </div>
+                    <Select
+                        className="history-mobile-sort"
+                        aria-label="Sort attempts"
+                        selectedKey={sortValue}
+                        onSelectionChange={(key) => {
+                            const [id, direction] = String(key).split(":");
+                            setSorting([{ id, desc: direction === "desc" }]);
+                        }}
+                    >
+                        <Select.Trigger>
+                            <Select.Value />
+                            <Select.Indicator />
+                        </Select.Trigger>
+                        <Select.Popover>
+                            <ListBox>
+                                {[
+                                    ...(sortOptions.some((option) => option.value === sortValue) ? [] : [{ value: sortValue, label: "Custom sort" }]),
+                                    ...sortOptions,
+                                ].map((option) => (
+                                    <ListBox.Item key={option.value} id={option.value} textValue={option.label}>
+                                        {option.label}
+                                        <ListBox.ItemIndicator />
+                                    </ListBox.Item>
+                                ))}
+                            </ListBox>
+                        </Select.Popover>
+                    </Select>
+                    {!isCapped && (
+                        <div className="history-page-size"><span>Rows</span>
+                            <FilterTabs size="sm" aria-label="Rows per page" items={[10, 25, 50].map(size => ({ id: String(size), label: String(size) }))} selectedKey={String(pageSize)} onSelectionChange={v => table.setPageSize(Number(v))} />
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -388,13 +412,15 @@ const HistoryTable = ({ sessions, onResetFilters, hideShare = false }: HistoryTa
                 </table>
             </div>
 
-            <div className="history-pagination">
-                <KeyButton isIconOnly variant="ghost" size="sm" onPress={() => table.setPageIndex(0)} isDisabled={!table.getCanPreviousPage()} aria-label="First page"><ChevronsLeft size={16} /></KeyButton>
-                <KeyButton isIconOnly variant="ghost" size="sm" onPress={() => table.previousPage()} isDisabled={!table.getCanPreviousPage()} aria-label="Previous page"><ChevronLeft size={16} /></KeyButton>
-                <Chip size="sm" variant="soft" className="history-page-status"><Chip.Label>Page <strong>{pageIndex + 1}</strong> of <strong>{Math.max(pageCount, 1)}</strong></Chip.Label></Chip>
-                <KeyButton isIconOnly variant="ghost" size="sm" onPress={() => table.nextPage()} isDisabled={!table.getCanNextPage()} aria-label="Next page"><ChevronRight size={16} /></KeyButton>
-                <KeyButton isIconOnly variant="ghost" size="sm" onPress={() => table.setPageIndex(pageCount - 1)} isDisabled={!table.getCanNextPage()} aria-label="Last page"><ChevronsRight size={16} /></KeyButton>
-            </div>
+            {!isCapped && (
+                <div className="history-pagination">
+                    <KeyButton isIconOnly variant="ghost" size="sm" onPress={() => table.setPageIndex(0)} isDisabled={!table.getCanPreviousPage()} aria-label="First page"><ChevronsLeft size={16} /></KeyButton>
+                    <KeyButton isIconOnly variant="ghost" size="sm" onPress={() => table.previousPage()} isDisabled={!table.getCanPreviousPage()} aria-label="Previous page"><ChevronLeft size={16} /></KeyButton>
+                    <Chip size="sm" variant="soft" className="history-page-status"><Chip.Label>Page <strong>{pageIndex + 1}</strong> of <strong>{Math.max(pageCount, 1)}</strong></Chip.Label></Chip>
+                    <KeyButton isIconOnly variant="ghost" size="sm" onPress={() => table.nextPage()} isDisabled={!table.getCanNextPage()} aria-label="Next page"><ChevronRight size={16} /></KeyButton>
+                    <KeyButton isIconOnly variant="ghost" size="sm" onPress={() => table.setPageIndex(pageCount - 1)} isDisabled={!table.getCanNextPage()} aria-label="Last page"><ChevronsRight size={16} /></KeyButton>
+                </div>
+            )}
         </div>
     );
 };

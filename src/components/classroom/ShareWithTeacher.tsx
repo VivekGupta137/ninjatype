@@ -3,6 +3,7 @@ import { useStore } from "@nanostores/react";
 import { Chip, Modal, useOverlayState } from "@heroui/react";
 import { GraduationCap } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
+import Notice from "@/components/ui/Notice";
 import { $teacherLink, hydrateTeacherLink, setSharing } from "@/store/classroom";
 import "@/styles/ui.css";
 import "@/styles/classroom.css";
@@ -37,7 +38,7 @@ export default function ShareWithTeacher({ since }: { since?: number }) {
                             <Modal.Header><Modal.Heading>Share with {link.teacherName}?</Modal.Heading></Modal.Header>
                             <Modal.Body>
                                 <p className="cls-note">This turns on "Share my progress". {since ? "This result and your future sessions" : "Your future sessions"} (WPM, accuracy, errors, duration, mode, key and finger stats) will be sent. Your custom text, themes and email are never shared. You can turn it off any time on the Classroom page.</p>
-                                {error && <p className="cls-error" role="alert">{error}</p>}
+                                {error && <Notice tone="danger" role="alert">{error}</Notice>}
                             </Modal.Body>
                             <Modal.Footer>
                                 <KeyButton onPress={confirm.close}>Cancel</KeyButton>

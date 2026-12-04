@@ -1,4 +1,8 @@
 ---
+import KeyLink from '@/components/ui/KeyLink';
+import { ArrowRight } from 'lucide-react';
+import { Card, Chip } from '@heroui/react';
+import PageHeader from '@/components/ui/PageHeader';
 import { getCollection, render } from 'astro:content';
 import LocaleLayout from '@/layouts/LocaleLayout.astro';
 import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema.astro';
@@ -47,93 +51,27 @@ const schema = {
     ]} />
     <main id="main-content" class="blog-shell locale-blog-article">
         <article>
-            <header class="blog-article-heading locale-article-heading">
-                <span class="locale-chip">{post.data.category}</span>
-                <h1>{post.data.title}</h1>
-                <p class="blog-deck">{post.data.description}</p>
+            <div class="blog-article-heading locale-article-heading">
+                <PageHeader title={post.data.title} lede={post.data.description}>
+                    <Chip slot="eyebrow" size="sm" variant="soft"><Chip.Label>{post.data.category}</Chip.Label></Chip>
+                    <KeyLink slot="actions" variant="primary" href={practiceHrefFor(locale)}>{strings.blog.practiceTestCta}<ArrowRight size={14} aria-hidden="true" /></KeyLink>
+                </PageHeader>
                 <div class="locale-article-meta">
                     <span>{post.data.author}</span>
                     <time datetime={post.data.publishDate}>{published}</time>
                     <span>{post.data.readTime}</span>
                 </div>
-                <div class="locale-article-action">
-                    <a class="locale-primary" href={practiceHrefFor(locale)}>{strings.blog.practiceTestCta}<span aria-hidden="true">→</span></a>
-                </div>
-            </header>
+            </div>
             <div class="blog-article-content"><Prose><Content /></Prose></div>
         </article>
         {related.length > 0 && <section class="blog-posts locale-related" aria-labelledby="related-title">
             <div class="blog-section-heading"><h2 id="related-title">{strings.blog.relatedTitle}</h2></div>
             <div class="blog-grid blog-grid--related">
-                {related.map(p => <article class="blog-card locale-blog-card">
-                    <span class="locale-chip">{p.data.category}</span>
+                {related.map(p => <Card className="blog-card locale-blog-card">
+                    <Chip size="sm" variant="soft"><Chip.Label>{p.data.category}</Chip.Label></Chip>
                     <h3><a href={`/${locale}/blog/${p.id}/`}>{p.data.title}</a></h3>
-                </article>)}
+                </Card>)}
             </div>
         </section>}
     </main>
 </LocaleLayout>
-
-<style>
-    .locale-blog-article {
-        max-width: 760px;
-        margin-inline: auto;
-        padding: 72px 24px 88px;
-    }
-    .locale-article-heading h1 {
-        font-size: clamp(28px, 4vw, 42px);
-        letter-spacing: -0.03em;
-        margin-top: 16px;
-        line-height: 1.15;
-    }
-    .locale-article-heading .blog-deck {
-        color: var(--muted);
-        margin-top: 16px;
-        font-size: 16.5px;
-        line-height: 1.6;
-    }
-    .locale-chip {
-        display: inline-block;
-        font-size: 11px;
-        color: var(--muted);
-        border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
-        border-radius: 999px;
-        padding: 3px 10px;
-    }
-    .locale-article-meta {
-        display: flex;
-        gap: 18px;
-        margin-top: 16px;
-        font-size: 13px;
-        color: var(--muted);
-        flex-wrap: wrap;
-    }
-    .locale-article-action {
-        margin-top: 24px;
-    }
-    .locale-primary {
-        background: var(--accent);
-        color: var(--accent-foreground);
-        padding: 12px 18px;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 14px;
-        text-decoration: none;
-        display: inline-flex;
-        gap: 8px;
-    }
-    .locale-blog-article .blog-article-content {
-        margin-top: 40px;
-    }
-    .locale-related {
-        margin-top: 56px;
-    }
-    .locale-related h3 {
-        margin-top: 12px;
-        font-size: 17px;
-    }
-    .locale-related h3 a {
-        color: var(--foreground);
-        text-decoration: none;
-    }
-</style>

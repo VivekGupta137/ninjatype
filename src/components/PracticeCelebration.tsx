@@ -2,6 +2,8 @@ import { Flame, Trophy, X } from "lucide-react";
 import type { CSSProperties } from "react";
 import { confettiParticles } from "@/lib/celebrations";
 import { useCelebration } from "@/hooks/useCelebration";
+import KeyButton from "@/components/ui/KeyButton";
+import TextLink from "@/components/ui/TextLink";
 
 const particles = confettiParticles();
 
@@ -32,14 +34,14 @@ export default function PracticeCelebration() {
                     <div className="practice-celebration-copy">
                         {event.streak !== undefined && <div className="practice-celebration-item">
                             <Flame size={20} strokeWidth={1.7} aria-hidden="true" />
-                            <div><strong>+1 added to your daily streak</strong><p>{event.streak} {event.streak === 1 ? "day" : "days"} · today's practice is complete.</p><a href="/history/#practice-streak">View and share your streak →</a></div>
+                            <div><strong>+1 added to your daily streak</strong><p>{event.streak} {event.streak === 1 ? "day" : "days"} · today's practice is complete.</p><TextLink href="/history/#practice-streak" size="sm" showAnchorIcon={false}>View and share your streak →</TextLink></div>
                         </div>}
                         {event.record && <div className="practice-celebration-item">
                             <Trophy size={20} strokeWidth={1.7} aria-hidden="true" />
                             <div><strong>New personal best!</strong><p>Congratulations on breaking your record.</p><p className="practice-celebration-score">{event.record.previousWpm} → {event.record.wpm} WPM</p></div>
                         </div>}
                     </div>
-                    <button type="button" onClick={dismiss} aria-label="Dismiss celebration" className="practice-celebration-close"><X size={16} aria-hidden="true" /></button>
+                    <KeyButton isIconOnly size="sm" variant="ghost" onPress={dismiss} aria-label="Dismiss celebration" className="practice-celebration-close"><X size={16} aria-hidden="true" /></KeyButton>
                 </aside>
             </>}
         </>

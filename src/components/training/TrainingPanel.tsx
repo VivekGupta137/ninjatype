@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
+import { LoadingRow } from "@/components/ui/Feedback";
 import { useStore } from "@nanostores/react";
-import { Alert, Card, Chip } from "@heroui/react";
-import { ArrowRight, Dumbbell, LoaderCircle } from "lucide-react";
+import { Card, Chip } from "@heroui/react";
+import { ArrowRight, Dumbbell } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
+import Notice from "@/components/ui/Notice";
 import KeyLink from "@/components/ui/KeyLink";
 import { ProBadge } from "@/components/ui/ProBadge";
 import PriorityKeys from "./PriorityKeys";
@@ -62,7 +64,7 @@ function Step({ step, index }: { step: PlanStep; index: number }) {
                     <p className="trn-step-note">Saved to My material when you start. Your drill can change as your typing data changes.</p>
                 </div>}
                 {step.id === "retest" && <p className="trn-step-note">Starting this test changes your current test settings.</p>}
-                {error && <p className="acct-note" role="alert">{error}</p>}
+                {error && <Notice tone="danger" role="alert">{error}</Notice>}
                 <KeyButton variant={index === 0 ? "primary" : "secondary"} size="sm" onPress={run}>{step.id === "drill" ? "Start drill" : "Start test"}<ArrowRight size={14} aria-hidden="true" /></KeyButton>
             </Card.Content>
             </Card>
@@ -116,7 +118,7 @@ function Review() {
             <p className="acct-note">In the last 7 days.</p>
             {lessons.drills > 0 && <p className="acct-note trn-lessons-week">Lessons: {lessons.drills} {lessons.drills === 1 ? "drill" : "drills"} on {lessons.practiceDays} {lessons.practiceDays === 1 ? "day" : "days"}{lessons.levelsPassed ? `, ${lessons.levelsPassed} ${lessons.levelsPassed === 1 ? "level" : "levels"} passed` : ""}{lessons.keysFaster ? `, ${lessons.keysFaster} ${lessons.keysFaster === 1 ? "key" : "keys"} getting faster` : ""}.</p>}
             {review.status === "insufficient" ? (
-                <Alert status="default"><Alert.Indicator /><Alert.Content><Alert.Title>Not enough evidence yet</Alert.Title><Alert.Description>{review.missing}</Alert.Description></Alert.Content></Alert>
+                <Notice tone="neutral" title="Not enough evidence yet">{review.missing}</Notice>
             ) : (
                 <>
                     <div className="trn-table-wrap" role="region" aria-label="This week compared with last week" tabIndex={0}>
@@ -133,7 +135,7 @@ function Review() {
                             </tbody>
                         </table>
                     </div>
-                    {review.plateau && <Alert status="warning"><Alert.Indicator /><Alert.Content><Alert.Title>Possible plateau</Alert.Title><Alert.Description>Your speed on these settings has stayed within 2 WPM for three weeks. Try the key drill daily, or slow down for one week and aim for fewer errors.</Alert.Description></Alert.Content></Alert>}
+                    {review.plateau && <Notice tone="warning" title="Possible plateau">Your speed on these settings has stayed within 2 WPM for three weeks. Try the key drill daily, or slow down for one week and aim for fewer errors.</Notice>}
                     <p className="acct-note">Only tests with the same mode, length and word list are compared, and each side needs at least {MIN_PER_WEEK} tests. Changes under 2 WPM count as steady.</p>
                 </>
             )}
@@ -145,11 +147,11 @@ function Review() {
 export default function TrainingPanel() {
     const account = useStore($account);
     useEffect(() => { void refreshAccount(); }, []);
-    if (account.status === "loading") return <p className="trn-status"><LoaderCircle className="acct-spin" size={16} aria-hidden="true" /> Loading your training…</p>;
+    if (account.status === "loading") return <LoadingRow>Loading your training…</LoadingRow>;
     if (account.status === "error") return (
         <Card className="acct-card trn-gate">
             <h2>Could not load your training</h2>
-            <p className="acct-note" role="alert">{account.message}</p>
+            <Notice tone="danger" role="alert">{account.message}</Notice>
             <div className="acct-actions"><KeyButton onPress={() => { $account.set({ status: "loading" }); void refreshAccount(); }}>Try again</KeyButton></div>
         </Card>
     );

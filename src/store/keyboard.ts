@@ -3,14 +3,16 @@ import { atom, computed, effect } from "nanostores";
 import { $config } from "./config";
 import { $customRun } from "./customRun";
 import { initialWindowCount, nextWindowCount, windowedSentence } from "@/lib/customMaterial";
-import { createSentenceFromQuotes, createSentenceFromWords, genOneWord } from "@/util/sentence";
+import { createSentenceFromQuotes, createSentenceFromWords, genOneWord, pickQuote } from "@/util/sentence";
+import { passageSourceFor } from "@/constants/passages";
+import { clientLocale } from "@/lib/appLocale";
 import { KBSTATE, KBTYPINGSTATE } from "@/constants/keyboardState";
 import { toMillis } from "@/util/utilities";
 import { $account } from "./account";
 import { cachedPro } from "./customThemes";
 import { entitlementFor, FEATURES } from "@/lib/entitlements";
 import { effectiveChallenge, NO_CHALLENGE, type StrictFailure } from "@/lib/strictPractice";
-import { createFetcherStore, type FetchWordListType } from "./fetcher";
+import { createFetcherStore, type FetchWordListType, type QuoteType } from "./fetcher";
 
 export const $kbSentence = atom<string>("");
 export const $kbTypedText = atom<string>("");
@@ -25,6 +27,22 @@ const $fetchDictionaryKey = atom<string>('1k');
 // Astro dev requires a trailing slash; Pages serves the generated extensionless file.
 export const $wordListFetched = createFetcherStore<FetchWordListType>(['/api/words/', $fetchDictionaryKey, import.meta.env.DEV ? '/' : '']);
 export const $wordList = atom<FetchWordListType | null>(null);
+/** The book passage being typed (Passages mode), for the credit line. */
+export const $kbPassage = atom<QuoteType | null>(null);
+
+/** Swap in a different book passage (Passages mode) without changing settings. */
+export function nextPassage() {
+    const list = $wordList.get();
+    if (list?.type !== "quotelist" || !list.quotes[0]?.book) return;
+    const current = $kbPassage.get();
+    const others = list.quotes.filter(item => item.quote !== current?.quote);
+    const passage = others[Math.floor(Math.random() * others.length)] ?? current;
+    if (!passage) return;
+    $kbPassage.set(passage);
+    $kbTypingState.set(KBTYPINGSTATE.IDLE);
+    $kbTypedText.set("");
+    $kbSentence.set(passage.quote);
+}
 
 export const $runChallenge = atom(NO_CHALLENGE);
 export const $strictFailure = atom<{ reason: StrictFailure; accuracy: number; errors: number } | null>(null);
@@ -77,7 +95,7 @@ effect([$kbSentence, $kbTypedText, $config], (kbSentence, kbTypedText, config) =
     const run = $customRun.get();
     const mode = run ? (run.timeLimit ? "time" : "words") : config.mode;
     // check for completion for word count mode
-    if (mode === "words" || mode === "quotes") {
+    if (mode === "words" || mode === "quotes" || mode === "passages") {
         const targetWords = kbSentence.trim().split(" ");
         const typedWords = kbTypedText.trim().split(" ");
         if (typedWords.length == targetWords.length && typedWords[typedWords.length -1].length === targetWords[targetWords.length -1].length) {
@@ -128,10 +146,14 @@ effect([$wordList, $config], (wordList, config) => {
     $kbState.set(KBSTATE.LOADING);
     const mode = config.mode;
     const customRun = $customRun.get();
-    const sentence = customRun ? windowedSentence(customRun.sentence, initialWindowCount(customRun.words)) : mode != "quotes" ? createSentenceFromWords(
-        wordList,
-        mode == "words" ? (challengeForCurrentTest(config).words || parseInt(config.maxWordCount)) : 50
-    ) : createSentenceFromQuotes(wordList);
+    // The previous source can still be loaded for a moment after a mode switch; only book entries are passages.
+    const picked = !customRun && mode === "passages" ? pickQuote(wordList) : null;
+    const passage = picked?.book ? picked : null;
+    $kbPassage.set(passage);
+    const sentence = customRun ? windowedSentence(customRun.sentence, initialWindowCount(customRun.words))
+        : mode === "passages" ? passage?.quote ?? ""
+        : mode === "quotes" ? (wordList?.type === "quotelist" && wordList.quotes[0]?.book ? "" : createSentenceFromQuotes(wordList))
+        : createSentenceFromWords(wordList, mode == "words" ? (challengeForCurrentTest(config).words || parseInt(config.maxWordCount)) : 50);
     $kbSentence.set(sentence);
     $kbState.set(KBSTATE.FOCUSSED);
     $kbTypingState.set(KBTYPINGSTATE.IDLE);
@@ -183,7 +205,7 @@ effect([$countdownTimer, $kbTypingState], (newValue, kbTypingState) => {
 effect([$config], (config) => {
     if (typeof window === "undefined") return;
     // reset the dictionary fetch key
-    const source = config.mode === "quotes" ? config.quotes : config.dictionary;
+    const source = config.mode === "quotes" ? config.quotes : config.mode === "passages" ? passageSourceFor(clientLocale()) : config.dictionary;
     if( source !== $fetchDictionaryKey.get()) {
         $fetchDictionaryKey.set( source );
         $kbState.set(KBSTATE.LOADING);

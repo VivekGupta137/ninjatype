@@ -10,6 +10,8 @@ import AnalyticsContainer from "@/components/analytics/AnalyticsContainer.astro"
 import BottomToolbar from "@/components/toolbar/BottomToolbar";
 import LocalePracticeInit from "@/components/LocalePracticeInit";
 import { FaqList } from "@/components/ui/Faq";
+import TextLink from "@/components/ui/TextLink";
+import { ArrowRight } from "lucide-react";
 import PracticeHelp from "@/components/seo/PracticeHelp.astro";
 import { mainPageFAQs } from "@/constants/faq";
 import {
@@ -71,19 +73,19 @@ const schemaMarkup = createSchemaGraph(
             <BottomToolbar client:load />
             <PracticeHelp>
                 <h3>Train like a typing ninja with NinjaType</h3>
-                <p>Build accurate keyboard habits with a free typing test, <a href="/learn/">touch typing practice</a> and a <a href="/multiplayer-typing-race/">typing race with friends</a>. Choose the exercise that fits your next goal, then compare completed results.</p>
+                <p>Build accurate keyboard habits with a free typing test, <TextLink variant="underline" href="/learn/">touch typing practice</TextLink> and a <TextLink variant="underline" href="/multiplayer-typing-race/">typing race with friends</TextLink>. Choose the exercise that fits your next goal, then compare completed results.</p>
                 <h3>Test your typing speed and accuracy</h3>
                 <ol>
                     <li>Choose a word count or timed typing test and a dictionary in the controls above.</li>
                     <li>Focus the typing area and copy the passage. Review your WPM, accuracy, and highlighted mistakes.</li>
-                    <li>Repeat with the same settings and compare your saved results in <a href="/history/">typing history</a>.</li>
+                    <li>Repeat with the same settings and compare your saved results in <TextLink variant="underline" href="/history/">typing history</TextLink>.</li>
                 </ol>
                 <h3>Find your next typing exercise</h3>
-                <p>New to the keyboard? Try our <a href="/learn/">free touch typing lessons</a> for home row and finger placement practice. For typing games, <a href="/multiplayer-typing-race/">race with friends</a> or <a href="/ghost-race/">challenge your personal best in Ghost Race</a>.</p>
+                <p>New to the keyboard? Try our <TextLink variant="underline" href="/learn/">free touch typing lessons</TextLink> for home row and finger placement practice. For typing games, <TextLink variant="underline" href="/multiplayer-typing-race/">race with friends</TextLink> or <TextLink variant="underline" href="/ghost-race/">challenge your personal best in Ghost Race</TextLink>.</p>
                 <h3>Typing test FAQ</h3>
                 <FaqList client:visible faqs={mainPageFAQs} />
-                <p><a href="/help/">Help with lessons, multiplayer, and Ghost Race →</a></p>
-                <p>Find your daily typing home: <a href="/lp/">compare typing websites and NinjaType alternatives</a> for tests, lessons and games.</p>
+                <p><TextLink variant="underline" href="/help/"><Fragment slot="icon"><ArrowRight size={14} aria-hidden="true" /></Fragment>Help with lessons, multiplayer, and Ghost Race</TextLink></p>
+                <p>Find your daily typing home: <TextLink variant="underline" href="/lp/">compare typing websites and NinjaType alternatives</TextLink> for tests, lessons and games.</p>
             </PracticeHelp>
         </main>
 

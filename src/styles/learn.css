@@ -10,10 +10,8 @@
 .learn-hub h1, .learn-hub h2, .learn-hub h3 { opacity: 1; font-weight: 500; letter-spacing: -0.035em; }
 .learn-hub p { margin: 0; }
 .learn-eyebrow { color: var(--learn-muted); font-size: 11px; letter-spacing: 0.1em; }
-.learn-intro { display: flex; justify-content: space-between; align-items: center; gap: 48px; margin-bottom: 42px; }
-.learn-intro h1 { font-size: clamp(30px, 3.2vw, 44px); line-height: 1.15; color: var(--text-color); margin: 13px 0 16px; }
-.learn-intro p { color: var(--learn-muted); font-size: 14px; line-height: 1.8; }
 .learn-progress-summary { width: 230px; flex-shrink: 0; padding-left: 28px; border-left: 1px solid var(--learn-border); }
+.learn-progress-summary p { color: var(--learn-muted); line-height: 1.8; }
 .learn-progress-count { display: flex; align-items: baseline; gap: 12px; margin: 10px 0 12px; }
 .learn-progress-count strong { color: var(--main-color); font-size: 27px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .learn-progress-count strong span { color: var(--learn-muted); font-size: 18px; }
@@ -49,8 +47,9 @@
 .learn-section-heading h2 { color: var(--text-color); font-size: 16px; margin: 0; letter-spacing: -.02em; }
 .learn-section-heading > span { font-size: 11px; color: var(--learn-muted); }
 .learn-lesson-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.learn-lesson-card { display: flex; flex-direction: column; padding: 20px; border: 1px solid var(--learn-border); border-radius: 9px; color: var(--text-color); transition: border-color .15s, background .15s; }
-.learn-lesson-card:hover { border-color: color-mix(in srgb, var(--main-color) 60%, transparent); background: color-mix(in srgb, var(--main-color) 3%, var(--bg-color)); }
+.learn-lesson-link { display: flex; }
+.learn-lesson-link > .card { flex: 1; }
+.learn-lesson-card.learn-lesson-card { display: flex; flex-direction: column; gap: 0; padding: 20px; }
 .learn-lesson-top { display: flex; justify-content: space-between; align-items: center; gap: 5px; color: var(--learn-muted); font-size: 10px; }
 .learn-lesson-number { font-variant-numeric: tabular-nums; }
 .learn-lesson-status { display: inline-flex; align-items: center; gap: 3px; font-size: 9px; }
@@ -78,8 +77,8 @@
 @media (max-width: 1100px) { .learn-lesson-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .learn-preview { gap: 24px; padding: 24px; } }
 @media (max-width: 760px) {
     .learn-hub { padding-top: 24px; }
-    .learn-intro { gap: 24px; align-items: flex-start; flex-direction: column; margin-bottom: 28px; }
     .learn-progress-summary { border-left: 0; padding-left: 0; width: 100%; max-width: 300px; }
+    .learn-hub .page-head { margin-block-end: 28px; }
     .learn-preview { grid-template-columns: 1fr; gap: 30px; }
     .learn-preview-copy p { max-width: none; }
     .learn-preview-map { width: 100%; }
@@ -111,9 +110,6 @@
 .practice-lesson-steps a { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--learn-muted); }
 .practice-lesson-steps a > span:first-child { font-size: 9px; opacity: .65; font-variant-numeric: tabular-nums; }
 .practice-lesson-steps a[aria-current="page"] { color: var(--main-color); }
-.practice-heading { display: flex; justify-content: space-between; gap: 32px; align-items: center; margin-bottom: 28px; }
-.practice-heading h1 { font-size: clamp(28px, 3vw, 36px); margin: 9px 0 10px; line-height: 1.2; }
-.practice-heading p { font-size: 13px; line-height: 1.7; color: var(--learn-muted); }
 .practice-personal-best { text-align: right; }
 .practice-personal-best p { margin-top: 10px; font-size: 11px; }
 .practice-personal-best strong { color: var(--text-color); font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -128,8 +124,9 @@
 .practice-mode { flex: none; }
 .practice-mode .key-btn { min-height: 32px; padding-inline: 12px; font-size: 11px; }
 .practice-live-stats strong > span { color: var(--learn-muted); font-size: 11px; font-weight: 400; }
-.practice-progress { height: 2px; background: var(--learn-border); }
-.practice-progress > span { display: block; height: 100%; background: var(--main-color); transition: width .2s ease; }
+.practice-progress { width: 100%; }
+.practice-progress .progress__track { height: 4px; border-radius: 0; background: var(--learn-border); }
+.practice-progress .progress__fill { background: var(--main-color); }
 .practice-writing-area { padding: 36px 28px 28px; position: relative; }
 .practice-workspace #keyboard-container { width: 100%; margin: 0; }
 .practice-workspace #keyboard-container .letter { animation: none; }
@@ -144,14 +141,14 @@
 .practice-session-footer p { font-size: 11px; line-height: 1.6; color: var(--learn-muted); }
 .practice-session-footer button { display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 0; padding: 7px 0 7px 8px; color: var(--learn-muted); cursor: pointer; font-size: 11px; }
 .practice-session-footer button:hover { color: var(--main-color); }
-.practice-guide { display: grid; grid-template-columns: .85fr 1.15fr; gap: 40px; align-items: center; margin-top: 38px; }
-.practice-guide-copy h2 { margin: 10px 0 17px; font-size: 21px; }
+.practice-workspace .practice-guide { display: grid; grid-template-columns: .85fr 1.15fr; gap: 40px; align-items: center; margin-top: 38px; }
+.practice-workspace .practice-guide-copy h2 { margin: 10px 0 17px; font-size: 21px; }
 .practice-home-anchors { display: flex; gap: 6px; align-items: center; margin-bottom: 14px; }
 .practice-home-anchors .analytics-key { width: 30px; min-width: 30px; height: 31px; font-size: 12px; font-weight: 400; background: transparent; border-color: var(--learn-border); }
 .practice-home-anchors > span { margin-left: 6px; color: var(--learn-muted); font-size: 10px; }
-.practice-guide-copy p { max-width: 300px; color: var(--learn-muted); line-height: 1.8; font-size: 12px; }
-.practice-guide-copy > a { display: inline-flex; align-items: center; gap: 6px; color: var(--learn-muted); font-size: 10px; margin-top: 17px; }
-.practice-guide-copy > a:hover { color: var(--main-color); }
+.practice-workspace .practice-guide-copy p { max-width: 300px; color: var(--learn-muted); line-height: 1.8; font-size: 12px; }
+.practice-workspace .practice-guide-copy > a { display: inline-flex; align-items: center; gap: 6px; color: var(--learn-muted); font-size: 10px; margin-top: 17px; }
+.practice-workspace .practice-guide-copy > a:hover { color: var(--main-color); }
 .practice-key-map { min-width: 0; }
 .practice-key-map-heading { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 19px; font-size: 10px; color: var(--learn-muted); }
 .practice-key-map-heading > span:first-child { color: var(--text-color); }
@@ -181,7 +178,7 @@
 .practice-secondary-action { padding: 10px 0; background: transparent; color: var(--learn-muted); border: 0; font-size: 11px; cursor: pointer; }
 .practice-secondary-action:hover { color: var(--main-color); }
 @media (max-width: 900px) {
-    .practice-guide { grid-template-columns: .7fr 1.3fr; gap: 24px; }
+    .practice-workspace .practice-guide { grid-template-columns: .7fr 1.3fr; gap: 24px; }
     .practice-key-map-heading { flex-direction: column; gap: 5px; }
     .practice-result { align-items: flex-start; flex-direction: column; gap: 16px; }
 }
@@ -191,7 +188,6 @@
     .practice-lesson-steps { gap: 14px; }
     .practice-lesson-steps a > span:last-child { display: none; }
     .practice-lesson-steps a > span:first-child { font-size: 11px; opacity: 1; }
-    .practice-heading { flex-direction: column; align-items: flex-start; gap: 15px; margin-bottom: 22px; }
     .practice-personal-best { text-align: left; }
     .practice-personal-best > .learn-eyebrow { font-size: 9px; }
     .practice-personal-best p { display: inline; margin-left: 9px; font-size: 10px; }
@@ -203,8 +199,8 @@
     .practice-session-footer { padding: 10px 16px; gap: 15px; align-items: flex-start; }
     .practice-session-footer p { font-size: 10px; }
     .practice-session-footer button { white-space: nowrap; }
-    .practice-guide { grid-template-columns: 1fr; gap: 26px; margin-top: 30px; }
-    .practice-guide-copy p { max-width: none; }
+    .practice-workspace .practice-guide { grid-template-columns: 1fr; gap: 26px; margin-top: 30px; }
+    .practice-workspace .practice-guide-copy p { max-width: none; }
     .practice-key-map-heading { flex-direction: row; align-items: baseline; }
     .practice-key-map-heading > span:last-child { max-width: 120px; text-align: right; line-height: 1.5; }
     .practice-physical-keyboard .lesson-key { height: 34px; }

@@ -40,7 +40,11 @@ export function useChartColors() {
         const link = document.getElementById("currentTheme");
         link?.addEventListener("load", read);
         document.addEventListener("astro:after-swap", read);
+        // Light/dark switches change <html data-theme> without reloading the stylesheet.
+        const observer = new MutationObserver(read);
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
         return () => {
+            observer.disconnect();
             link?.removeEventListener("load", read);
             document.removeEventListener("astro:after-swap", read);
         };

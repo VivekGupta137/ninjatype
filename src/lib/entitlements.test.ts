@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { accessFor, entitlementFor, materialLimit } from "./entitlements";
+import { FEATURES, accessFor, entitlementFor, materialLimit } from "./entitlements";
 
 test("accessFor maps account state to gate behaviour", () => {
     expect(accessFor({ status: "loading" })).toBe("loading");
@@ -9,8 +9,9 @@ test("accessFor maps account state to gate behaviour", () => {
     expect(accessFor({ status: "in", user: { emailVerified: true } })).toBe("ok");
 });
 
-test("Pro rollout is inert by default and does not flash an upgrade prompt", () => {
-    expect(entitlementFor("historyExport", { status: "out" }).locked).toBe(false);
+test("Pro gates lock non-Pro accounts, stay inert when switched off, and never flash for pending accounts", () => {
+    expect(entitlementFor("historyExport", { status: "out" }).locked).toBe(FEATURES.historyExport.enabled);
+    expect(entitlementFor("historyExport", { status: "out" }, false, false).locked).toBe(false);
     expect(entitlementFor("historyExport", { status: "out" }, true, true).locked).toBe(true);
     expect(entitlementFor("historyExport", { status: "in", pro: true }, false, true).locked).toBe(false);
     for (const status of ["loading", "error"] as const) {

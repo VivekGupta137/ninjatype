@@ -8,7 +8,7 @@ const keys = { a: { expected: 1, errors: 0, presses: 1, totalLatencyMs: 100 } };
 const attempt = (id: string, daysAgo: number) => ({ sessionId: id, timestamp: now - daysAgo * DAY, keys });
 const data: KeypressAnalyticsData = {
     version: 1 as KeypressAnalyticsData["version"],
-    recentAttempts: [attempt("new", 1), attempt("edge", 27), attempt("old", 40)],
+    recentAttempts: [attempt("new", 1), attempt("edge", 13), attempt("old", 40)],
     monthlyBuckets: { "2026-06": keys, "2026-05": keys, "2026-04": keys, "2026-03": keys },
 };
 
@@ -22,10 +22,10 @@ test("guest sees nothing", () => {
     expect(out.monthlyBuckets).toEqual({});
 });
 
-test("free keeps attempts from the last 28 days and months overlapping that window", () => {
+test("free keeps attempts from the last 14 days and months overlapping that window", () => {
     const out = windowKeypressAnalytics(data, "free", now);
     expect(out.recentAttempts.map(a => a.sessionId)).toEqual(["new", "edge"]);
-    expect(Object.keys(out.monthlyBuckets).sort()).toEqual(["2026-05", "2026-06"]);
+    expect(Object.keys(out.monthlyBuckets).sort()).toEqual(["2026-06"]);
 });
 
 test("windowing does not mutate stored data", () => {

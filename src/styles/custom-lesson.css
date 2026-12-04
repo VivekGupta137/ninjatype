@@ -1,6 +1,4 @@
 .cl-setup, .cl-practice { display: grid; gap: 1.5rem; }
-.cl-head { display: grid; gap: .5rem; justify-items: start; }
-.cl-head h1 { display: flex; align-items: center; gap: .6rem; margin: 0; color: var(--main-color); font-size: clamp(1.75rem, 1rem + 2.5vw, 2.5rem); font-weight: 600; line-height: 1.2; }
 .cl-card { display: grid; gap: 1rem; padding: 1.25rem; }
 .cl-card h2, .cl-saved h2 { margin: 0; color: var(--text-color); font-size: 1rem; font-weight: 600; }
 .cl-keys { display: grid; gap: .5rem; }
@@ -8,9 +6,7 @@
 .cl-key.cl-key { min-width: 2.5rem; min-height: 2.5rem; }
 .cl-presets { display: flex; flex-wrap: wrap; gap: .5rem; }
 .cl-field { display: grid; gap: .4rem; color: var(--sub-text-color); font-size: .85rem; }
-.cl-textarea, .cl-input { width: 100%; padding: .6rem .75rem; border: 1px solid var(--sub-alt-text-color); border-radius: 6px; background: var(--bg-color); color: var(--text-color); font: inherit; }
 .cl-textarea { resize: vertical; min-height: 7rem; }
-.cl-textarea:focus-visible, .cl-input:focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; }
 .cl-saved { display: grid; gap: .75rem; }
 .cl-saved-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .cl-saved-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1rem; border: 1px solid var(--sub-alt-text-color); border-radius: 8px; }

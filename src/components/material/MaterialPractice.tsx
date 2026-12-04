@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ChevronsLeft, Chevron
 import { ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
+import Notice from "@/components/ui/Notice";
 import KeyboardContainer from "@/components/KeyboardContainer";
 import SessionResults from "@/components/analytics/SessionResults";
 import { KBTYPINGSTATE } from "@/constants/keyboardState";
@@ -84,15 +85,12 @@ export default function MaterialPractice({ material, run, onRun, onBack, fromTra
             </div>
             <div id="analytics-container">
                 {completed && (
-                    <div className="mm-next">
-                        <p><strong>{label(run)}</strong> complete.</p>
-                        <div className="mm-actions">
-                            {multi && <KeyButton variant="primary" onPress={next}>Next section<ArrowRight size={16} aria-hidden="true" /></KeyButton>}
-                            <KeyButton variant={multi ? "secondary" : "primary"} onPress={() => onRun(run)}><RotateCcw size={16} aria-hidden="true" />Practise this again</KeyButton>
-                            {fromTraining && <KeyLink href="/training/" variant="secondary">Back to training</KeyLink>}
-                            <KeyButton variant="ghost" onPress={onBack}>Back to my material</KeyButton>
-                        </div>
-                    </div>
+                    <Notice tone="success" className="mm-next" title={`${label(run)} complete.`} actions={<div className="mm-actions">
+                        {multi && <KeyButton variant="primary" onPress={next}>Next section<ArrowRight size={16} aria-hidden="true" /></KeyButton>}
+                        <KeyButton variant={multi ? "secondary" : "primary"} onPress={() => onRun(run)}><RotateCcw size={16} aria-hidden="true" />Practise this again</KeyButton>
+                        {fromTraining && <KeyLink href="/training/" variant="secondary">Back to training</KeyLink>}
+                        <KeyButton variant="ghost" onPress={onBack}>Back to my material</KeyButton>
+                    </div>} />
                 )}
                 <SessionResults />
             </div>

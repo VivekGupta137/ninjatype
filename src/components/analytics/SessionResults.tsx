@@ -1,4 +1,5 @@
 import { useStore } from "@nanostores/react";
+import { PassageSourceLine } from "@/components/keyboard/PassageCredit";
 import { $kbTypingState } from "@/store/keyboard";
 import { $completedSession } from "@/store/analytics";
 import { $customRun } from "@/store/customRun";
@@ -95,6 +96,7 @@ const SessionResults = ({ locale = "en" }: { locale?: LearnLocale }) => {
             <h1 className="sr-only">{tr(locale, "Typing session results", "Ergebnisse der Tippsession")}</h1>
 
             <ResultOverview session={session} actions={retry} locale={locale} />
+            {session.passage && <PassageSourceLine passage={session.passage} locale={locale} className="res-passage" />}
 
             <SponsorSpotlight locale={locale} />
 

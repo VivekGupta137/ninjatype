@@ -1,7 +1,6 @@
 /* /pro/ — same layout language as /advertise/ (adv-*): themed Cards, section intros, featured outline. */
-.pro-hero { display: grid; justify-items: start; }
 .pro-page { width: 100%; max-width: 960px; margin: 1rem auto 3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
-.pro-page h1 { color: var(--main-color); font-size: clamp(2rem, 5vw, 3rem); font-weight: 600; line-height: 1.2; margin: .75rem 0; }
+.pro-page .page-head { margin-block-end: 0; }
 .pro-page h2 { color: var(--text-color); font-size: 1.3rem; font-weight: 600; margin: 0; }
 .pro-lede { color: var(--sub-text-color); font-size: .95rem; line-height: 1.7; max-width: 600px; margin: 0; }
 .pro-intro { display: grid; gap: .35rem; margin-bottom: 1.25rem; }
@@ -21,10 +20,10 @@
 .pro-plan-cta { width: 100%; justify-content: center; }
 .pro-checks { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .pro-checks li { display: flex; gap: .5rem; align-items: flex-start; color: var(--text-color); font-size: .85rem; }
-.pro-checks svg { color: var(--main-color); flex: none; margin-top: .2rem; }
+.pro-checks svg { color: var(--success-color); flex: none; margin-top: .2rem; }
 .pro-checks--cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.pro-fineprint, .pro-status { display: flex; align-items: flex-start; gap: .4rem; color: var(--sub-text-color); font-size: .78rem; line-height: 1.5; margin: 0; }.pro-fineprint > svg { flex-shrink: 0; margin-top: .2em; }
-.pro-error { color: var(--error-color); font-size: .9rem; margin: 0; }
+.pro-fineprint, .pro-status { display: flex; align-items: flex-start; gap: .4rem; color: var(--sub-text-color); font-size: .78rem; line-height: 1.5; margin: 0; }
+.pro-fineprint > svg { flex-shrink: 0; margin-top: .2em; }
 
 /* Status banners (confirming, active, not-yet-seen) */
 .pro-banner { flex-direction: row; align-items: flex-start; gap: 1rem; padding: 1.25rem 1.5rem; }
@@ -33,11 +32,15 @@
 .pro-banner-body { display: grid; gap: .25rem; min-width: 0; }
 .pro-banner-icon { flex: none; color: var(--main-color); margin-top: .15rem; }
 .pro-banner--active { outline: 2px solid var(--success-color); outline-offset: -2px; }
+.pro-banner--active .pro-banner-icon { color: var(--success-color); }
+.pro-banner--warning { outline: 2px solid var(--warning); outline-offset: -2px; }
+.pro-banner--warning .pro-banner-icon { color: var(--warning); }
 .pro-page .acct-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .pro-page .acct-head { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
 
 /* Feature cards */
-.pro-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.pro-cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 640px) { .pro-cats { grid-template-columns: minmax(0, 1fr); } }
 .pro-cat.pro-cat { flex-direction: row; align-items: flex-start; gap: .8rem; padding: 1rem 1.1rem; }
 .pro-cat svg { color: var(--main-color); flex: none; margin-top: .15rem; }
 .pro-cat-body { display: flex; flex-direction: column; align-self: stretch; min-width: 0; }
@@ -51,8 +54,35 @@
     .pro-checks--cols { grid-template-columns: minmax(0, 1fr); }
     .pro-banner { flex-direction: column; }
 }
-.pro-signin-alert .acct-actions { margin-top: .75rem; }
 .pro-comparison { inline-size: 100%; table-layout: fixed; border-collapse: collapse; margin-block: .75rem; font-size: .875rem; }
 .pro-comparison th, .pro-comparison td { padding: .65rem .5rem; text-align: start; vertical-align: top; overflow-wrap: anywhere; border-block-end: 1px solid var(--border); }
 .pro-comparison thead { background: var(--alt-bg-color); }
 .pro-comparison th:first-child { inline-size: 40%; }
+.pro-comparison .pro-col { background: color-mix(in srgb, var(--main-color) 8%, transparent); }
+.pro-comparison thead .pro-col { color: var(--main-color); }
+.pro-cell { display: inline-flex; align-items: flex-start; gap: .4rem; }
+.pro-cell svg { flex: none; margin-top: .15em; }
+.pro-cell--success svg { color: var(--success-color); }
+.pro-cell--warning svg { color: var(--warning); }
+.pro-cell--danger { color: var(--sub-text-color); }
+.pro-cell--danger svg { color: var(--error-color); }
+.pro-plans { scroll-margin-block-start: 6rem; }
+.pro-plan-cta .spinner { margin-inline-end: .4rem; }
+
+/* Closing call to action */
+.pro-closing-body.pro-closing-body { display: grid; justify-items: center; gap: .6rem; padding: 1.25rem .5rem; text-align: center; }
+.pro-closing .pro-lede { text-wrap: balance; }
+.pro-closing-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: .5rem; }
+.pro-plan .pro-price { margin: 0; }
+.pro-plan-includes-title.pro-plan-includes-title { font-size: 1rem; margin-bottom: .75rem; }
+
+/* Comparison: stack each row on phones (feature, then labelled Free / Pro values). */
+@media (max-width: 560px) {
+    .pro-comparison, .pro-comparison tbody, .pro-comparison tr { display: block; }
+    .pro-comparison thead { display: none; }
+    .pro-comparison tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-block-end: 1px solid var(--border); }
+    .pro-comparison th, .pro-comparison td { border: 0; }
+    .pro-comparison th[scope="row"] { grid-column: 1 / -1; inline-size: auto; padding-block-end: .25rem; }
+    .pro-comparison td { display: grid; gap: .2rem; padding-block-start: .25rem; }
+    .pro-comparison td::before { content: attr(data-label); color: var(--sub-text-color); font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+}

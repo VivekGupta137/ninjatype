@@ -19,10 +19,19 @@
 .ctb-hex { font-family: ui-monospace, monospace; font-size: 1rem; }
 .ctb-error { color: var(--error-color); font-size: .8rem; }
 .ctb-export { display: grid; gap: .5rem; }
-.ctb-export textarea { width: 100%; padding: .75rem; border: 1px solid var(--sub-alt-text-color); border-radius: 6px; background: var(--bg-color); color: var(--text-color); font: 1rem ui-monospace, monospace; }
-.ctb-export textarea:focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; }
 .ctb-preview { padding: 1rem; border: 1px solid; border-radius: 12px; }
 .ctb-preview-card { display: grid; gap: .35rem; padding: .85rem 1rem; border: 1px solid; border-radius: 8px; }
 .ctb-preview-card p { margin: 0; font-family: ui-monospace, monospace; }
-.ctb-warn { margin: 0; padding-inline-start: 1.1rem; color: var(--sub-text-color); font-size: .85rem; line-height: 1.5; }
+.ctb-warn { margin: 0; padding-inline-start: 1.1rem; }
 @media (max-width: 560px) { .ctb-grid { grid-template-columns: minmax(0, 1fr); } .ctb-import { grid-template-columns: minmax(0, 1fr); } }
+.ctb-list { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.ctb-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5rem .75rem; padding: .65rem .75rem; border: 1px solid var(--sub-alt-text-color); border-radius: 10px; background: var(--bg-color); }
+.ctb-row--editing { border-color: var(--main-color); }
+.ctb-row-text { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-width: 0; }
+.ctb-row-text strong { overflow-wrap: anywhere; }
+.ctb-row-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .4rem; }
+@media (min-width: 561px) { .ctb-row { grid-template-columns: auto minmax(0, 1fr) auto; } .ctb-row-actions { grid-column: auto; justify-content: flex-end; } }
+.ctb-editor { scroll-margin-block-start: 6rem; }
+.ctb-editor-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.ctb-editor-head .ctb-note { margin-block-start: .25rem; }
+.ctb-editor-actions { align-items: center; }

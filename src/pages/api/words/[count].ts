@@ -17,6 +17,7 @@ import motivationalQuotes from "@/data/motivational-quotes.json";
 import brainrot from "@/data/brainrot.json";
 import programmingQuotes from "@/data/programming-quotes.json";
 import funnyQuotes from "@/data/funny-quotes.json";
+import passagesEn from "@/data/passages-en.json";
 
 export const GET: APIRoute = async ({ props }) => {
     return new Response(
@@ -223,6 +224,16 @@ export function getStaticPaths() {
                     type: "quotelist",
                     description: "A collection of funny quotes.",
                     length: funnyQuotes.quotes.length,
+                },
+            },
+        },
+        {
+            params: { count: "passages-en" },
+            props: {
+                source: passagesEn,
+                extraProps: {
+                    type: "quotelist",
+                    length: passagesEn.quotes.length,
                 },
             },
         },

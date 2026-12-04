@@ -1,19 +1,14 @@
-.blog-shell { --blog-border: color-mix(in srgb, var(--text-color) 15%, transparent); display: block; width: min(100%, 1060px); margin: 0 auto; padding: 42px 20px 60px; color: var(--text-color); }
+.blog-shell { --blog-border: var(--border); display: block; width: min(100%, 1060px); margin: 0 auto; padding: 42px 20px 60px; color: var(--text-color); }
 .blog-eyebrow { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--sub-text-color); }
 .blog-heading { max-width: 740px; margin-bottom: 44px; }
 .blog-heading h1 { margin: 16px 0; font-size: clamp(32px, 5vw, 52px); line-height: 1.18; letter-spacing: -.045em; font-weight: 500; }
-.blog-heading p, .blog-deck { max-width: 660px; color: var(--sub-text-color); line-height: 1.85; font-size: 15px; }
+.blog-heading p { max-width: 660px; color: var(--sub-text-color); line-height: 1.85; font-size: 15px; }
 .blog-actions { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 24px; font-size: 12px; }
 .blog-shell a { text-decoration: none; }
 .blog-shell a:hover { color: var(--main-color); }
 .blog-shell a:focus-visible { outline: 2px solid var(--main-color); outline-offset: 5px; }
 .blog-key-link { display: inline-flex; align-items: center; justify-content: center; gap: 22px; padding: 11px 15px; border: 1px solid var(--blog-border); border-bottom-width: 3px; border-radius: 6px; background: var(--alt-bg-color); color: var(--text-color); font-size: 12px; }
 .blog-key-link:hover { border-color: var(--main-color); }
-.blog-featured { padding: clamp(22px, 4vw, 38px); border: 1px solid var(--blog-border); border-radius: 10px; background: color-mix(in srgb, var(--alt-bg-color) 35%, var(--bg-color)); }
-.blog-featured > .blog-meta { margin-bottom: 25px; }
-.blog-featured h2 { font-size: clamp(24px, 3.4vw, 36px); line-height: 1.35; letter-spacing: -.03em; max-width: 760px; margin: 10px 0 16px; font-weight: 500; }
-.blog-featured p, .blog-card p { line-height: 1.85; color: var(--sub-text-color); font-size: 13px; }
-.blog-featured p { max-width: 720px; }
 .blog-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 10px; color: var(--sub-text-color); }
 .blog-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 25px; font-size: 10px; color: var(--sub-text-color); }
 .blog-card-footer a { color: var(--text-color); }
@@ -25,11 +20,6 @@
 .blog-card { display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 24px; border: 1px solid var(--blog-border); border-radius: 9px; }
 .blog-card h3 { font-size: 20px; font-weight: 500; letter-spacing: -.025em; line-height: 1.45; margin: 0; }
 .blog-shell :is(h2, h3) { color: var(--text-color); }
-.blog-topic-nav { display: flex; flex-wrap: wrap; gap: 9px; margin: -14px 0 28px; }
-.blog-topic-nav .blog-key-link { padding: 9px 12px; font-size: 11px; }
-.blog-topic-section { scroll-margin-top: 24px; }
-.blog-section-heading p { margin-top: 8px; max-width: 680px; color: var(--sub-text-color); font-size: 12px; line-height: 1.7; }
-.blog-section-heading > a { font-size: 11px; white-space: nowrap; }
 .blog-contents { max-width: 720px; margin: 26px auto; padding: 20px; border: 1px solid var(--blog-border); border-radius: 8px; }
 .blog-contents ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; padding: 0; margin: 14px 0 0; list-style: none; }
 .blog-contents a { font-size: 12px; line-height: 1.6; color: var(--sub-text-color); }
@@ -41,8 +31,7 @@
 .blog-article-shell { max-width: 900px; }
 .blog-breadcrumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; color: var(--sub-text-color); font-size: 11px; margin-bottom: 38px; }
 .blog-article-heading { max-width: 720px; margin: 0 auto; }
-.blog-article-heading h1 { font-size: clamp(30px, 4.4vw, 44px); letter-spacing: -.035em; line-height: 1.3; margin: 14px 0 18px; font-weight: 500; }
-.blog-guide-action { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+.blog-article-heading .page-head { margin-block-end: 1rem; }
 .blog-article-heading .blog-meta { margin-top: 22px; padding-bottom: 26px; border-bottom: 1px solid var(--blog-border); }
 .blog-article-content .prose { max-width: 720px; padding: 0; font-size: 17px; }
 .blog-article-content .prose :is(h2, h3) { line-height: 1.45; }
@@ -62,7 +51,7 @@
     .blog-contents ol { grid-template-columns: minmax(0, 1fr); }
 }
 
-.blog-card.blog-card, .blog-featured.blog-featured { border: 1px solid var(--blog-border); transition: border-color .15s; }
+.blog-card.blog-card { border: 1px solid var(--blog-border); transition: border-color .15s; }
 .blog-card.blog-card:hover { border-color: var(--main-color); }
 .blog-grid--related { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .blog-grid--related .blog-card { padding: 18px; }
@@ -74,3 +63,21 @@
 .blog-notice a { color: var(--main-color); text-decoration: underline; }
 .blog-notice--draft { margin: 0 auto 22px; border-color: color-mix(in srgb, var(--main-color) 45%, transparent); }
 @media (max-width: 480px) { .blog-notice { flex-direction: column; gap: 8px; } }
+
+/* Localized blog (/<locale>/blog/): same structure as the English blog, HeroUI Card/Chip + KeyLink; logical properties for RTL (/ar/) */
+.locale-blog-shell, .locale-blog-article { max-width: 900px; margin-inline: auto; padding: 72px 24px 88px; }
+.locale-blog-article { max-width: 760px; }
+.locale-blog-posts { display: grid; gap: 22px; margin-top: 44px; }
+.locale-blog-card.locale-blog-card { padding: 26px; }
+.locale-blog-card .blog-meta { gap: 8px; }
+.locale-blog-card h2 { margin-top: 4px; font-size: 21px; }
+.locale-blog-card :is(h2, h3) a { color: var(--foreground); }
+.locale-blog-card > p { color: var(--muted); font-size: 14.5px; line-height: 1.6; margin: 0; }
+.locale-blog-card .blog-card-footer { margin-top: 4px; font-size: 13px; }
+.locale-blog-shell .blog-practice-note { margin-top: 48px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; border-bottom: 0; padding-top: 32px; }
+.locale-blog-shell .blog-practice-note p { font-size: 17px; font-weight: 600; margin: 0; }
+.locale-article-meta { display: flex; gap: 18px; margin-top: 16px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.locale-blog-article .blog-article-content { margin-top: 40px; }
+.locale-related { margin-top: 56px; }
+.locale-related h3 { font-size: 17px; margin: 0; }
+@media (max-width: 660px) { .locale-blog-shell, .locale-blog-article { padding: 40px 16px 56px; } .locale-blog-card.locale-blog-card { padding: 20px; } }

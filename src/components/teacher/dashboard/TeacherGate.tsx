@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useStore } from "@nanostores/react";
-import { Alert, Card, Input, Label, TextField } from "@heroui/react";
-import { GraduationCap, LoaderCircle } from "lucide-react";
+import { Card, Input, Label, Spinner, TextField } from "@heroui/react";
+import { GraduationCap } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
+import Notice from "@/components/ui/Notice";
 import { teacherApi, TeacherApiError } from "@/lib/teacher/api";
 import { TEACHER_LIMITS, type TeacherState } from "@/lib/teacher/types";
 import TeacherNav from "../TeacherNav";
@@ -14,7 +15,7 @@ import "@/styles/teacher-dashboard.css";
 type Load = { s: "loading" } | { s: "error"; message: string } | { s: "none" } | { s: "ready"; teacher: TeacherState };
 
 export const Loading = ({ label = "Loading…" }: { label?: string }) => (
-    <p className="tdb-status" role="status" aria-live="polite"><LoaderCircle className="tdb-spin" size={16} aria-hidden="true" /> {label}</p>
+    <p className="tdb-status" role="status" aria-live="polite"><Spinner size="sm" aria-hidden="true" /> {label}</p>
 );
 
 function Onboarding({ defaultName, onDone }: { defaultName: string; onDone: (t: TeacherState) => void }) {
@@ -38,7 +39,7 @@ function Onboarding({ defaultName, onDone }: { defaultName: string; onDone: (t: 
                 <form className="tdb-form" noValidate onSubmit={e => { e.preventDefault(); void submit(); }}>
                     <TextField value={name} onChange={setName} isRequired isDisabled={busy}><Label>Name students will see</Label><Input maxLength={60} placeholder="Ms. Rivera" /></TextField>
                     <TextField value={school} onChange={setSchool} isDisabled={busy}><Label>School (optional)</Label><Input maxLength={80} placeholder="Lincoln Middle School" /></TextField>
-                    {error && <Alert status="danger" role="alert"><Alert.Indicator /><Alert.Content><Alert.Description>{error}</Alert.Description></Alert.Content></Alert>}
+                    {error && <Notice tone="danger" role="alert">{error}</Notice>}
                     <div><KeyButton variant="primary" type="submit" isDisabled={busy}>{busy ? "Setting up…" : "Create my classroom"}</KeyButton></div>
                 </form>
             </Card.Content>
@@ -65,7 +66,7 @@ export default function TeacherGate({ current = "dashboard", children }: { curre
 
     const shell = (body: ReactNode) => <div className="tdb-page"><TeacherNav current={current} />{body}</div>;
     if (account.status === "loading") return shell(<Loading />);
-    if (account.status === "error") return shell(<p className="tdb-status" role="alert">{account.message}</p>);
+    if (account.status === "error") return shell(<Notice tone="danger" role="alert">{account.message}</Notice>);
     if (account.status === "out") {
         const next = typeof window === "undefined" ? "/teacher/dashboard/" : window.location.pathname;
         return shell(
@@ -76,7 +77,7 @@ export default function TeacherGate({ current = "dashboard", children }: { curre
         );
     }
     if (load.s === "loading") return shell(<Loading />);
-    if (load.s === "error") return shell(<p className="tdb-status" role="alert">{load.message}</p>);
+    if (load.s === "error") return shell(<Notice tone="danger" role="alert">{load.message}</Notice>);
     if (load.s === "none") return shell(<Onboarding defaultName={account.user.name ?? ""} onDone={t => setLoad({ s: "ready", teacher: t })} />);
     return <>{children(load.teacher, t => setLoad({ s: "ready", teacher: t }))}</>;
 }

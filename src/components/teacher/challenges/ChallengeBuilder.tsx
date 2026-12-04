@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { Card, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { Card, Checkbox, Description, FieldError, Input, Label, ListBox, Select, TextArea, TextField, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import Notice from "@/components/ui/Notice";
+import { FaqList } from "@/components/ui/Faq";
 import KeyButton from "@/components/ui/KeyButton";
 import ChallengeIntro from "@/components/classroom/challengeIntro";
 import { checkDraft } from "@/lib/customMaterial";
@@ -20,14 +22,18 @@ type Props = {
 
 const KINDS: { id: ChallengeKind; label: string }[] = [{ id: "text", label: "Exact text" }, { id: "words", label: "Random words" }, { id: "time", label: "Timed" }];
 
-function Field({ id, label, optional, error, hint, children }: { id: string; label: string; optional?: boolean; error?: string; hint?: string; children: React.ReactNode }) {
+type FieldProps = { label: string; value: string; onChange: (v: string) => void; optional?: boolean; error?: string; hint?: string; type?: "text" | "date"; inputMode?: "numeric"; maxLength?: number; multiline?: boolean; rows?: number; className?: string; children?: React.ReactNode };
+
+/** Labelled HeroUI text field with hint and inline error (replaces hand-built label + input pairs). */
+function Field({ label, value, onChange, optional, error, hint, type = "text", inputMode, maxLength, multiline, rows, className, children }: FieldProps) {
     return (
-        <div className="chl-field">
-            <label htmlFor={id}>{label}{optional && <span className="chl-optional"> (optional)</span>}</label>
+        <TextField className={["chl-field", className].filter(Boolean).join(" ")} value={value} onChange={onChange} type={type} inputMode={inputMode} isInvalid={!!error} validationBehavior="aria">
+            <Label>{label}{optional && <span className="chl-optional"> (optional)</span>}</Label>
+            {multiline ? <TextArea rows={rows} maxLength={maxLength} /> : <Input maxLength={maxLength} />}
+            {hint && !error && <Description className="chl-counter">{hint}</Description>}
+            <FieldError>{error}</FieldError>
             {children}
-            {hint && !error && <span className="chl-counter" id={`${id}-hint`}>{hint}</span>}
-            {error && <p className="chl-error" id={`${id}-error`} role="alert">{error}</p>}
-        </div>
+        </TextField>
     );
 }
 
@@ -56,17 +62,12 @@ export default function ChallengeBuilder({ initial, editing, roster, onSave, onC
     };
     const toggleStudent = (id: string) => set("targetLinkIds", draft.targetLinkIds.includes(id) ? draft.targetLinkIds.filter(x => x !== id) : [...draft.targetLinkIds, id]);
     const previewInput = validateDraft(draft, "draft").input;
-    const err = (key: keyof DraftErrors) => ({ "aria-invalid": errors[key] ? true : undefined, "aria-describedby": errors[key] ? `chl-${key}-error` : undefined });
 
     return (
         <Card className="chl-form">
             <h2 className="chl-h2">{editing ? "Edit challenge" : "New challenge"}</h2>
-            <Field id="chl-title" label="Title" error={errors.title}>
-                <input id="chl-title" className="chl-input" value={draft.title} maxLength={TEACHER_LIMITS.challengeTitleMax} onChange={e => set("title", e.target.value)} {...err("title")} />
-            </Field>
-            <Field id="chl-instructions" label="Instructions" optional>
-                <textarea id="chl-instructions" className="chl-textarea" style={{ minHeight: "5rem", fontFamily: "inherit" }} value={draft.instructions} onChange={e => set("instructions", e.target.value)} />
-            </Field>
+            <Field label="Title" value={draft.title} onChange={v => set("title", v)} maxLength={TEACHER_LIMITS.challengeTitleMax} error={errors.title} />
+            <Field label="Instructions" optional multiline rows={3} value={draft.instructions} onChange={v => set("instructions", v)} />
 
             <div className="chl-field">
                 <span id="chl-kind-label" className="chl-note"><strong>What students type</strong></span>
@@ -77,42 +78,32 @@ export default function ChallengeBuilder({ initial, editing, roster, onSave, onC
             </div>
 
             {draft.kind === "text" && (
-                <Field id="chl-text" label="Text to type" error={errors.text}>
-                    <textarea id="chl-text" className="chl-textarea" value={draft.text} onChange={e => set("text", e.target.value)} {...err("text")} />
-                    <span className="chl-counter" aria-live="polite">{textCheck.ok ? textCheck.text.length : cleaned.text.length} / {TEACHER_LIMITS.challengeTextMax} characters
-                        {(cleaned.replaced > 0 || cleaned.removed > 0) && ` · ${cleaned.replaced} swapped for plain letters, ${cleaned.removed} removed`}</span>
-                    {cleaned.text && <details><summary className="chl-note">Preview of what students will type</summary><p className="chl-preview-text">{cleaned.text.slice(0, TEACHER_LIMITS.challengeTextMax)}</p></details>}
+                <Field label="Text to type" multiline rows={6} className="chl-field--mono" value={draft.text} onChange={v => set("text", v)} error={errors.text}
+                    hint={`${textCheck.ok ? textCheck.text.length : cleaned.text.length} / ${TEACHER_LIMITS.challengeTextMax} characters${cleaned.replaced > 0 || cleaned.removed > 0 ? ` · ${cleaned.replaced} swapped for plain letters, ${cleaned.removed} removed` : ""}`}>
+                    {cleaned.text && <FaqList variant="outline" faqs={[{ question: "Preview of what students will type", answer: cleaned.text.slice(0, TEACHER_LIMITS.challengeTextMax) }]} />}
                 </Field>
             )}
             {draft.kind !== "text" && (
                 <div className="chl-row">
-                    <Field id="chl-dictionary" label="Word list">
-                        <select id="chl-dictionary" className="chl-select" value={draft.dictionary} onChange={e => set("dictionary", e.target.value)}>
-                            {Object.entries(WORD_TYPES).map(([id, w]) => <option key={id} value={id}>{w.label}</option>)}
-                        </select>
-                    </Field>
+                    <Select className="chl-field" value={draft.dictionary} onChange={v => set("dictionary", String(v ?? draft.dictionary))}>
+                        <Label>Word list</Label>
+                        <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
+                        <Select.Popover><ListBox>
+                            {Object.entries(WORD_TYPES).map(([id, w]) => <ListBox.Item id={id} key={id} textValue={w.label}><Label>{w.label}</Label></ListBox.Item>)}
+                        </ListBox></Select.Popover>
+                    </Select>
                     {draft.kind === "words" ? (
-                        <Field id="chl-wordCount" label="Number of words" error={errors.wordCount} hint={`${MIN_WORDS} to ${MAX_WORDS}`}>
-                            <input id="chl-wordCount" className="chl-input" inputMode="numeric" value={draft.wordCount} onChange={e => set("wordCount", e.target.value)} {...err("wordCount")} />
-                        </Field>
+                        <Field label="Number of words" inputMode="numeric" value={draft.wordCount} onChange={v => set("wordCount", v)} error={errors.wordCount} hint={`${MIN_WORDS} to ${MAX_WORDS}`} />
                     ) : (
-                        <Field id="chl-seconds" label="Seconds" error={errors.seconds} hint={`${MIN_SECONDS} to ${MAX_SECONDS}`}>
-                            <input id="chl-seconds" className="chl-input" inputMode="numeric" value={draft.seconds} onChange={e => set("seconds", e.target.value)} {...err("seconds")} />
-                        </Field>
+                        <Field label="Seconds" inputMode="numeric" value={draft.seconds} onChange={v => set("seconds", v)} error={errors.seconds} hint={`${MIN_SECONDS} to ${MAX_SECONDS}`} />
                     )}
                 </div>
             )}
 
             <div className="chl-row">
-                <Field id="chl-targetWpm" label="Minimum WPM" optional error={errors.targetWpm}>
-                    <input id="chl-targetWpm" className="chl-input" inputMode="numeric" value={draft.targetWpm} onChange={e => set("targetWpm", e.target.value)} {...err("targetWpm")} />
-                </Field>
-                <Field id="chl-targetAccuracy" label="Minimum accuracy %" optional error={errors.targetAccuracy}>
-                    <input id="chl-targetAccuracy" className="chl-input" inputMode="numeric" value={draft.targetAccuracy} onChange={e => set("targetAccuracy", e.target.value)} {...err("targetAccuracy")} />
-                </Field>
-                <Field id="chl-due" label="Due date" optional>
-                    <input id="chl-due" type="date" className="chl-input" value={draft.due} onChange={e => set("due", e.target.value)} />
-                </Field>
+                <Field label="Minimum WPM" optional inputMode="numeric" value={draft.targetWpm} onChange={v => set("targetWpm", v)} error={errors.targetWpm} />
+                <Field label="Minimum accuracy %" optional inputMode="numeric" value={draft.targetAccuracy} onChange={v => set("targetAccuracy", v)} error={errors.targetAccuracy} />
+                <Field label="Due date" optional type="date" value={draft.due} onChange={v => set("due", v)} />
             </div>
 
             <fieldset className="chl-field">
@@ -125,18 +116,18 @@ export default function ChallengeBuilder({ initial, editing, roster, onSave, onC
                 {draft.audience === "selected" && (students.length === 0 ? <p className="chl-note">No active students yet.</p> : (
                     <ul className="chl-students">
                         {students.map(s => (
-                            <li key={s.linkId}><label className="chl-check"><input type="checkbox" checked={draft.targetLinkIds.includes(s.linkId)} onChange={() => toggleStudent(s.linkId)} />{s.displayName}</label></li>
+                            <li key={s.linkId}><Checkbox isSelected={draft.targetLinkIds.includes(s.linkId)} onChange={() => toggleStudent(s.linkId)}><Checkbox.Control><Checkbox.Indicator /></Checkbox.Control><Checkbox.Content><Label>{s.displayName}</Label></Checkbox.Content></Checkbox></li>
                         ))}
                     </ul>
                 ))}
-                {errors.audience && <p className="chl-error" role="alert">{errors.audience}</p>}
+                {errors.audience && <Notice tone="danger" role="alert">{errors.audience}</Notice>}
             </fieldset>
 
             {preview && previewInput && (
                 <ChallengeIntro label="Preview as student" challenge={{ ...previewInput, dueAt: previewInput.dueAt }} />
             )}
-            {preview && !previewInput && <p className="chl-note">Fix the highlighted fields to preview.</p>}
-            {apiError && <p className="chl-error" role="alert">{apiError}</p>}
+            {preview && !previewInput && <Notice tone="warning">Fix the highlighted fields to preview.</Notice>}
+            {apiError && <Notice tone="danger" role="alert">{apiError}</Notice>}
             <div className="chl-actions">
                 {isLive ? (
                     <KeyButton variant="primary" isDisabled={saving} onPress={() => void submit("active")}>Save changes</KeyButton>

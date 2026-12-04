@@ -38,6 +38,7 @@ export const lifetimeStatsFor = (sessions: TypingSession[]) => ({
  *   - "7days": Last 7 days
  *   - "2weeks": Last 14 days
  *   - "1month": Last 30 days
+ *   - "2months" / "6months" / "1year": Last 60 / 182 / 365 days (Pro)
  *   - "all": All sessions (default)
  *
  * @returns Object containing:
@@ -65,7 +66,7 @@ export const useHistory = (timeRange: TimeRange = "all", mode = "all", injectedS
     const storeLifetimeStats = useStore($lifetimeStats);
     // Injected sessions (e.g. a student's shared history) replace the browser's own history.
     const account = useStore($account);
-    // Guests see no past attempts, free accounts the last 4 weeks, Pro everything (teacher-shared history is never limited).
+    // Guests see no past attempts, free accounts the last 2 weeks, Pro everything (teacher-shared history is never limited).
     // While the account loads or fails nothing is hidden. Lifetime bests and streaks always use the full history; nothing is deleted.
     const tier: HistoryTier = historyTierFor(account, !!injectedSessions);
     const windowed = useMemo(() => visibleWindow(storeSessions, { tier, at: (s) => s.timestamp }), [storeSessions, tier]);

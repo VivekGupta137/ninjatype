@@ -27,7 +27,7 @@ const KeySelector = ({ finger, level, nextKey, locale = 'en' }: { finger: Finger
     const saved = useStore($learnProgress)[finger].levels[level - 1].keyStats ?? {};
     // Completed attempts have already been merged into saved stats.
     const live = currentFinger === finger && currentLevel === level && !result?.saved ? capture.keys : {};
-    // Past drills follow the history tier (guest none, free 4 weeks, Pro all). The account is `loading` on the server, so SSR shows everything.
+    // Past drills follow the history tier (guest none, free 2 weeks, Pro all). The account is `loading` on the server, so SSR shows everything.
     const tier = historyTierFor(useStore($account));
     const attempts = useStore($learnAttempts);
     const keyWindow = windowedKeyMetrics({ saved, attempts, finger, level, tier });
@@ -73,8 +73,8 @@ const KeySelector = ({ finger, level, nextKey, locale = 'en' }: { finger: Finger
                     <span>
                         {keyWindow.lockedCount > 0
                             ? (tier === 'guest'
-                                ? tr(locale, `${keyWindow.lockedCount} past ${keyWindow.lockedCount === 1 ? 'attempt is' : 'attempts are'} saved. Create a free account to view the last 4 weeks of key insights.`, `${keyWindow.lockedCount} frühere ${keyWindow.lockedCount === 1 ? 'Versuch ist' : 'Versuche sind'} gespeichert. Erstelle gerne ein kostenloses Konto, um die letzten 4 Wochen deiner Tasten-Analyse zu sehen.`)
-                                : tr(locale, `${keyWindow.lockedCount} earlier ${keyWindow.lockedCount === 1 ? 'attempt' : 'attempts'} (older than 4 weeks) ${keyWindow.lockedCount === 1 ? 'is' : 'are'} safely saved.`, `${keyWindow.lockedCount} frühere ${keyWindow.lockedCount === 1 ? 'Versuch' : 'Versuche'} (älter als 4 Wochen) ${keyWindow.lockedCount === 1 ? 'ist' : 'sind'} sicher gespeichert.`))
+                                ? tr(locale, `${keyWindow.lockedCount} past ${keyWindow.lockedCount === 1 ? 'attempt is' : 'attempts are'} saved. Create a free account to view the last 2 weeks of key insights.`, `${keyWindow.lockedCount} frühere ${keyWindow.lockedCount === 1 ? 'Versuch ist' : 'Versuche sind'} gespeichert. Erstelle gerne ein kostenloses Konto, um die letzten 2 Wochen deiner Tasten-Analyse zu sehen.`)
+                                : tr(locale, `${keyWindow.lockedCount} earlier ${keyWindow.lockedCount === 1 ? 'attempt' : 'attempts'} (older than 2 weeks) ${keyWindow.lockedCount === 1 ? 'is' : 'are'} safely saved.`, `${keyWindow.lockedCount} frühere ${keyWindow.lockedCount === 1 ? 'Versuch' : 'Versuche'} (älter als 2 Wochen) ${keyWindow.lockedCount === 1 ? 'ist' : 'sind'} sicher gespeichert.`))
                             : tr(locale, 'Earlier key results are safely saved.', 'Frühere Tastenergebnisse sind sicher gespeichert.')}
                     </span>
                 </span>

@@ -37,19 +37,24 @@
 .cmp-section > header { margin-bottom: 1rem; }
 .cmp-grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cmp-stack { display: grid; gap: 1rem; }
+.cmp-stack--tight { gap: .5rem; }
+.cmp-stack--start { justify-items: start; }
+/* Showcase text: note under a demo, inline caption, lead paragraph, rule list. */
+.cmp-note, .cmp-text, .cmp-list { color: var(--sub-text-color); font-size: .85rem; line-height: 1.6; margin: 0; }
+.cmp-note { margin-block-start: .75rem; }
+.cmp-text--lead { margin-block-end: 1rem; }
+.cmp-list { padding-inline-start: 1.1rem; display: grid; gap: .4rem; }
 .cmp-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .cmp-demo { padding: 0; min-width: 0; }
 .cmp-demo > h3 { color: var(--sub-text-color); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
 .cmp-code { display: block; margin-top: .75rem; padding: .5rem .7rem; border-radius: .5rem; border: 1px solid var(--border); background: var(--bg-color); color: var(--sub-text-color); font-family: "JetBrains Mono", monospace; font-size: .72rem; overflow-x: auto; white-space: pre; }
-.cmp-swatches { display: flex; flex-wrap: wrap; gap: .5rem; }
+.cmp-swatches { margin-block-start: .75rem; display: flex; flex-wrap: wrap; gap: .5rem; }
 .cmp-tokens { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .6rem; }
 .cmp-token { display: flex; align-items: center; gap: .6rem; font-size: .75rem; color: var(--sub-text-color); font-family: "JetBrains Mono", monospace; }
 .cmp-token i { width: 1.6rem; height: 1.6rem; border-radius: 6px; border: 1px solid var(--border); flex: none; }
 
 /* Layout wireframes */
 .cmp-layouts { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.cmp-layout h3 { margin-bottom: .2rem; }
-.cmp-layout p { color: var(--sub-text-color); font-size: .78rem; line-height: 1.5; margin: 0 0 .75rem; }
 .cmp-layout code { color: var(--main-color); font-size: .72rem; }
 .wf { border: 1px solid var(--border); border-radius: .6rem; padding: .5rem; display: grid; gap: .35rem; background: var(--bg-color); font-size: .6rem; color: var(--sub-text-color); }
 .wf > * { border: 1px dashed var(--sub-alt-text-color); border-radius: .35rem; padding: .35rem .5rem; display: flex; align-items: center; }

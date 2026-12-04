@@ -4,8 +4,10 @@ import { Bot, Check, ChevronDown, Eye, GraduationCap, Info, Keyboard, Megaphone,
 import CloudflareLogo from "~icons/logos/cloudflare-icon";
 import AdvertiseWizard from "./AdvertiseWizard";
 import BudgetInquiry from "./BudgetInquiry";
+import PageHeader from "@/components/ui/PageHeader";
 import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
+import TextLink from "@/components/ui/TextLink";
 import YouTubeEmbed from "@/components/ui/YouTubeEmbed";
 import { formatAdPrice, REVIEW, TERMS, isOrderKind, type OrderKind, type Term } from "@/lib/adPlans";
 import { useStore } from "@nanostores/react";
@@ -64,7 +66,7 @@ const BLOG_POINTS = [
 
 const PROCESSING_NOTE = "After you submit your paid preview, please allow up to 3 days for manual review. An ad appears only if approved.";
 
-const docLink = (href: string, text: string) => <a className="adv-doc-link" href={href} target="_blank" rel="noopener noreferrer">{text}</a>;
+const docLink = (href: string, text: string) => <TextLink variant="underline" href={href}>{text}</TextLink>;
 
 const FAQS: [string, ReactNode][] = [
     ["How long until my ad goes live?", `${PROCESSING_NOTE} Your sponsorship billing period starts at checkout; your ad starts showing only after approval.`],
@@ -163,11 +165,8 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
     return (
         <>
             <section className="adv-hero">
-                <div className="adv-hero-text">
-                <Chip size="sm" variant="soft">For publishers &amp; marketing teams</Chip>
-                <h1>Advertise on NinjaType</h1>
-                <p className="adv-lede">Reach people who practise typing every day, with no popups, banners or anything that gets between them and the keyboard.</p>
-                </div>
+                <PageHeader className="adv-hero-text" eyebrow={<Chip size="sm" variant="soft">For publishers &amp; marketing teams</Chip>} title="Advertise on NinjaType"
+                    lede="Reach people who practise typing every day, with no popups, banners or anything that gets between them and the keyboard." />
                 <YouTubeEmbed id="G0CvoJkM1m0" title="NinjaType.com: a quick tour" />
             </section>
 
@@ -321,7 +320,7 @@ export default function AdvertiseContent({ stats }: { stats: { last30daysVisitor
                 </Accordion>
             </section>
 
-            <p className="adv-terms-line">All bookings are subject to the <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">advertising terms &amp; conditions</a> and the <a href={REFUND_URL} target="_blank" rel="noopener noreferrer">refund policy</a>.</p>
+            <p className="adv-terms-line">All bookings are subject to the <TextLink variant="underline" href={TERMS_URL}>advertising terms &amp; conditions</TextLink> and the <TextLink variant="underline" href={REFUND_URL}>refund policy</TextLink>.</p>
 
             <Modal state={wizard}>
                 <Modal.Backdrop>

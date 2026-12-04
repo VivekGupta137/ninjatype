@@ -27,7 +27,7 @@ export default function JoinCodeCard({ teacher }: { teacher: Pick<TeacherState, 
                 <p className="tdb-note">Need a new code? <TextLink variant="underline" size="sm" href="/teacher/settings/">Rotate it in settings</TextLink>.</p>
             </Card.Content>
             <div className="tdb-poster" aria-hidden="true">
-                <h1>Join {teacher.displayName}'s typing class</h1>
+                <h2>Join {teacher.displayName}'s typing class</h2>
                 {teacher.school && <p className="tdb-poster-school">{teacher.school}</p>}
                 <p>Go to <strong>ninjatype.com/classroom</strong> and enter the code:</p>
                 <p className="tdb-poster-code">{teacher.joinCode}</p>

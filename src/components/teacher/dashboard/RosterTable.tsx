@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import { Card, Chip, Input, Label, TextField } from "@heroui/react";
+import { Card, Checkbox, Chip, Input, Label, ListBox, Select, TextField } from "@heroui/react";
 import { ArrowDown, ArrowUp, Search } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
+import TextLink from "@/components/ui/TextLink";
 import { UNGROUPED, filterRoster, lastPracticeLabel, rosterGroups, rosterStatus, sortRoster, trendLabel, type SortDir, type SortKey } from "@/lib/teacher/rosterView";
 import type { RosterEntry } from "@/lib/teacher/types";
 
@@ -43,14 +44,15 @@ export default function RosterTable({ rows, onFeedback }: { rows: RosterEntry[];
                 <div className="tdb-filters">
                     <TextField value={query} onChange={setQuery} className="tdb-search"><Label>Search students</Label><div className="tdb-search-field"><Search size={14} aria-hidden="true" /><Input placeholder="Name or group" /></div></TextField>
                     {(groups.length > 0) && (
-                        <div className="tdb-groupfilter">
-                            <label htmlFor="tdb-group">Group</label>
-                            <select id="tdb-group" value={group ?? ""} onChange={e => setGroup(e.target.value || null)}>
-                                <option value="">All groups</option>
-                                {groups.map(g => <option key={g} value={g}>{g}</option>)}
-                                {hasUngrouped && <option value={UNGROUPED}>No group</option>}
-                            </select>
-                        </div>
+                        <Select className="tdb-groupfilter" value={group ?? "__all"} onChange={v => setGroup(v === "__all" ? null : String(v ?? ""))}>
+                            <Label>Group</Label>
+                            <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
+                            <Select.Popover><ListBox>
+                                <ListBox.Item id="__all" textValue="All groups"><Label>All groups</Label></ListBox.Item>
+                                {groups.map(g => <ListBox.Item id={g} key={g} textValue={g}><Label>{g}</Label></ListBox.Item>)}
+                                {hasUngrouped && <ListBox.Item id={UNGROUPED} textValue="No group"><Label>No group</Label></ListBox.Item>}
+                            </ListBox></Select.Popover>
+                        </Select>
                     )}
                 </div>
                 {chosen.length > 0 && (
@@ -66,10 +68,10 @@ export default function RosterTable({ rows, onFeedback }: { rows: RosterEntry[];
                         <table className="tdb-table">
                             <thead>
                                 <tr>
-                                    <th scope="col" className="tdb-check"><input type="checkbox" checked={allVisible} onChange={toggleAll} aria-label="Select all shown students" /></th>
+                                    <th scope="col" className="tdb-check"><Checkbox isSelected={allVisible} onChange={toggleAll} aria-label="Select all shown students"><Checkbox.Control><Checkbox.Indicator /></Checkbox.Control></Checkbox></th>
                                     {COLUMNS.map(c => (
                                         <th key={c.key} scope="col" aria-sort={sort.key === c.key ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
-                                            <button type="button" className="tdb-sort" onClick={() => setSortKey(c.key)}>{c.label}{sort.key === c.key && (sort.dir === "asc" ? <ArrowUp size={12} aria-hidden="true" /> : <ArrowDown size={12} aria-hidden="true" />)}</button>
+                                            <KeyButton size="sm" variant="ghost" className="tdb-sort" onPress={() => setSortKey(c.key)}>{c.label}{sort.key === c.key && (sort.dir === "asc" ? <ArrowUp size={12} aria-hidden="true" /> : <ArrowDown size={12} aria-hidden="true" />)}</KeyButton>
                                         </th>
                                     ))}
                                     <th scope="col">Status</th>
@@ -81,8 +83,8 @@ export default function RosterTable({ rows, onFeedback }: { rows: RosterEntry[];
                                     const href = `/teacher/student/?id=${encodeURIComponent(r.linkId)}`;
                                     return (
                                         <tr key={r.linkId} className="tdb-row" data-selected={selected.has(r.linkId) ? "true" : undefined} onClick={e => { if (!(e.target as HTMLElement).closest("a,button,input,label")) window.location.href = href; }}>
-                                            <td className="tdb-check"><input type="checkbox" checked={selected.has(r.linkId)} onChange={() => toggle(r.linkId)} aria-label={`Select ${r.displayName}`} /></td>
-                                            <th scope="row" data-label="Student" className="tdb-name"><a href={href}>{r.displayName}</a>{r.unreadFromStudent > 0 && <Chip size="sm" variant="soft" color="accent"><Chip.Label>{r.unreadFromStudent} new {r.unreadFromStudent === 1 ? "reply" : "replies"}</Chip.Label></Chip>}</th>
+                                            <td className="tdb-check"><Checkbox isSelected={selected.has(r.linkId)} onChange={() => toggle(r.linkId)} aria-label={`Select ${r.displayName}`}><Checkbox.Control><Checkbox.Indicator /></Checkbox.Control></Checkbox></td>
+                                            <th scope="row" data-label="Student" className="tdb-name"><TextLink href={href} variant="text">{r.displayName}</TextLink>{r.unreadFromStudent > 0 && <Chip size="sm" variant="soft" color="accent"><Chip.Label>{r.unreadFromStudent} new {r.unreadFromStudent === 1 ? "reply" : "replies"}</Chip.Label></Chip>}</th>
                                             <td data-label="Group">{r.groupLabel ?? "–"}</td>
                                             <td data-label="Last practice">{lastPracticeLabel(r.lastSessionAt)}</td>
                                             <td data-label="Sessions 7d">{r.sessions7d}</td>

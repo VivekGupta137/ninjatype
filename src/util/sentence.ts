@@ -1,4 +1,4 @@
-import type { FetchWordListType } from "@/store/fetcher";
+import type { FetchWordListType, QuoteType } from "@/store/fetcher";
 import { FINGER_KEYS, type FingerType } from "@/constants/fingerKeys";
 
 // Configuration constants for word generation
@@ -47,15 +47,12 @@ export const createSentenceFromWords = (
  * @returns A random quote from the list
  */
 export const createSentenceFromQuotes = (
-    fetchedQuotes: FetchWordListType | null): string => {
-    if (!fetchedQuotes || fetchedQuotes.length === 0) {
-        return "";
-    }
-    if( fetchedQuotes.type !== "quotelist") {
-        return "";
-    }
-    const randomIndex = Math.floor(Math.random() * fetchedQuotes.quotes.length);
-    return fetchedQuotes.quotes[randomIndex].quote;
+    fetchedQuotes: FetchWordListType | null): string => pickQuote(fetchedQuotes)?.quote ?? "";
+
+/** A random entry of a quote or passage list, or null when the list isn't loaded. */
+export const pickQuote = (fetchedQuotes: FetchWordListType | null): QuoteType | null => {
+    if (!fetchedQuotes || fetchedQuotes.type !== "quotelist" || fetchedQuotes.quotes.length === 0) return null;
+    return fetchedQuotes.quotes[Math.floor(Math.random() * fetchedQuotes.quotes.length)];
 };
 
 /**

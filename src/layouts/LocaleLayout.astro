@@ -3,6 +3,9 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { LOCALE_STRINGS, OG_LOCALES, RTL_LOCALES, EXTRA_HREFLANG, type LocaleCode } from "@/i18n";
 import { practiceHrefFor } from "@/lib/appLocale";
 import { createSchemaGraph, getOrganizationSchema, getWebsiteSchema, getWebPageSchema } from "@/lib/schema-templates";
+import KeyLink from "@/components/ui/KeyLink";
+import TextLink from "@/components/ui/TextLink";
+import { ArrowUpRight } from "lucide-react";
 import "../styles/content.css";
 
 export interface Props {
@@ -67,11 +70,11 @@ const homeSchema = isHome
             <div class="locale-header-inner">
                 <a class="locale-brand bagel-fat-one-regular" href={`/${locale}/`} aria-label={`NinjaType (${locale})`}>{strings.brand}<span aria-hidden="true">↗</span></a>
                 <nav class="locale-nav" aria-label={strings.nav.blog}>
-                    <a href={strings.footer.links[0].href}>{strings.nav.test}</a>
-                    <a href={strings.footer.links[1].href}>{strings.nav.learn}</a>
-                    <a href={`/${locale}/blog/`}>{strings.nav.blog}</a>
+                    <TextLink variant="muted" href={strings.footer.links[0].href}>{strings.nav.test}</TextLink>
+                    <TextLink variant="muted" href={strings.footer.links[1].href}>{strings.nav.learn}</TextLink>
+                    <TextLink variant="muted" href={`/${locale}/blog/`}>{strings.nav.blog}</TextLink>
                 </nav>
-                <a class="locale-cta" href={practiceHrefFor(locale)}>{strings.nav.startTest}<span aria-hidden="true">↗</span></a>
+                <KeyLink variant="primary" size="sm" href={practiceHrefFor(locale)}>{strings.nav.startTest}<ArrowUpRight size={14} aria-hidden="true" /></KeyLink>
             </div>
         </header>
         <main id="main-content"><slot /></main>
@@ -84,17 +87,17 @@ const homeSchema = isHome
                 </div>
                 <nav aria-label={strings.footer.explore}>
                     <h2>{strings.footer.explore}</h2>
-                    {strings.footer.links.map((link) => <a href={link.href}>{link.label}</a>)}
+                    {strings.footer.links.map((link) => <TextLink variant="muted" size="sm" href={link.href}>{link.label}</TextLink>)}
                 </nav>
                 <nav aria-label="NinjaType app">
                     <h2>App</h2>
-                    {strings.footer.appLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+                    {strings.footer.appLinks.map((link) => <TextLink variant="muted" size="sm" href={link.href}>{link.label}</TextLink>)}
                 </nav>
                 <nav aria-label={strings.footer.legal}>
                     <h2>{strings.footer.legal}</h2>
-                    <a href="/privacy-policy/">{strings.footer.privacy}</a>
-                    <a href="/terms-of-service/">{strings.footer.terms}</a>
-                    <a href="/about/">{strings.footer.about}</a>
+                    <TextLink variant="muted" size="sm" href="/privacy-policy/">{strings.footer.privacy}</TextLink>
+                    <TextLink variant="muted" size="sm" href="/terms-of-service/">{strings.footer.terms}</TextLink>
+                    <TextLink variant="muted" size="sm" href="/about/">{strings.footer.about}</TextLink>
                 </nav>
             </div>
             <p class="locale-fine-print">{strings.footer.finePrint}</p>
@@ -143,25 +146,6 @@ const homeSchema = isHome
         gap: 22px;
         flex-wrap: wrap;
     }
-    .locale-nav a,
-    .locale-footer a {
-        color: var(--muted);
-        text-decoration: none;
-        font-size: 14px;
-    }
-    .locale-nav a:hover,
-    .locale-footer a:hover {
-        color: var(--foreground);
-    }
-    .locale-cta {
-        background: var(--accent);
-        color: var(--accent-foreground);
-        border-radius: 8px;
-        padding: 8px 16px;
-        font-size: 14px;
-        font-weight: 600;
-        text-decoration: none;
-    }
     .locale-footer {
         border-top: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
         margin-top: 80px;
@@ -196,6 +180,59 @@ const homeSchema = isHome
         padding: 0 24px 24px;
         color: var(--muted);
         font-size: 12px;
+    }
+    /* Locale page hero (PageHeader): shared by every /<locale>/ home. */
+    :global(.locale-hero) {
+        max-width: 1100px;
+        margin-inline: auto;
+        padding: 72px 24px 48px;
+    }
+    :global(.locale-hero .page-head) {
+        margin-block-end: 0;
+    }
+    :global(.locale-hero .page-head__aside) {
+        max-width: 380px;
+    }
+    :global(.locale-hero .key-btn) {
+        max-width: 100%;
+        height: auto;
+        min-height: 2.75rem;
+        white-space: normal;
+        text-align: center;
+    }
+    :global(.locale-note) {
+        margin-block-start: 0.75rem;
+        font-size: 13px;
+        color: var(--muted);
+    }
+    :global(.locale-passage) {
+        border-block: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+        padding-block: 28px;
+    }
+    :global(.locale-passage small) {
+        display: block;
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        color: var(--muted);
+    }
+    :global(.locale-passage p) {
+        font-family: ui-monospace, monospace;
+        font-size: clamp(20px, 2.6vw, 30px);
+        line-height: 1.7;
+        margin-block: 20px;
+        letter-spacing: -0.03em;
+    }
+    :global(.locale-passage mark) {
+        color: var(--accent);
+        background: none;
+    }
+    @media (max-width: 900px) {
+        :global(.locale-hero) {
+            padding-block: 48px 32px;
+        }
+        :global(.locale-hero .page-head__aside) {
+            max-width: none;
+        }
     }
     @media (max-width: 900px) {
         .locale-footer-inner {

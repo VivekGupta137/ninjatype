@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import { readFileSync, readdirSync } from "node:fs";
-import { CUSTOM_COLOR_FIELDS, contrastRatio, contrastWarnings, DEFAULT_CUSTOM_COLORS, exportTheme, normalizeHex, parseImport, sanitizeList, toCss, validateTheme } from "./customTheme";
+import { CUSTOM_COLOR_FIELDS, MAX_NAME, contrastRatio, contrastWarnings, copyName, DEFAULT_CUSTOM_COLORS, draftChanged, exportTheme, normalizeHex, parseImport, sanitizeList, toCss, validateTheme } from "./customTheme";
 import { THEME, PRO_THEME_KEYS, availableTheme, isProTheme } from "../constants/themes";
+import { FEATURES } from "./entitlements";
 
 const theme = { id: "ct-1", name: "Mine", colors: DEFAULT_CUSTOM_COLORS };
 
@@ -20,7 +21,9 @@ test("Pro themes have complete CSS, readable colors, and require entitlement", (
         expect(availableTheme(key, false)).toBe("amoled");
         expect(availableTheme(key, true)).toBe(key);
     }
-    expect(availableTheme("gruvbox", false)).toBe("gruvbox");
+    // gruvbox joins the Pro set when the theme gate is on.
+    expect(availableTheme("gruvbox", false)).toBe(FEATURES.themes.enabled ? "amoled" : "gruvbox");
+    expect(availableTheme("amoled", false)).toBe("amoled");
 });
 
 test("Violet Dusk passes contrast checks even before the theme rollout", () => {
@@ -69,7 +72,7 @@ test("custom colors cover every built-in theme variable", () => {
 
 test("toCss only emits validated hex values", () => {
     const css = toCss(theme);
-    expect(css).toMatch(/^:root\{--bg-color:#0f1115;/);
+    expect(css).toMatch(/^:root,:root\[data-theme\]\{--bg-color:#0f1115;/);
     expect(css).not.toMatch(/[<>{}]\s*[<>]/);
     expect(css.match(/--[a-z-]+:#[0-9a-f]{6}/g)).toHaveLength(19);
     expect(css).toContain("--doc-text-color:#f1f5f9");
@@ -100,4 +103,16 @@ test("sanitizeList drops invalid entries and caps the count", () => {
     const list = sanitizeList([theme, { nope: 1 }, ...Array.from({ length: 10 }, (_, i) => ({ ...theme, id: `ct-${i}` }))]);
     expect(list).toHaveLength(5);
     expect(sanitizeList("x")).toEqual([]);
+});
+
+test("copyName keeps the copy within the name limit", () => {
+    expect(copyName("Mine")).toBe("Mine copy");
+    expect(copyName("x".repeat(40)).length).toBeLessThanOrEqual(MAX_NAME);
+});
+
+test("draftChanged ignores hex case and detects name or color edits", () => {
+    const base = { name: "Mine", colors: DEFAULT_CUSTOM_COLORS };
+    expect(draftChanged({ name: "Mine", colors: { ...DEFAULT_CUSTOM_COLORS, main: DEFAULT_CUSTOM_COLORS.main.toUpperCase() } }, base)).toBe(false);
+    expect(draftChanged({ name: "Other", colors: DEFAULT_CUSTOM_COLORS }, base)).toBe(true);
+    expect(draftChanged({ name: "Mine", colors: { ...DEFAULT_CUSTOM_COLORS, bg: "#000001" } }, base)).toBe(true);
 });

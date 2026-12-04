@@ -1,6 +1,7 @@
 import { ArrowUpRight, Check, Flame } from "lucide-react";
 import { Chip, Popover } from "@heroui/react";
 import { useDailyProgress } from "@/hooks/useDailyProgress";
+import KeyLink from "@/components/ui/KeyLink";
 
 export default function DailyStreak() {
     const progress = useDailyProgress();
@@ -33,7 +34,7 @@ export default function DailyStreak() {
                         {progress.completedToday ? 'Practised today' : progress.streak > 0 ? 'Practise today to keep your streak' : 'Practise today to start a streak'}
                     </p>
                     <p className="daily-streak-popover-help">A test, lesson, or race adds one each day. A fully missed day subtracts one, never below zero.</p>
-                    <a className="daily-streak-popover-action" href="/history/#practice-streak">View history & share<ArrowUpRight size={16} aria-hidden="true" /></a>
+                    <KeyLink className="daily-streak-popover-action" variant="secondary" size="sm" href="/history/#practice-streak">View history &amp; share<ArrowUpRight size={16} aria-hidden="true" /></KeyLink>
                 </Popover.Dialog>
             </Popover.Content>
         </Popover>

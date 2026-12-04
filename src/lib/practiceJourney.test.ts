@@ -26,6 +26,14 @@ describe("exact practice continuation", () => {
         expect(settingsLabel({ mode: "quotes", quotes: "funny-quotes" })).toBe("Funny quotes");
         expect(settingsLabel(settings)).toBe("1m · 1K Common");
     });
+    test("captures and restores book passages", () => {
+        const passages = capturePracticeSettings({ mode: "passages", maxWordCount: "25", dictionary: "1k", countdownTime: "1m", quotes: "funny-quotes" }, undefined, "passages-en");
+        expect(passages).toEqual({ mode: "passages", passages: "passages-en" });
+        expect(readPracticeSettings(passages)).toEqual(passages);
+        expect(readPracticeSettings({ mode: "passages", passages: "passages-xx" })).toBeNull();
+        expect(settingsLabel(passages)).toBe("Classic books");
+        expect(latestPracticeSession([session({ mode: "passages", practiceSettings: passages })])?.mode).toBe("passages");
+    });
     test("validates unknown persisted metadata and strips unrelated fields", () => {
         for (const invalid of [undefined, null, [], "time", {}, { mode: "time", countdownTime: "999m", dictionary: "1k" },
             { mode: "time", countdownTime: "1m", dictionary: "__proto__" }, { mode: "words", maxWordCount: 25, dictionary: "1k" },

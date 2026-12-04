@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import TrainingPanel from "@/components/training/TrainingPanel";
+import PageHeader from "@/components/ui/PageHeader";
 import "../styles/static-pages.css";
 import "../styles/account.css";
 import "../styles/training.css";
@@ -20,10 +21,7 @@ const canonicalURL = new URL("/training/", Astro.site || Astro.url.origin).href;
         <Header />
         <main id="main-content">
             <div class="trn-page">
-                <div class="trn-hero">
-                    <h1>My training</h1>
-                    <p>Build skills with targeted drills and a routine based on your recent typing. Your personalized plan is computed in this browser from your own history.</p>
-                </div>
+                <PageHeader title="My training" lede="Build skills with targeted drills and a routine based on your recent typing. Your personalized plan is computed in this browser from your own history." />
                 <TrainingPanel client:only="react" />
             </div>
         </main>

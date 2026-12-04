@@ -65,9 +65,20 @@
 .info-tip-trigger { display: inline-flex; align-items: center; gap: .35rem; background: none; border: 0; padding: .15rem 0; font: inherit; font-size: .8rem; color: var(--sub-text-color); cursor: pointer; text-underline-offset: 3px; }
 .info-tip-trigger:hover { color: var(--main-color); text-decoration: underline; }
 .info-tip-trigger:focus-visible { outline: 2px solid var(--main-color); outline-offset: 3px; border-radius: 4px; }
-.info-tip-popover.ov { max-width: min(300px, calc(100vw - 2rem)); padding: 0; }
+/* Icon-only ⓘ: 32px tap target that doesn't push the layout (negative margin). */
+.info-tip-trigger.info-tip-trigger--icon { justify-content: center; flex: none; inline-size: 2rem; block-size: 2rem; margin: -.45rem; padding: 0; border-radius: 999px; color: var(--sub-text-color); }
+.info-tip-trigger--icon:hover, .info-tip-trigger--icon[aria-expanded="true"] { color: var(--main-color); background: color-mix(in srgb, var(--main-color) 12%, transparent); text-decoration: none; }
+.info-tip-trigger.info-tip-trigger--icon.info-tip-trigger--icon svg { color: inherit; }
+/* In a metric label or card heading the ⓘ sits at the end of the row. */
+.res-stat-label > .info-tip-trigger--icon { margin-inline-start: auto; }
+.res-card-head > .info-tip-trigger--icon { margin-inline-start: -.2rem; }
+.info-tip-popover.ov { max-width: min(300px, calc(100vw - 2rem)); padding: 0; border-radius: .75rem; }
+/* One padding layer: the Alert pads the content, the dialog doesn't add HeroUI's 16px on top. */
+.info-tip-popover .popover__dialog.popover__dialog { padding: 0; }
+.info-tip-popover .alert.alert { border-radius: inherit; }
+.info-tip-popover .alert__title { font-size: .85rem; }
 .info-tip-popover [data-slot="alert-description"] { font-size: .8rem; line-height: 1.55; }
-.info-tip-popover .alert:not(.ov) { background: transparent; box-shadow: none; padding: .8rem .9rem; gap: .6rem; }
+.info-tip-popover .alert:not(.ov) { background: transparent; box-shadow: none; padding: .75rem .85rem; gap: .55rem; }
 .info-tip-popover.ov .info-tip-link { color: var(--ov-strong); }
 
 /* ── Overlay & message variants: Hint, PopoverCard, InfoTip, Notice ─────────
@@ -106,6 +117,22 @@
 .popover-card .popover-card__body { margin-top: .35rem; color: var(--ov-muted); font-size: .8rem; line-height: 1.55; }
 .popover-card .popover-card__footer { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
 
+/* Modal: tone for the round header icon (Modal.Icon className="modal-tone modal-tone--<tone>") */
+.modal-tone { --mt: var(--text-color); color: var(--mt); background: color-mix(in srgb, var(--mt) 14%, transparent); }
+.modal-tone--accent { --mt: var(--main-color); }
+.modal-tone--success { --mt: var(--success-color); }
+.modal-tone--warning { --mt: var(--warning); }
+.modal-tone--danger { --mt: var(--error-color); }
+.modal__footer { flex-wrap: wrap; }
+/* Modal dialog = the Card look (default variant): same surface, shadow, radius and gap */
+.modal__dialog.modal__dialog { background: var(--surface); box-shadow: var(--surface-shadow); border-radius: 1.5rem; padding: 1rem; gap: .75rem; }
+.modal__dialog .modal__header { gap: .5rem; }
+.modal__dialog .modal__footer { margin-top: .25rem; }
+/* Legacy global h2 / p rules (sub-text colour, opacity) would override HeroUI's heading and muted body. */
+.modal__heading.modal__heading { color: var(--foreground); opacity: 1; font-weight: 600; }
+.modal__body p { color: inherit; margin: 0 0 .6rem; }
+.modal__body p:last-child { margin-bottom: 0; }
+
 /* Notice (inline alert): sits on cards, so fills are translucent; even 1px border all round (no side stripe) */
 .notice.alert { gap: .7rem; padding: .7rem .9rem; border-radius: .6rem; box-shadow: none; }
 .notice.ov--secondary { background: color-mix(in srgb, var(--ov-tone) 10%, transparent); }
@@ -134,26 +161,36 @@
 .faq-block-count.chip { font-weight: 500; }
 
 /* FAQ list (HeroUI Accordion) — variants: primary, secondary (default), outline, ghost */
-.faq-list .accordion__trigger.accordion__trigger { gap: .75rem; min-height: 3rem; color: var(--text-color); font-size: .9rem; line-height: 1.45; }
-.faq-list .accordion__trigger:hover .faq-list__q { color: var(--main-color); }
-.faq-list .accordion__trigger[aria-expanded="true"] .faq-list__q { color: var(--main-color); }
+.accordion .accordion__heading.accordion__heading { margin: 0; }
+.faq-list .accordion__trigger.accordion__trigger { gap: .75rem; min-height: 3rem; padding: .9rem 1.1rem; color: var(--text-color); font-size: .9rem; line-height: 1.45; border-radius: 0; transition: background-color .15s ease, color .15s ease; }
+.faq-list .accordion__trigger:hover .faq-list__q, .faq-list .accordion__trigger[data-hovered="true"] .faq-list__q, .faq-list .accordion__trigger[aria-expanded="true"] .faq-list__q { color: var(--main-color); }
+.faq-list .accordion__trigger:hover .accordion__indicator, .faq-list .accordion__trigger[data-hovered="true"] .accordion__indicator, .faq-list .accordion__trigger[aria-expanded="true"] .accordion__indicator { color: var(--main-color); }
 .faq-list .accordion__trigger.accordion__trigger:focus-visible { outline: 2px solid var(--main-color); outline-offset: -2px; }
 .faq-list .faq-list__q { flex: 1; min-width: 0; transition: color .15s; }
-.faq-list .faq-list__num { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 1.9rem; height: 1.6rem; padding: 0 .3rem; border: 1px solid var(--border); border-bottom-width: 3px; border-radius: 6px; color: var(--sub-text-color); font: 500 .7rem/1 "JetBrains Mono", monospace; }
-.faq-list .accordion__trigger[aria-expanded="true"] .faq-list__num { border-color: var(--main-color); color: var(--main-color); }
-.faq-list .accordion__body-inner { color: var(--sub-text-color); font-size: .875rem; line-height: 1.7; }
+.faq-list .faq-list__num { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 1.9rem; height: 1.6rem; padding: 0 .3rem; border: 1px solid var(--border); border-bottom-width: 3px; border-radius: 6px; color: var(--sub-text-color); font: 500 .7rem/1 "JetBrains Mono", monospace; transition: border-color .15s, color .15s; }
+.faq-list .accordion__trigger:hover .faq-list__num, .faq-list .accordion__trigger[data-hovered="true"] .faq-list__num, .faq-list .accordion__trigger[aria-expanded="true"] .faq-list__num { border-color: var(--main-color); color: var(--main-color); }
+.faq-list .accordion__body-inner { padding: 0 1.1rem 1rem; color: var(--sub-text-color); font-size: .875rem; line-height: 1.7; }
+.faq-list .accordion__item::after { left: 0; width: 100%; background: var(--border); }
 .faq-list--secondary.accordion--surface, .faq-list--primary.accordion--surface { border-radius: .75rem; overflow: hidden; }
+.faq-list--secondary .accordion__item .accordion__trigger.accordion__trigger,
+.faq-list--primary .accordion__item .accordion__trigger.accordion__trigger { border-radius: 0; }
+.faq-list--secondary .accordion__trigger.accordion__trigger:hover:not([aria-expanded="true"]),
+.faq-list--secondary .accordion__trigger.accordion__trigger[data-hovered="true"]:not([aria-expanded="true"]),
+.faq-list--primary .accordion__trigger.accordion__trigger:hover:not([aria-expanded="true"]),
+.faq-list--primary .accordion__trigger.accordion__trigger[data-hovered="true"]:not([aria-expanded="true"]) { background: color-mix(in srgb, var(--text-color) 4%, transparent); }
 /* primary: the open answer gets an accent-tinted panel */
 .faq-list--primary .accordion__item[data-expanded="true"] { background: color-mix(in srgb, var(--main-color) 8%, transparent); }
-.faq-list--primary .accordion__item[data-expanded="true"] .accordion__indicator { color: var(--main-color); }
 /* outline: one bordered keycap row per question */
 .faq-list--outline { display: grid; gap: .5rem; }
 .faq-list--outline .accordion__item { border: 1px solid var(--border); border-bottom-width: 3px; border-radius: .6rem; transition: border-color .15s; }
 .faq-list--outline .accordion__item:hover, .faq-list--outline .accordion__item[data-expanded="true"] { border-color: color-mix(in srgb, var(--main-color) 60%, var(--border)); }
-.faq-list--outline .accordion__trigger { border-radius: .6rem; }
+.faq-list--outline .accordion__trigger.accordion__trigger { border-radius: .6rem; }
+.faq-list--outline .accordion__trigger.accordion__trigger:hover:not([aria-expanded="true"]),
+.faq-list--outline .accordion__trigger.accordion__trigger[data-hovered="true"]:not([aria-expanded="true"]) { background: transparent; }
 /* ghost: dividers only */
 .faq-list--ghost .accordion__trigger.accordion__trigger, .faq-list--ghost .accordion__body-inner { padding-inline: 0; }
-.faq-list--ghost .accordion__trigger.accordion__trigger:hover { background: transparent; }
+.faq-list--ghost .accordion__trigger.accordion__trigger:hover:not([aria-expanded="true"]),
+.faq-list--ghost .accordion__trigger.accordion__trigger[data-hovered="true"]:not([aria-expanded="true"]) { background: transparent; }
 .faq-block-head p { color: var(--sub-text-color); font-size: .9rem; margin: 0; line-height: 1.7; }
 .help-trigger--floating { position: fixed; bottom: 2rem; right: 2rem; z-index: 40; }
 body[data-kb-typing-state="1"] .help-trigger--floating { visibility: hidden; }
@@ -222,16 +259,35 @@ body[data-kb-typing-state="1"][data-kb-state="2"] .site-footer { display: none; 
 /* ── Practice (home) toolbar ──────────────────────────────────────────── */
 #config-toolbar-container { display: flex; justify-content: center; margin-bottom: 10px; animation: fadeIn .5s ease; transition: opacity .3s ease; }
 body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { opacity: 0; pointer-events: none; }
-#config-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem .9rem; }
+#config-toolbar { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: .6rem .9rem; max-inline-size: 100%; }
+#config-toolbar > *, #config-toolbar .config-step-wrap > * { flex: none; }
+#config-toolbar .key-group { flex-wrap: nowrap; }
 .config-sep { width: 1px; height: 1.25rem; background: var(--border); }
 .config-step-wrap { display: flex; align-items: center; gap: .4rem; }
 .config-step { display: none; }
 .config-step[data-visible="false"] { visibility: hidden; }
 .config-key svg { width: 1rem; height: 1rem; flex: none; }
 .config-key.key-btn { gap: .45rem; }
+/* Mode keys: icon-only until hovered, focused or selected (same pattern as the navbar tools). */
+.config-mode-group .config-key.key-btn, .config-collapse-group .config-key.key-btn { gap: 0; }
+.config-mode-group .config-key .config-label, .config-collapse-group .config-key .config-label {
+    display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap;
+    transition: max-width .25s ease, opacity .2s ease, margin .25s ease;
+}
+.config-mode-group .config-key:is(:hover, [data-hovered="true"], [data-focus-visible="true"], [data-selected="true"]) .config-label,
+.config-collapse-group .config-key:is(:hover, [data-hovered="true"], [data-focus-visible="true"], [data-selected="true"]) .config-label {
+    max-width: 8rem; opacity: 1; margin-inline-start: .45rem;
+}
+/* Larger icons while collapsed, back to label size when expanded (matches the navbar). */
+.config-mode-group .config-key svg.mode-icon, .config-collapse-group .config-key svg { width: 22px; height: 22px; transition: width .25s ease, height .25s ease; }
+.config-mode-group .config-key:is(:hover, [data-hovered="true"], [data-focus-visible="true"], [data-selected="true"]) svg.mode-icon,
+.config-collapse-group .config-key:is(:hover, [data-hovered="true"], [data-focus-visible="true"], [data-selected="true"]) svg { width: 19px; height: 19px; }
+@media (prefers-reduced-motion: reduce) { .config-mode-group .config-key .config-label, .config-mode-group .config-key svg.mode-icon, .config-collapse-group .config-key :is(.config-label, svg) { transition: none; } }
 @media (max-width: 600px) {
-    #config-toolbar { gap: .6rem; }
-    .config-sep { display: none; }
+    #config-toolbar { gap: .4rem; }
+    /* Active challenge stays visible as a filled key; the summary is in its accessible name. */
+    .test-settings__trigger .test-settings__summary { display: none; }
+    .test-settings__trigger.key-btn { min-width: 2.5rem; padding: 0 .6rem; }
     .config-step { display: inline-flex; }
     .config-setting-group .key-btn:not([data-selected="true"]) { display: none; }
     .config-mode-group .config-key .config-label { display: none; }
@@ -364,18 +420,14 @@ body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { op
 .fss-link:hover .fss-brand, .fss-link:focus-visible .fss-brand { color: var(--text-color); }
 .fss-link:focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; border-radius: .25rem; }
 
-/* Hover / focus card, styled like an inline alert. The padding bridges the gap so the pointer can reach it. */
-.fss-tip { position: absolute; z-index: 20; bottom: 100%; left: 50%; width: max-content; max-width: min(420px, 90vw); padding-bottom: .5rem; transform: translateX(-50%) translateY(4px); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s ease .1s, transform .15s ease .1s, visibility 0s linear .25s; }
+/* Hover / focus card: the kit's link card (<a class="card-link"><Card>), horizontal row matching SponsorCarousel.
+ * The bottom padding bridges the gap so the pointer can reach it. */
+.fss-tip { position: absolute; z-index: 20; bottom: 100%; left: 50%; width: max-content; max-width: min(440px, 90vw); padding-bottom: .5rem; transform: translateX(-50%) translateY(4px); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s ease .1s, transform .15s ease .1s, visibility 0s linear .25s; }
 .fss-item[data-active="true"]:hover .fss-tip, .fss-item[data-active="true"]:focus-within .fss-tip { opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(-50%); transition-delay: .1s, .1s, 0s; }
-.fss-card { display: flex; text-decoration: none; cursor: pointer; transition: background-color .15s ease; align-items: flex-start; gap: .7rem; padding: .8rem .95rem; border-radius: 1rem; background: var(--surface); color: var(--text-color); box-shadow: 0 8px 24px color-mix(in srgb, var(--bg-color) 70%, transparent); }
-.fss-card:hover { background: color-mix(in srgb, var(--main-color) 8%, var(--surface)); }
-.fss-card:hover .fss-card-go { color: var(--text-color); }
-.fss-card-icon { flex: none; margin-top: .1rem; color: var(--main-color); }
-.fss-card-body { display: grid; flex: 1 1 auto; gap: .1rem; min-width: 0; }
-.fss-card-label { color: var(--sub-text-color); font-size: .6rem; letter-spacing: .08em; text-transform: uppercase; }
-.fss-card-body strong { font-size: .92rem; }
-.fss-card-text { color: var(--sub-text-color); font-size: .8rem; line-height: 1.5; text-wrap: pretty; }
-.fss-card-go { flex: none; align-self: center; margin-inline-start: .25rem; color: var(--main-color); }
+.fss-card > .fss-surface { flex-direction: row; align-items: center; gap: .85rem; padding: .8rem 1rem; border-radius: 1rem; box-shadow: var(--overlay-shadow); }
+.fss-card:hover > .fss-surface { box-shadow: 0 0 0 1px var(--main-color), var(--overlay-shadow); }
+.fss-card .spc-arrow { align-self: center; }
+.fss-card:hover .card-link-arrow, .fss-card:focus-visible .card-link-arrow { transform: translate(2px, -2px); }
 /* Strip variants (host class fss--<variant>): secondary = rule lines either side (default),
  * primary = accent-tinted keycap between the lines, outline = bordered keycap between the lines, ghost = text only, no lines. */
 .fss--primary .fss-link, .fss--outline .fss-link { padding: .2rem .75rem; border: 1px solid var(--border); border-bottom-width: 3px; border-radius: 6px; transition: border-color .15s ease, background-color .15s ease, transform .1s ease; }
@@ -384,8 +436,9 @@ body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { op
 .fss--outline .fss-link:hover, .fss--outline .fss-link:focus-visible { border-color: color-mix(in srgb, var(--main-color) 60%, var(--border)); }
 .fss--primary .fss-link:hover, .fss--primary .fss-link:focus-visible { border-color: var(--main-color); background: color-mix(in srgb, var(--main-color) 18%, var(--bg-color)); }
 .fss--primary .fss-link:active, .fss--outline .fss-link:active { transform: translateY(2px); border-bottom-width: 1px; }
-.fss--primary .fss-card { border: 1px solid color-mix(in srgb, var(--main-color) 45%, transparent); background: color-mix(in srgb, var(--main-color) 12%, var(--surface)); }
-.fss--outline .fss-card { border: 1px solid var(--border); }
+.fss--primary .fss-surface { background: color-mix(in srgb, var(--main-color) 12%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--main-color) 45%, transparent), var(--overlay-shadow); }
+.fss--primary .spc-mono { border-color: color-mix(in srgb, var(--main-color) 55%, transparent); color: var(--main-color); }
+.fss--outline .fss-surface { background: var(--bg-color); box-shadow: inset 0 0 0 1px var(--border), var(--overlay-shadow); }
 .fss--ghost .fss-item { justify-content: center; }
 .fss--ghost .fss-item::before, .fss--ghost .fss-item::after { content: none; }
 @media (prefers-reduced-motion: reduce) { .fss-item, .fss-item[data-active="true"], .fss-tip { transition: none; } }
@@ -485,7 +538,7 @@ body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { op
    teacher + classroom pages. Cards use --surface, so fields sit darker with a visible border. */
 .input.input, .chl-input.chl-input, .chl-textarea.chl-textarea, .chl-select.chl-select,
 .tdb-groupfilter select, .tdt-field textarea, .tdt-field select {
-    background: color-mix(in srgb, var(--bg-color) 80%, black);
+    background: var(--field-background);
     border: 1px solid color-mix(in srgb, var(--text-color) 38%, transparent);
     box-shadow: none;
     color: var(--text-color);
@@ -525,18 +578,46 @@ body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { op
     background: var(--surface);
 }
 .pro-nudge > span { flex: 1 1 16rem; }
-#config-toolbar-container.config-toolbar--with-challenges {
-    flex-direction: column; align-items: center; gap: .5rem;
+/* Passages quick settings: book credit + "another passage" key. */
+#config-toolbar > .passage-quick, #config-toolbar .passage-quick > .passage-credit { min-inline-size: 0; flex: 0 1 auto; }
+.passage-credit { display: flex; align-items: center; gap: .45rem; min-inline-size: 0; max-inline-size: 26rem; margin: 0; color: var(--sub-text-color); font-family: "JetBrains Mono", monospace; font-size: .85rem; }
+.passage-credit > svg { flex: none; color: var(--main-color); }
+.passage-credit > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 600px) { .passage-credit { display: none; } }
+/* Book credit under the typing text (components/keyboard/PassageCredit.tsx). */
+.passage-source { margin: 1rem auto 0; padding-inline: 1rem; color: var(--sub-text-color); font-size: .9rem; line-height: 1.5; text-align: center; text-wrap: balance; }
+.passage-source > svg { display: inline; vertical-align: -.2em; margin-inline-end: .4rem; color: var(--main-color); }
+.passage-source cite { font-style: italic; }
+.passage-source.res-passage { margin-block: -.25rem 0; }
+.passage-source strong { color: var(--text-color); font-weight: 600; }
+
+/* Test settings key (toolbar) + dialog (components/toolbar/TestSettings.tsx). */
+.test-settings__trigger.key-btn { gap: 0; max-inline-size: 18rem; }
+.test-settings__summary {
+    display: inline-block; max-width: 0; opacity: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    transition: max-width .25s ease, opacity .2s ease, margin .25s ease;
 }
-.challenge-settings { display: grid; justify-items: center; gap: .5rem; min-inline-size: 0; max-inline-size: 100%; }
-.challenge-fields {
-    display: grid; justify-items: start; gap: .75rem; inline-size: min(100%, 36rem); min-inline-size: 0;
-    padding: .875rem; border: 1px solid var(--border); border-radius: 8px;
-    background: var(--surface);
+.test-settings__trigger:is(:hover, [data-hovered="true"], [data-focus-visible="true"], [data-expanded="true"]) .test-settings__summary {
+    max-width: 14rem; opacity: 1; margin-inline-start: .45rem;
 }
-.challenge-fields form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
-.challenge-fields form > p { flex-basis: 100%; }
-.challenge-fields input { max-inline-size: 12rem; }
+.test-settings__trigger svg.mode-icon { width: 22px; height: 22px; flex: none; transition: width .25s ease, height .25s ease; }
+.test-settings__trigger:is(:hover, [data-hovered="true"], [data-focus-visible="true"], [data-expanded="true"]) svg.mode-icon { width: 19px; height: 19px; }
+@media (prefers-reduced-motion: reduce) { .test-settings__summary, .test-settings__trigger svg.mode-icon { transition: none; } }
+.test-settings__form { display: grid; gap: 1.25rem; min-inline-size: 0; text-align: start; }
+.test-settings__section { display: grid; gap: .6rem; min-inline-size: 0; }
+.test-settings__section h3, .test-settings__section h4 { margin: 0; color: var(--text-color); font-size: .9rem; font-weight: 600; }
+.test-settings__section h4 { margin-block-start: .25rem; font-size: .85rem; }
+.test-settings__pro { color: var(--main-color); }
+.test-settings__hint { margin: 0; color: var(--sub-text-color); font-size: .85rem; line-height: 1.45; }
+.test-settings__choices .test-settings__key.key-btn { gap: .35rem; }
+.test-settings__choices .test-settings__key svg { width: .9rem; height: .9rem; flex: none; }
+.test-settings__custom { display: grid; gap: .3rem; max-inline-size: 16rem; }
+.test-settings__custom input { inline-size: 100%; }
+.test-settings__locked { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; color: var(--sub-text-color); font-size: .85rem; }
+.test-settings__switches { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.test-settings__footer { flex-wrap: wrap; gap: .5rem; }
+.test-settings__spacer { flex: 1; }
+@media (max-width: 480px) { .test-settings__footer > :first-child { flex-basis: 100%; justify-content: flex-start; } }
 
 /* ── Form kit (components/ui/Form.tsx) ──────────────────────────────── */
 .kf-form { display: grid; gap: 1rem; width: 100%; min-width: 0; }
@@ -545,7 +626,7 @@ body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { op
 .kf-field .input.input,
 .kf-field .textarea.textarea,
 .kf-group.kf-group {
-    background: color-mix(in srgb, var(--bg-color) 80%, black);
+    background: var(--field-background);
     border: 1px solid color-mix(in srgb, var(--text-color) 38%, transparent);
     box-shadow: none;
     outline: none;
@@ -585,3 +666,56 @@ body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { op
 .kf-summary__list { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: .2rem; }
 .kf-submit.key-btn { width: 100%; }
 .kf-submit .spinner { margin-inline-end: .4rem; }
+
+/* Loading row (LoadingRow), tone progress (KeyProgress), compact passage accordion */
+.loading-row { display: flex; align-items: center; gap: .5rem; margin: 0; color: var(--sub-text-color); font-size: .85rem; }
+.key-progress { width: 100%; }
+.passage-accordion { font-size: .85rem; }
+.passage-accordion .accordion__body-inner { color: var(--sub-text-color); line-height: 1.6; }
+.faq-list__guide { margin: .5rem 0 0; }
+
+/* ── PageHeader: the standard page title block (same look as /training/ and /multiplayer-typing-race/) ── */
+.page-head.page-head { grid-area: auto; } /* global.css maps every <header> to the body grid area */
+.page-head { display: grid; gap: 1.5rem; margin-block-end: 2rem; }
+.page-head--aside { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.page-head__text { display: grid; gap: .6rem; min-width: 0; justify-items: start; }
+.page-head__eyebrow { display: inline-flex; flex-wrap: wrap; max-width: 100%; align-items: center; gap: .4rem; color: var(--sub-text-color); font-family: "JetBrains Mono", monospace; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+.page-head .page-head__title.page-head__title { margin: 0; color: var(--main-color); opacity: 1; font-size: clamp(2rem, 1rem + 3vw, 3rem); font-weight: 600; line-height: 1.2; letter-spacing: normal; }
+.page-head--md .page-head__title.page-head__title { font-size: clamp(1.5rem, 1rem + 1.5vw, 1.9rem); }
+.page-head__lede { max-width: 620px; color: var(--sub-text-color); line-height: 1.7; }
+.page-head__lede p, .page-head .page-head__lede p { margin: 0; color: inherit; }
+.page-head__lede p + p { margin-block-start: .4rem; }
+.page-head__actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-block-start: .4rem; }
+.page-head__aside { min-width: 0; }
+/* Chips and keys in the eyebrow keep their own type, not the mono caps label. */
+.page-head__eyebrow .chip { max-width: 100%; height: auto; white-space: normal; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; letter-spacing: normal; text-transform: none; }
+.page-head .page-head__lede { color: var(--sub-text-color); }
+@media (max-width: 700px) { .page-head--aside { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── FilterTabs (HeroUI Tabs as a single-choice filter) ──────────────────── */
+.ftabs-host { display: contents; }
+.ftabs { min-inline-size: 0; max-inline-size: 100%; gap: 0; }
+.ftabs .tabs__list-container { max-inline-size: 100%; }
+.ftabs .tabs__list.tabs__list { inline-size: auto; max-inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--field-background, var(--default)); }
+.ftabs .tabs__list::-webkit-scrollbar { display: none; }
+.ftabs .tabs__tab.tabs__tab { inline-size: auto; flex: none; white-space: nowrap; font-family: "JetBrains Mono", monospace; letter-spacing: -.01em; }
+.ftabs--md .tabs__tab.tabs__tab { block-size: 2.25rem; padding-inline: .9rem; font-size: .8rem; }
+.ftabs--sm .tabs__tab.tabs__tab { block-size: 1.9rem; padding-inline: .7rem; font-size: .75rem; }
+.ftabs--full, .ftabs--full .tabs__list-container, .ftabs--full .tabs__list.tabs__list { inline-size: 100%; }
+.ftabs--full .tabs__tab.tabs__tab { flex: 1 0 auto; }
+.ftabs .tabs__tab:focus-visible { outline: 2px solid var(--main-color); outline-offset: -2px; }
+.ftabs.tabs--secondary .tabs__list.tabs__list { background: transparent; }
+
+/* SelectField: centre the value against the chevron; optional trigger icon. */
+.select__trigger.select__trigger { align-items: center; gap: .55rem; }
+.select-start-icon { display: inline-flex; flex: none; color: var(--main-color); }
+.select-start-icon svg { inline-size: 1rem; block-size: 1rem; }
+
+/* SelectField with icons / trailing badges (`select-rich`): shared by list items and the trigger value. */
+.select-option { display: inline-flex; align-items: center; gap: .55rem; min-inline-size: 0; inline-size: 100%; }
+.select-option__icon { display: inline-flex; flex: none; color: var(--sub-text-color); }
+.select-option__icon svg { inline-size: 1rem; block-size: 1rem; }
+.select-option__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select-option__end { display: inline-flex; margin-inline-start: auto; }
+[data-selected="true"] > .select-option .select-option__icon,
+.select-rich .select__value .select-option__icon { color: var(--main-color); }

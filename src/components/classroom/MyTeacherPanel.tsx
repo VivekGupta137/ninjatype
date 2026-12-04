@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { LoadingRow } from "@/components/ui/Feedback";
 import { useStore } from "@nanostores/react";
 import { Card, Checkbox, Chip, Label, Modal, Switch, ToggleButton, ToggleButtonGroup, useOverlayState } from "@heroui/react";
 import { GraduationCap } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
+import Notice from "@/components/ui/Notice";
 import { studentApi } from "@/lib/teacher/api";
 import type { BackfillRange } from "@/lib/teacher/studentShare";
 import type { LinkStatus, StudentLink } from "@/lib/teacher/types";
@@ -32,7 +34,7 @@ export default function MyTeacherPanel({ compact = false }: { compact?: boolean 
     useEffect(() => { hydrateTeacherLink(); void loadTeacherLink(); setJoin(joinParam()); }, []);
 
     const heading = compact ? null : <h2 className="cls-h2"><GraduationCap size={20} aria-hidden="true" /> My teacher</h2>;
-    if (state.status !== "ready") return <Card className="cls-card"><Card.Content>{heading}<p className="cls-note" aria-live="polite">Loading…</p></Card.Content></Card>;
+    if (state.status !== "ready") return <Card className="cls-card"><Card.Content>{heading}<LoadingRow>Loading…</LoadingRow></Card.Content></Card>;
     if (state.signedOut) return (
         <Card className="cls-card"><Card.Content>
             {heading}
@@ -90,7 +92,7 @@ function LinkedCard({ link, compact }: { link: StudentLink; compact: boolean }) 
                         <Switch.Content><Label>Share my progress</Label></Switch.Content>
                     </Switch>
                     <p className="cls-note">{link.shareEnabled ? "New sessions are sent to your teacher automatically. Challenge results always are." : "Off: your teacher sees nothing except results of challenges they set."}</p>
-                    {forward.lastError && link.shareEnabled && <p className="cls-error" role="alert">Could not send sessions yet ({forward.lastError}). It will retry.</p>}
+                    {forward.lastError && link.shareEnabled && <Notice tone="danger" role="alert">Could not send sessions yet ({forward.lastError}). It will retry.</Notice>}
                 </div>
             )}
 
@@ -109,8 +111,8 @@ function LinkedCard({ link, compact }: { link: StudentLink; compact: boolean }) 
                 </div>
             )}
 
-            {error && <p className="cls-error" role="alert">{error}</p>}
-            {note && <p className="cls-ok" role="status">{note}</p>}
+            {error && <Notice tone="danger" role="alert">{error}</Notice>}
+            {note && <Notice tone="success" role="status">{note}</Notice>}
 
             <div className="cls-actions cls-actions--end">
                 {!compact && <KeyButton variant="ghost" onPress={() => setSwitching(s => !s)} aria-expanded={switching}>Switch teacher</KeyButton>}
@@ -131,7 +133,7 @@ function LinkedCard({ link, compact }: { link: StudentLink; compact: boolean }) 
                                     <Checkbox.Control><Checkbox.Indicator /></Checkbox.Control>
                                     <Checkbox.Content><Label>Also delete what I already shared</Label></Checkbox.Content>
                                 </Checkbox>
-                                {error && <p className="cls-error" role="alert">{error}</p>}
+                                {error && <Notice tone="danger" role="alert">{error}</Notice>}
                             </Modal.Body>
                             <Modal.Footer>
                                 <KeyButton onPress={leave.close}>Cancel</KeyButton>

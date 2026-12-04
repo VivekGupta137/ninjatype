@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Chip, Input, Label, ListBox, Select, TextField } from "@heroui/react";
+import { SelectField } from "@/components/ui/Fields";
+import { Card, Chip, Input, Label, TextField } from "@heroui/react";
 import { FileText, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
+import Notice from "@/components/ui/Notice";
 import { ProUpgradeLink } from "@/components/ui/ProLock";
 import { useEntitlement } from "@/hooks/useEntitlement";
 import { materialLimit } from "@/lib/entitlements";
@@ -61,32 +63,28 @@ export default function MaterialLibrary({ materials, active, onContinue, onAdd, 
                     <KeyButton variant="primary" onPress={onContinue}><Play size={16} aria-hidden="true" />Continue practice</KeyButton>
                 </div>
             )}
-            {full && <p className="mm-note" role="status">{locked
+            {full && <Notice tone="warning" title="Library full" actions={locked ? <ProUpgradeLink feature="materialCapacity">Add more material with Pro</ProUpgradeLink> : undefined}>{locked
                 ? `The free plan allows ${limit} saved items. You can still practise with or edit all your saved items.`
-                : `You have reached the limit of ${limit} items. Remove an item to make room.`}</p>}
-            {full && locked && <ProUpgradeLink feature="materialCapacity">Add more material with Pro</ProUpgradeLink>}
+                : `You have reached the limit of ${limit} items. Remove an item to make room.`}</Notice>}
 
             {library.locked && materials.length > 0 && <ProUpgradeLink feature="materialLibrary">Organize your library with Pro</ProUpgradeLink>}
             {organized && materials.length > 0 && <div className="mm-library-tools">
                 <TextField value={query} onChange={setQuery}><Label>Search material</Label><Input type="search" /></TextField>
-                <Select value={tags.includes(tag) ? tag : "__all"} onChange={value => setTag(value === "__all" ? "" : String(value ?? ""))}><Label>Tag</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>
-                    <ListBox.Item id="__all" textValue="All tags"><Label>All tags</Label></ListBox.Item>
-                    {tags.map(value => <ListBox.Item id={value} key={value} textValue={value}><Label>{value}</Label></ListBox.Item>)}
-                </ListBox></Select.Popover></Select>
-                <Select value={sort} onChange={value => setSort(value as MaterialSort)}><Label>Sort by</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>
-                    {SORTS.map(([id, label]) => <ListBox.Item id={id} key={id} textValue={label}><Label>{label}</Label></ListBox.Item>)}
-                </ListBox></Select.Popover></Select>
+                <SelectField label="Tag" value={tags.includes(tag) ? tag : "__all"} onChange={value => setTag(value === "__all" ? "" : value)} options={[["__all", "All tags"], ...tags.map((t): [string, string] => [t, t])]} />
+                <SelectField label="Sort by" value={sort} onChange={value => setSort(value as MaterialSort)} options={SORTS} />
                 <KeyButton size="sm" aria-pressed={favorites} isActive={favorites} onPress={() => setFavorites(value => !value)}>Favourites only</KeyButton>
             </div>}
-            {organized && error && <p className="mm-note" role="alert">Could not save library changes in this browser.</p>}
+            {organized && error && <Notice tone="danger" role="alert">Could not save library changes in this browser.</Notice>}
             {materials.length === 0 ? (
-                <div className="mm-empty">
-                    <FileText size={28} aria-hidden="true" />
-                    <p><strong>No material yet</strong></p>
-                    <p>Paste a passage you want to get faster at typing. Up to {MAX_MATERIAL_CHARS.toLocaleString("en")} characters each.</p>
-                    <KeyButton variant="primary" onPress={onAdd}><Plus size={16} aria-hidden="true" />Add your first material</KeyButton>
-                </div>
-            ) : visible.length === 0 ? <p className="mm-note" role="status">No material matches these filters.</p> : (
+                <Card variant="secondary">
+                    <Card.Content className="card-empty">
+                        <FileText size={28} aria-hidden="true" />
+                        <Card.Title>No material yet</Card.Title>
+                        <Card.Description>Paste a passage you want to get faster at typing. Up to {MAX_MATERIAL_CHARS.toLocaleString("en")} characters each.</Card.Description>
+                        <KeyButton variant="primary" onPress={onAdd}><Plus size={16} aria-hidden="true" />Add your first material</KeyButton>
+                    </Card.Content>
+                </Card>
+            ) : visible.length === 0 ? <Notice tone="neutral" icon={false}>No material matches these filters.</Notice> : (
                 <ul className="mm-list" aria-label="Your material">
                     {visible.map(item => {
                         const sections = splitSections(item.text).length;

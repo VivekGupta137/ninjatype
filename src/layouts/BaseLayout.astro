@@ -80,6 +80,32 @@ const { lang = "en", dir, ogLocale = lang === "en" ? "en_US" : undefined, altern
         <script>
             import "iconify-icon";
         </script>
+
+        <!-- Delegated hover prefetch for client-mounted React links (modals, popovers, islands) -->
+        <script>
+            import { prefetch } from "astro:prefetch";
+            let hoverTimer: number | undefined;
+            let activeAnchor: HTMLAnchorElement | null = null;
+            document.addEventListener("pointerover", (e) => {
+                if (e.pointerType !== "mouse") return;
+                const a = (e.target as Element | null)?.closest<HTMLAnchorElement>("a[href]");
+                if (!a || a === activeAnchor) return;
+                if (a.dataset.astroPrefetch === "false" || a.hasAttribute("download")) return;
+                activeAnchor = a;
+                clearTimeout(hoverTimer);
+                hoverTimer = window.setTimeout(() => {
+                    if (activeAnchor === a) prefetch(a.href);
+                }, 80);
+            }, { passive: true });
+            document.addEventListener("pointerout", (e) => {
+                if (!activeAnchor) return;
+                const next = (e.relatedTarget as Element | null)?.closest?.("a[href]");
+                if (next !== activeAnchor) {
+                    clearTimeout(hoverTimer);
+                    activeAnchor = null;
+                }
+            }, { passive: true });
+        </script>
     </head>
     <body>
         {appStrings && <script is:inline type="application/json" id="nt-app-strings" data-locale={pageLocale} set:html={appStrings} />}

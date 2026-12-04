@@ -1,6 +1,8 @@
 import { $config, defaultConfig } from "@/store/config";
 import { RotateCcw } from "lucide-react";
 import { tr, type LearnLocale } from "@/lib/appLocale";
+import KeyButton from "@/components/ui/KeyButton";
+import { Hint } from "@/components/ui/InfoTip";
 
 const ResetButton = ({ locale = "en" }: { locale?: LearnLocale }) => {
     const handleReset = () => {
@@ -12,16 +14,15 @@ const ResetButton = ({ locale = "en" }: { locale?: LearnLocale }) => {
 
         $config.set({ ...defaultConfig, ...$config.get() });
     };
+    const label = tr(locale, "Reset Sentence", "Satz zurücksetzen");
 
     return (
         <div id="reset-button">
-            <button
-                className="btn"
-                onClick={handleReset}
-                title={tr(locale, "Reset Sentence", "Satz zurücksetzen")}
-            >
-                <RotateCcw />
-            </button>
+            <Hint text={label}>
+                <KeyButton isIconOnly variant="ghost" aria-label={label} onPress={handleReset}>
+                    <RotateCcw size={18} aria-hidden="true" />
+                </KeyButton>
+            </Hint>
         </div>
     );
 };

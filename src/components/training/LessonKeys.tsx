@@ -3,6 +3,7 @@ import { useStore } from "@nanostores/react";
 import { Card, Chip } from "@heroui/react";
 import { ArrowRight } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
+import Notice from "@/components/ui/Notice";
 import KeyLink from "@/components/ui/KeyLink";
 import wordData from "@/data/words-5k.json";
 import { $learnProgress } from "@/store/learn";
@@ -37,7 +38,7 @@ function LevelCard({ item }: { item: LessonWeakLevel }) {
                         <p className="trn-step-note">Preview: {drill.text.split(" ").slice(0, 8).join(" ")}…</p>
                         <KeyButton size="sm" variant="primary" onPress={start}>Practise {keys.map(k => k.toUpperCase()).join(", ")}<ArrowRight size={14} aria-hidden="true" /></KeyButton>
                     </> : <p className="trn-step-note">Not enough matching words for a drill on these keys yet.</p>}
-                    {error && <p className="acct-note" role="alert">{error}</p>}
+                    {error && <Notice tone="danger" role="alert">{error}</Notice>}
                 </Card.Content>
             </Card>
         </li>

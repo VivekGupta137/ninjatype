@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Card, Chip } from "@heroui/react";
 import { ArrowRight } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
+import Notice from "@/components/ui/Notice";
 import { buildKeyDrill } from "@/lib/training/drills";
 import type { WeakKey } from "@/lib/training/weakKeys";
 import { saveDrill } from "@/store/trainingDrill";
@@ -24,7 +25,7 @@ function PriorityKey({ item, pool, day }: { item: WeakKey; pool: string[]; day: 
                     {item.reasons.includes("slow") && <p className="trn-priority-metric"><strong>{Math.round(item.avgLatencyMs)} ms</strong> average delay <span>vs {Math.round(item.medianLatencyMs)} ms typical for your letters</span></p>}
                     {item.expected > 0 ? <p className="trn-priority-metric"><strong>{Math.round(item.errorRate)}%</strong> error rate <span>{item.errors} misses in {item.expected} targets</span></p> : <p className="acct-note">No target observations recorded for this key.</p>}
                     {drill ? <><p className="trn-step-note">{drill.words} words selected to practise {label}.</p><KeyButton size="sm" onPress={start}>Practice {label}<ArrowRight size={14} aria-hidden="true" /></KeyButton></> : <p className="trn-step-note">Not enough matching words for a single-key drill yet.</p>}
-                    {error && <p className="acct-note" role="alert">{error}</p>}
+                    {error && <Notice tone="danger" role="alert">{error}</Notice>}
                 </Card.Content>
             </Card>
         </li>

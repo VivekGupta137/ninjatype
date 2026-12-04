@@ -23,7 +23,7 @@ const read = (): Persisted | null => {
     try { return JSON.parse(localStorage.getItem(KEY) ?? "null"); } catch { return null; }
 };
 const write = (p: Persisted) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage full: sync restarts from scratch next time */ } };
-/** Any verified account backs up (uploads everything); the server limits what free accounts download to the last 4 weeks. Local history is never trimmed by sync. */
+/** Any verified account backs up (uploads everything); the server limits what free accounts download to the last 2 weeks. Local history is never trimmed by sync. */
 const currentUserId = () => { const a = $account.get(); return a.status === "in" && a.user.emailVerified ? a.user.id : null; };
 const currentPro = () => { const a = $account.get(); return a.status === "in" && a.pro; };
 const active = (): Persisted | null => { const p = read(), id = currentUserId(); return p && id && p.userId === id && p.enabled ? p : null; };

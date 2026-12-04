@@ -1,7 +1,9 @@
+import PageHeader from "@/components/ui/PageHeader";
 import { useState } from "react";
 import { Chip, Modal, TextField, Input, Label, useOverlayState } from "@heroui/react";
 import { Pencil, UserMinus } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
+import Notice from "@/components/ui/Notice";
 import { teacherApi } from "@/lib/teacher/api";
 import type { RosterEntry } from "@/lib/teacher/types";
 import { STATUS_CHIP, relativeTime, studentName } from "./studentStats";
@@ -31,19 +33,17 @@ export default function StudentHeader({ student, onChange, onRemoved }: { studen
     };
 
     return (
-        <header className="tdt-header">
-            <div className="tdt-header-main">
-                <h1 className="tdt-title">{studentName(student)}</h1>
-                <div className="tdt-chips">
+        <div className="tdt-header">
+            <PageHeader size="md" title={studentName(student)}
+                lede={<div className="tdt-chips">
                     <Chip size="sm" variant="soft" color={status.color}><Chip.Label>{status.label}</Chip.Label></Chip>
                     {student.groupLabel && <Chip size="sm" variant="soft"><Chip.Label>{student.groupLabel}</Chip.Label></Chip>}
                     <Chip size="sm" variant="soft"><Chip.Label>Last practice: {relativeTime(student.lastSessionAt)}</Chip.Label></Chip>
-                </div>
-            </div>
-            <div className="tdt-header-actions">
-                <KeyButton size="sm" onPress={startEdit} isDisabled={editing}><Pencil size={14} aria-hidden="true" />Edit name &amp; group</KeyButton>
-                <KeyButton size="sm" variant="danger" onPress={() => { setError(null); removeModal.open(); }}><UserMinus size={14} aria-hidden="true" />Remove student</KeyButton>
-            </div>
+                </div>}
+                actions={<>
+                    <KeyButton size="sm" onPress={startEdit} isDisabled={editing}><Pencil size={14} aria-hidden="true" />Edit name &amp; group</KeyButton>
+                    <KeyButton size="sm" variant="danger" onPress={() => { setError(null); removeModal.open(); }}><UserMinus size={14} aria-hidden="true" />Remove student</KeyButton>
+                </>} />
 
             {editing && (
                 <form className="tdt-edit" onSubmit={e => { e.preventDefault(); void save(); }}>
@@ -59,7 +59,7 @@ export default function StudentHeader({ student, onChange, onRemoved }: { studen
                         <KeyButton type="submit" variant="primary" size="sm" isDisabled={busy}>{busy ? "Saving…" : "Save"}</KeyButton>
                         <KeyButton size="sm" variant="ghost" onPress={() => setEditing(false)} isDisabled={busy}>Cancel</KeyButton>
                     </div>
-                    {error && <p role="alert" className="tdt-error">{error}</p>}
+                    {error && <Notice className="tdt-error" tone="danger" role="alert">{error}</Notice>}
                 </form>
             )}
 
@@ -71,7 +71,7 @@ export default function StudentHeader({ student, onChange, onRemoved }: { studen
                             <Modal.Header><Modal.Heading>Remove {studentName(student)}?</Modal.Heading></Modal.Header>
                             <Modal.Body>
                                 <p>They will no longer appear in your roster and their practice data will stop being shared with you. They can rejoin with your class code.</p>
-                                {error && <p role="alert" className="tdt-error">{error}</p>}
+                                {error && <Notice tone="danger" role="alert">{error}</Notice>}
                             </Modal.Body>
                             <Modal.Footer>
                                 <KeyButton variant="ghost" onPress={removeModal.close} isDisabled={busy}>Cancel</KeyButton>
@@ -81,6 +81,6 @@ export default function StudentHeader({ student, onChange, onRemoved }: { studen
                     </Modal.Container>
                 </Modal.Backdrop>
             </Modal>
-        </header>
+        </div>
     );
 }

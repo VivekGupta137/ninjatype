@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useStore } from "@nanostores/react";
 import { FileText } from "lucide-react";
+import { Label, TextArea, TextField } from "@heroui/react";
 import { buildRun, type CustomRun } from "@/lib/customMaterial";
 import { $activeRun, $lowercase, $materials, deleteMaterial, loadMaterials, saveActiveRun, saveMaterial, type SaveError } from "@/store/customMaterial";
 import { $customRun } from "@/store/customRun";
@@ -81,8 +82,10 @@ const SAMPLE = "The patient presented with a persistent cough and mild fever. Ch
 function MaterialPreview() {
     return (
         <div className="mm-page mm-locked-preview">
-            <label htmlFor="mm-preview-text">Your text</label>
-            <textarea id="mm-preview-text" className="mm-preview-text" rows={5} value={SAMPLE} readOnly disabled tabIndex={-1} />
+            <TextField value={SAMPLE} isReadOnly isDisabled>
+                <Label>Your text</Label>
+                <TextArea rows={5} tabIndex={-1} />
+            </TextField>
         </div>
     );
 }

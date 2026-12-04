@@ -4,6 +4,7 @@ import Header from "@/components/Header.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import ThemeBuilder from "@/components/themes/ThemeBuilder";
 import KeyLink from "@/components/ui/KeyLink";
+import PageHeader from "@/components/ui/PageHeader";
 import { Card, Chip } from "@heroui/react";
 import "../styles/static-pages.css";
 import "../styles/custom-themes-page.css";
@@ -21,12 +22,13 @@ const canonical = new URL("/custom-themes/", Astro.site || Astro.url.origin).hre
         <Header />
         <main id="main-content">
             <div class="ctp-page">
-                <header class="ctp-hero">
-                    <Chip size="sm" variant="soft" color="accent"><Chip.Label>Pro feature</Chip.Label></Chip>
-                    <h1>Custom themes</h1>
-                    <p>Make NinjaType your own. Choose every theme color, preview your design and keep your favorites on this device.</p>
-                    <KeyLink href="/settings/" size="sm" variant="ghost">← Back to settings</KeyLink>
-                </header>
+                <PageHeader
+                    title="Custom themes"
+                    lede="Make NinjaType your own. Choose every theme color, preview your design and keep your favorites on this device."
+                >
+                    <Fragment slot="eyebrow"><Chip size="sm" variant="soft" color="accent"><Chip.Label>Pro feature</Chip.Label></Chip></Fragment>
+                    <Fragment slot="actions"><KeyLink href="/settings/" size="sm" variant="ghost">← Back to settings</KeyLink></Fragment>
+                </PageHeader>
                 <Card className="ctp-card">
                     <Card.Header>
                         <Card.Title>Your themes</Card.Title>

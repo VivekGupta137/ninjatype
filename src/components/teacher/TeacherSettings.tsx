@@ -1,7 +1,9 @@
+import PageHeader from "@/components/ui/PageHeader";
 import { useState } from "react";
-import { Alert, Card, Input, Label, Modal, Switch, TextField } from "@heroui/react";
+import { Card, Input, Label, Modal, Switch, TextField } from "@heroui/react";
 import { KeyRound, RefreshCw } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
+import Notice from "@/components/ui/Notice";
 import TeacherNav from "./TeacherNav";
 import TeacherGate from "./dashboard/TeacherGate";
 import BillingCard from "./dashboard/BillingCard";
@@ -31,7 +33,7 @@ function ProfileCard({ teacher, onTeacher }: { teacher: TeacherState; onTeacher:
                     <TextField value={name} onChange={setName} isDisabled={busy}><Label>Display name</Label><Input maxLength={60} /></TextField>
                     <TextField value={school} onChange={setSchool} isDisabled={busy}><Label>School (optional)</Label><Input maxLength={80} /></TextField>
                     <div className="tdb-actions"><KeyButton variant="primary" type="submit" isDisabled={busy || !dirty}>{busy ? "Saving…" : "Save profile"}</KeyButton></div>
-                    {msg && <p className="tdb-status" role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
+                    {msg && <Notice tone={msg.ok ? "success" : "danger"} role={msg.ok ? "status" : "alert"}>{msg.text}</Notice>}
                 </form>
             </Card.Content>
         </Card>
@@ -67,7 +69,7 @@ function CodeCard({ teacher, onTeacher }: { teacher: TeacherState; onTeacher: (t
                     </Switch>
                     <p className="tdb-note">Auto-accept stops at your plan limit ({teacher.studentLimit} students); further requests wait for you to upgrade.</p>
                     <div className="tdb-actions"><KeyButton onPress={() => setConfirm(true)}><RefreshCw size={14} aria-hidden="true" />Rotate join code</KeyButton></div>
-                    {error && <Alert status="danger" role="alert"><Alert.Indicator /><Alert.Content><Alert.Description>{error}</Alert.Description></Alert.Content></Alert>}
+                    {error && <Notice tone="danger" role="alert">{error}</Notice>}
                 </Card.Content>
             </Card>
             <Modal isOpen={confirm} onOpenChange={o => { if (!o && !busy) setConfirm(false); }}>
@@ -94,7 +96,7 @@ export default function TeacherSettings() {
             {(teacher, setTeacher) => (
                 <div className="tdb-page">
                     <TeacherNav current="settings" />
-                    <header className="tdb-header"><div><h1>Teacher settings</h1><p className="tdb-lede">Profile, join code and plan.</p></div></header>
+                    <PageHeader title="Teacher settings" lede="Profile, join code and plan." />
                     <ProfileCard teacher={teacher} onTeacher={setTeacher} />
                     <CodeCard teacher={teacher} onTeacher={setTeacher} />
                     <BillingCard teacher={teacher} onTeacher={setTeacher} />

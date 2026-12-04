@@ -14,13 +14,6 @@
 .online-solo-workspace [data-tone="neutral"] { --shadow-tone: var(--race-muted); }
 .online-solo-workspace button { touch-action: manipulation; }
 .online-solo-workspace button:disabled { opacity: .45; cursor: default; }
-.online-solo-workspace .online-primary-action { border-radius: 12px; min-height: 46px; gap: 14px; padding-inline: 18px; }
-.shadow-heading { margin-bottom: 28px; }
-.shadow-heading .online-eyebrow { font-size: 10px; letter-spacing: .13em; }
-.shadow-heading h1 { font-size: clamp(32px, 3.6vw, 44px); letter-spacing: -.045em; margin: 14px 0 12px; }
-.shadow-heading h1 > span { color: var(--main-color); }
-.shadow-heading > a { display: inline-flex; align-items: center; gap: 10px; color: var(--race-muted); font-size: 12px; flex-shrink: 0; }
-.shadow-heading > a:hover, .shadow-bottom-links a:hover { color: var(--main-color); }
 .shadow-setup { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; border: 1px solid var(--race-border); border-radius: 12px; background: var(--shadow-surface); padding: 20px 24px; margin-bottom: 20px; }
 .shadow-length { min-width: 0; }
 .shadow-length > span { display: block; color: var(--race-muted); font-size: 10px; margin-bottom: 10px; }
@@ -54,7 +47,7 @@
 .shadow-metrics .res-stat .card__content, .shadow-metrics .res-stat [data-slot="card-content"] { padding: 14px 16px; }
 .online-solo-workspace[data-phase="idle"] .shadow-metrics { display: none; }
 .shadow-start-icon { display: flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 14px; color: var(--main-color); background: color-mix(in srgb, var(--main-color) 7%, var(--bg-color)); margin-bottom: 6px; }
-.online-solo-workspace .online-countdown .analytics-key { color: var(--warning, var(--star-yellow)); border-color: color-mix(in srgb, var(--warning, var(--star-yellow)) 25%, transparent); background: color-mix(in srgb, var(--warning, var(--star-yellow)) 7%, var(--bg-color)); }
+.online-solo-workspace .online-countdown .online-countdown-key { color: var(--warning, var(--star-yellow)); border-color: color-mix(in srgb, var(--warning, var(--star-yellow)) 25%, transparent); background: color-mix(in srgb, var(--warning, var(--star-yellow)) 7%, var(--bg-color)); }
 .online-solo-workspace .online-panel-footer { min-height: 46px; }
 .online-solo-workspace .online-panel-footer button { color: var(--warning, var(--star-yellow)); min-height: 36px; }
 .shadow-track { padding: 20px 24px 24px; }
@@ -82,25 +75,16 @@
 .shadow-result-heading p { font-size: 11px; line-height: 1.8; color: var(--race-muted); }
 .shadow-result-heading p [data-tone] { color: var(--shadow-tone); }
 .shadow-result-action { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; }
-.shadow-result-action .share-result-controls > .online-primary-action { min-width: 150px; }
 .shadow-result-action p { font-size: 10px; }
 .shadow-result-footer { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; border-top: 1px solid var(--race-border); margin: 0 24px; padding: 16px 0 20px; }
+.shadow-passage { max-width: 550px; }
+.shadow-passage .accordion__trigger { font-size: 10px; color: var(--race-muted); }
+.shadow-passage .accordion__body { font-size: 12px; color: var(--race-muted); line-height: 1.9; }
 .shadow-result-footer > p { color: var(--race-muted); font-size: 10px; line-height: 1.8; }
-.shadow-result-footer details { max-width: 550px; }
-.online-solo-workspace summary, .shadow-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0; font-size: 12px; color: var(--race-muted); cursor: pointer; list-style: none; }
-.online-solo-workspace summary::-webkit-details-marker, .shadow-faq summary::-webkit-details-marker { display: none; }
-.online-solo-workspace summary > span, .shadow-faq summary > span { font-size: 18px; transition: transform .2s; }
-.online-solo-workspace details[open] > summary, .shadow-faq details[open] > summary { color: var(--text-color); }
-.online-solo-workspace details[open] > summary > span, .shadow-faq details[open] > summary > span { transform: rotate(45deg); }
-.online-solo-workspace summary:focus-visible, .shadow-faq summary:focus-visible { outline: 2px solid var(--main-color); outline-offset: 4px; }
-.online-solo-workspace .shadow-result-footer summary { padding: 0; font-size: 10px; gap: 10px; }
-.shadow-result-footer details p, .shadow-how-to p, .shadow-faq p { font-size: 12px; color: var(--race-muted); line-height: 1.9; padding: 12px 0 20px; max-width: 800px; }
 .shadow-bottom-links { display: flex; flex-wrap: wrap; gap: 24px; padding: 28px 0 20px; }
 .shadow-bottom-links a { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; color: var(--race-muted); }
-.shadow-how-to, .shadow-faq > details { border-top: 1px solid var(--race-border); scroll-margin-top: 24px; }
+.shadow-how-to { border-top: 1px solid var(--race-border); scroll-margin-top: 24px; }
 .shadow-faq { padding-top: 0; }
-.shadow-faq > details { border-bottom: 1px solid var(--race-border); }
-.shadow-faq details details { border-top: 1px solid var(--race-border); }
 @media (max-width: 800px) {
     .shadow-setup { align-items: flex-start; gap: 20px; }
     .shadow-benchmark p > span { display: block; margin-top: 4px; }
@@ -108,9 +92,6 @@
 }
 @media (max-width: 660px) {
     .online-solo-workspace { padding-top: 28px; }
-    .shadow-heading { gap: 14px; }
-    .shadow-heading h1 { font-size: 32px; }
-    .shadow-heading > a { font-size: 11px; }
     .shadow-setup { flex-direction: column; padding: 20px; }
     .shadow-length { width: 100%; }
     .shadow-benchmark p > span { display: inline; }
@@ -137,17 +118,12 @@
 @media (prefers-reduced-motion: reduce) { .online-solo-workspace *, .shadow-faq * { transition: none !important; } }
 
 /* During a run, the passage takes priority over setup controls. */
-.online-solo-workspace:is([data-phase="racing"], [data-phase="countdown"], [data-phase="finished"]) .shadow-heading { margin-bottom: 20px; }
-.online-solo-workspace:is([data-phase="racing"], [data-phase="countdown"], [data-phase="finished"]) .shadow-heading .online-eyebrow,
-.online-solo-workspace:is([data-phase="racing"], [data-phase="countdown"], [data-phase="finished"]) .shadow-heading p { display: none; }
-.online-solo-workspace:is([data-phase="racing"], [data-phase="countdown"], [data-phase="finished"]) .shadow-heading h1 { font-size: 26px; margin: 0; }
 .shadow-setup[data-busy="true"] { padding: 16px 20px; }
 .shadow-length .shadow-active-length { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 12px; color: var(--main-color); white-space: nowrap; }
 .shadow-setup[data-busy="true"] .shadow-benchmark small,
 .shadow-setup[data-busy="true"] .shadow-benchmark p > span { display: none; }
 .shadow-setup[data-busy="true"] .shadow-icon { width: 34px; height: 34px; }
 @media (max-width: 660px) {
-    .online-solo-workspace:is([data-phase="racing"], [data-phase="countdown"], [data-phase="finished"]) .shadow-heading { flex-direction: row; align-items: center; }
     .shadow-setup[data-busy="true"] { flex-direction: row; align-items: center; gap: 12px; }
     .shadow-setup[data-busy="true"] .shadow-length { width: auto; }
     .shadow-setup[data-busy="true"] .shadow-benchmark { width: auto; border: 0; padding: 0; gap: 8px; }
@@ -172,7 +148,7 @@
     background: color-mix(in srgb, var(--bg-color) 12%, transparent);
     pointer-events: none;
 }
-.online-solo-workspace .online-countdown .analytics-key {
+.online-solo-workspace .online-countdown .online-countdown-key {
     width: 32px;
     height: 34px;
     margin: 0;
@@ -198,6 +174,3 @@
 .shadow-faq .faq-block .accordion__body { color: var(--sub-text-color); font-size: .9rem; line-height: 1.7; }
 
 /* Page title matches /training/: accent h1, quiet lede. Compact racing states keep their own rules above. */
-.shadow-heading.shadow-heading h1 { margin: 0; color: var(--main-color); font-size: clamp(2rem, 1rem + 3vw, 3rem); font-weight: 600; line-height: 1.2; letter-spacing: normal; }
-.shadow-heading.shadow-heading h1 > span { display: none; }
-.shadow-heading.shadow-heading p { max-width: 620px; margin-top: .5rem; color: var(--sub-text-color); font-size: 1rem; line-height: 1.7; }

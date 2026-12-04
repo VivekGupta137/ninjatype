@@ -10,8 +10,10 @@ import GuideCountdown from '@/components/common/GuideCountdown.astro';
 import { GUIDE_APPS } from '@/lib/guideApps';
 import { webStories, storyURL } from '@/data/web-stories';
 import KeyLink from '@/components/ui/KeyLink';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import TextLink from '@/components/ui/TextLink';
 import { Card, Chip } from '@heroui/react';
+import PageHeader from '@/components/ui/PageHeader';
 import '../../styles/blog.css';
 
 export async function getStaticPaths() {
@@ -51,17 +53,18 @@ const schema = {
             <nav class="blog-breadcrumbs" aria-label="Breadcrumb"><TextLink variant="muted" size="sm" href="/">Home</TextLink><span aria-hidden="true">/</span><TextLink variant="muted" size="sm" href="/blog/">Blog</TextLink><span aria-hidden="true">/</span><span>{post.data.category}</span></nav>
             {draft && <p class="blog-notice blog-notice--draft" role="note"><Chip size="sm" variant="soft" color="warning"><Chip.Label>Draft preview</Chip.Label></Chip><span>This post is not published. It is unlisted and hidden from search engines; anyone with the link can read it.</span></p>}
             <article>
-                <header class="blog-article-heading">
-                    <Chip size="sm" variant="soft"><Chip.Label>{post.data.category}</Chip.Label></Chip><h1>{post.data.title}</h1>
-                    <div class="blog-guide-action">{sponsor ? <KeyLink variant="primary" href={sponsor.url} target="_blank" rel="sponsored nofollow noopener">Visit {sponsor.name}<span aria-hidden="true">↗</span></KeyLink> : <KeyLink variant="primary" href={app.href}>{app.cta}<span aria-hidden="true">→</span></KeyLink>}{story && <KeyLink href={storyURL(story)} data-astro-reload>Watch the Web Story<span aria-hidden="true">↗</span></KeyLink>}</div>
-                    <p class="blog-deck">{post.data.description}</p>
+                <div class="blog-article-heading">
+                    <PageHeader title={post.data.title} lede={post.data.description}>
+                    <Chip slot="eyebrow" size="sm" variant="soft"><Chip.Label>{post.data.category}</Chip.Label></Chip>
+                    <Fragment slot="actions">{sponsor ? <KeyLink variant="primary" href={sponsor.url} target="_blank" rel="sponsored nofollow noopener">Visit {sponsor.name}<ArrowUpRight size={14} aria-hidden="true" /></KeyLink> : <KeyLink variant="primary" href={app.href}>{app.cta}<ArrowRight size={14} aria-hidden="true" /></KeyLink>}{story && <KeyLink href={storyURL(story)} data-astro-reload>Watch the Web Story<ArrowUpRight size={14} aria-hidden="true" /></KeyLink>}</Fragment>
+                    </PageHeader>
                     {sponsor && <p class="blog-notice" role="note"><Chip size="sm" variant="soft" color="accent"><Chip.Label>Sponsored</Chip.Label></Chip><span>{sponsor.name} paid for NinjaType’s time to write this review. The opinions are ours, {sponsor.name} did not approve them, and links to <a href={sponsor.url} target="_blank" rel="sponsored nofollow noopener">{new URL(sponsor.url).hostname}</a> are marked as sponsored.</span></p>}
                     <div class="blog-meta"><Chip size="sm" variant="soft"><Chip.Label>By {post.data.author}</Chip.Label></Chip><Chip size="sm" variant="soft"><Chip.Label><time datetime={post.data.publishDate}>{published}</time></Chip.Label></Chip><Chip size="sm" variant="soft"><Chip.Label>{post.data.readTime}</Chip.Label></Chip></div>
-                </header>
+                </div>
                 {headings.some(h => h.depth === 2) && <nav class="blog-contents" aria-label="Guide contents"><span class="blog-eyebrow">IN THIS GUIDE</span><ol>{headings.filter(h => h.depth === 2).map(h => <li><TextLink variant="muted" size="sm" href={`#${h.slug}`}>{h.text}</TextLink></li>)}</ol></nav>}
                 <div class="blog-article-content"><Prose><Content /></Prose></div>
             </article>
-            <aside class="blog-practice-note"><p>Put this guide into practice.</p><div><KeyLink variant="primary" href={app.href}>{app.cta}<span aria-hidden="true">→</span></KeyLink><KeyLink href={`/blog/#${post.data.app}`}>More {app.label.toLowerCase()} guides<span aria-hidden="true">→</span></KeyLink></div></aside>
+            <aside class="blog-practice-note"><p>Put this guide into practice.</p><div><KeyLink variant="primary" href={app.href}>{app.cta}<ArrowRight size={14} aria-hidden="true" /></KeyLink><KeyLink href={`/blog/#${post.data.app}`}>More {app.label.toLowerCase()} guides<ArrowRight size={14} aria-hidden="true" /></KeyLink></div></aside>
             {related.length > 0 && <section class="blog-posts" aria-labelledby="related-title"><div class="blog-section-heading"><h2 id="related-title">Keep reading</h2></div><div class="blog-grid blog-grid--related">{related.map(p => <Card className="blog-card"><Chip size="sm" variant="soft"><Chip.Label>{p.category}</Chip.Label></Chip><h3><a href={p.url}>{p.title}</a></h3><span class="blog-meta">{p.readTime}</span></Card>)}</div></section>}
         </main>
         <Footer />

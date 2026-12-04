@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
-import { Alert, Input, Label, TextField } from "@heroui/react";
+import { Input, Label, TextField } from "@heroui/react";
+import KitNotice from "@/components/ui/Notice";
 import KeyButton from "@/components/ui/KeyButton";
 import { fetchMe, MAX_PASSWORD, MIN_PASSWORD, requestPasswordReset, resendVerification, resetPassword, signIn, verifiedCallback } from "@/lib/accountApi";
 import { nextPollDelay, POLL_MIN_GAP_MS } from "@/lib/verificationPoll";
@@ -13,12 +14,7 @@ const RESEND_COOLDOWN = 60;
 const message = (e: unknown) => e instanceof Error ? e.message : "Something went wrong. Try again.";
 
 function Notice({ status, title, children }: { status: "success" | "danger" | "accent"; title: string; children?: React.ReactNode }) {
-    return (
-        <Alert status={status} role={status === "danger" ? "alert" : "status"}>
-            <Alert.Indicator />
-            <Alert.Content><Alert.Title>{title}</Alert.Title>{children && <Alert.Description>{children}</Alert.Description>}</Alert.Content>
-        </Alert>
-    );
+    return <KitNotice tone={status} title={title} role={status === "danger" ? "alert" : "status"}>{children}</KitNotice>;
 }
 
 /** Seconds left before another resend is allowed (counts down from `RESEND_COOLDOWN` after each send). */

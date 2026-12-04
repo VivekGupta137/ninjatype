@@ -1,7 +1,8 @@
 import { getAllFingers, type FingerType } from "@/constants/fingerKeys";
 import { fingerKeysFor, fingerNamesFor, fingerHrefFor, tr, type LearnLocale } from "@/lib/learnLocale";
 import { TEST_DURATIONS } from "@/constants/testDurations";
-import { QUOTE_TYPES, WORD_TYPES } from "@/constants/wordTypes";
+import { PASSAGE_TYPES, QUOTE_TYPES, WORD_TYPES } from "@/constants/wordTypes";
+import type { PassageSource } from "@/constants/passages";
 import type { Config } from "@/store/config";
 import type { TypingSession } from "@/store/history";
 import type { KeyMetric } from "./keypressStats";
@@ -11,10 +12,12 @@ import { readChallengeNumber, type StrictOptions } from "./strictPractice";
 export type PracticeSettings =
     | { mode: "time"; countdownTime: string; customSeconds?: string; dictionary: Config["dictionary"] }
     | { mode: "words"; maxWordCount: string; customWords?: string; dictionary: Config["dictionary"] }
-    | { mode: "quotes"; quotes: Config["quotes"] };
+    | { mode: "quotes"; quotes: Config["quotes"] }
+    | { mode: "passages"; passages: PassageSource };
 
-export function capturePracticeSettings(config: Pick<Config, "mode" | "quotes" | "maxWordCount" | "countdownTime" | "dictionary">, challenge?: StrictOptions): PracticeSettings {
+export function capturePracticeSettings(config: Pick<Config, "mode" | "quotes" | "maxWordCount" | "countdownTime" | "dictionary">, challenge?: StrictOptions, passages: PassageSource = "passages-en"): PracticeSettings {
     if (config.mode === "quotes") return { mode: "quotes", quotes: config.quotes };
+    if (config.mode === "passages") return { mode: "passages", passages };
     if (config.mode === "words") return { mode: "words", maxWordCount: config.maxWordCount, dictionary: config.dictionary, ...(challenge?.words ? { customWords: String(challenge.words) } : {}) };
     return { mode: "time", countdownTime: config.countdownTime, dictionary: config.dictionary, ...(challenge?.seconds ? { customSeconds: String(challenge.seconds) } : {}) };
 }
@@ -25,6 +28,9 @@ export function readPracticeSettings(value: unknown): PracticeSettings | null {
     const item = value as Record<string, unknown>;
     if (item.mode === "quotes" && typeof item.quotes === "string" && Object.hasOwn(QUOTE_TYPES, item.quotes)) {
         return { mode: "quotes", quotes: item.quotes as Config["quotes"] };
+    }
+    if (item.mode === "passages" && typeof item.passages === "string" && Object.hasOwn(PASSAGE_TYPES, item.passages)) {
+        return { mode: "passages", passages: item.passages as PassageSource };
     }
     if (typeof item.dictionary !== "string" || !Object.hasOwn(WORD_TYPES, item.dictionary)) return null;
     const dictionary = item.dictionary as Config["dictionary"];
@@ -39,6 +45,7 @@ export function readPracticeSettings(value: unknown): PracticeSettings | null {
 
 export function settingsLabel(settings: PracticeSettings): string {
     if (settings.mode === "quotes") return `${QUOTE_TYPES[settings.quotes].label} quotes`;
+    if (settings.mode === "passages") return PASSAGE_TYPES[settings.passages].label;
     const length = settings.mode === "time" ? (settings.customSeconds ? `${settings.customSeconds}s` : settings.countdownTime) : `${settings.customWords ?? settings.maxWordCount} words`;
     return `${length} · ${WORD_TYPES[settings.dictionary].label}`;
 }
@@ -58,7 +65,7 @@ export function isUsableSession(session: TypingSession): boolean {
 
 export function latestPracticeSession(sessions: TypingSession[]): TypingSession | null {
     return sessions.filter(session => isUsableSession(session) &&
-        ["time", "words", "quotes"].includes(session.mode))
+        ["time", "words", "quotes", "passages"].includes(session.mode))
         .sort((a, b) => b.timestamp - a.timestamp)[0] ?? null;
 }
 
@@ -119,7 +126,7 @@ export function localDayKey(date = new Date()): string {
 
 /** Only completed, scored practice from history counts, not a page visit or simulator. */
 export function qualifiesForPractice(session: TypingSession): boolean {
-    return isUsableSession(session) && ["time", "words", "quotes", "multiplayer", "custom"].includes(session.mode) &&
+    return isUsableSession(session) && ["time", "words", "quotes", "passages", "multiplayer", "custom"].includes(session.mode) &&
         session.accuracy > 0 && (session.correctWpm === undefined ||
             (Number.isFinite(session.correctWpm) && session.correctWpm > 0));
 }

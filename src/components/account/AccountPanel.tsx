@@ -1,6 +1,8 @@
+import { PasswordField } from "@/components/ui/Fields";
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { useStore } from "@nanostores/react";
-import { Alert, Card, Chip, Dropdown, Input, Label, TextField, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { Card, Chip, Dropdown, Input, Label, TextField, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import Notice from "@/components/ui/Notice";
 import { ArrowRight, Check, ChevronDown, Eye, EyeOff, LogOut, Shuffle, Trash2 } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
@@ -24,14 +26,9 @@ import "@/styles/ui.css";
 import "@/styles/account.css";
 import "@/styles/share.css";
 
-/** Inline error alert, same structure as the "Inline alerts" example on /components/. */
+/** Inline error alert (kit Notice). */
 function ErrorAlert({ message }: { message: string }) {
-    return (
-        <Alert status="danger" role="alert">
-            <Alert.Indicator />
-            <Alert.Content><Alert.Title>Something went wrong</Alert.Title><Alert.Description>{message}</Alert.Description></Alert.Content>
-        </Alert>
-    );
+    return <Notice tone="danger" title="Something went wrong" role="alert">{message}</Notice>;
 }
 
 type Mode = "signIn" | "signUp";
@@ -71,27 +68,12 @@ function LinkNotice({ verified, resetLink, linkError }: Pick<Params, "verified" 
     if (!verified && !resetLink) return null;
     if (linkError) {
         const what = resetLink ? "Request a new reset link from “Forgot password?”." : "Sign in to send a new confirmation link.";
-        return <Alert status="danger" role="alert"><Alert.Indicator /><Alert.Content><Alert.Title>{LINK_ERRORS[linkError] ?? "This link did not work."}</Alert.Title><Alert.Description>{what}</Alert.Description></Alert.Content></Alert>;
+        return <Notice tone="danger" role="alert" title={LINK_ERRORS[linkError] ?? "This link did not work."}>{what}</Notice>;
     }
-    if (verified) return <Alert status="success" role="status"><Alert.Indicator /><Alert.Content><Alert.Title>Email confirmed</Alert.Title><Alert.Description>Your account is active.</Alert.Description></Alert.Content></Alert>;
+    if (verified) return <Notice tone="success" title="Email confirmed">Your account is active.</Notice>;
     return null;
 }
 
-function PasswordField({ label, value, onChange, autoComplete, placeholder, hint }: { label: string; value: string; onChange: (v: string) => void; autoComplete: string; placeholder?: string; hint?: string }) {
-    const [show, setShow] = useState(false);
-    return (
-        <TextField name="password" type={show ? "text" : "password"} autoComplete={autoComplete} value={value} onChange={onChange} isRequired>
-            <Label>{label}</Label>
-            <div className="acct-pw">
-                <Input placeholder={placeholder} />
-                <button type="button" className="acct-pw-toggle" aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} onClick={() => setShow(!show)}>
-                    {show ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
-                </button>
-            </div>
-            {hint && <p className="acct-hint">{hint}</p>}
-        </TextField>
-    );
-}
 
 type View = Mode | "forgot" | "reset" | "inbox" | "unverified";
 
@@ -170,7 +152,7 @@ function AuthForm({ initialMode, next, resetToken, resetLink, onConfirmed }: { i
                 <h2>{signUpMode ? "Create your free account" : "Welcome back"}</h2>
                 <p className="acct-note">{signUpMode ? (emailOn ? "Takes a few seconds. No card needed. We'll email you a link to confirm your address." : "Takes a few seconds. No card needed.") : "Sign in to sync your history and manage Pro."}</p>
             </div>
-            {info && <Alert status="success" role="status"><Alert.Indicator /><Alert.Content><Alert.Title>{info}</Alert.Title></Alert.Content></Alert>}
+            {info && <Notice tone="success" title={info} />}
             <form className="acct-form" onSubmit={submit} noValidate>
                 {signUpMode && (
                     <TextField name="name" autoComplete="nickname" value={name} onChange={setName} isRequired>
@@ -182,8 +164,8 @@ function AuthForm({ initialMode, next, resetToken, resetLink, onConfirmed }: { i
                     <Label>Email</Label>
                     <Input placeholder="you@example.com" />
                 </TextField>
-                <PasswordField label="Password" value={password} onChange={setPassword} autoComplete={signUpMode ? "new-password" : "current-password"}
-                    placeholder={`At least ${MIN_PASSWORD} characters`} hint={signUpMode ? (emailOn ? `Use ${MIN_PASSWORD}+ characters.` : `Use ${MIN_PASSWORD}+ characters. There is no password reset yet, so keep it somewhere safe.`) : undefined} />
+                <PasswordField isRequired value={password} onChange={setPassword} autoComplete={signUpMode ? "new-password" : "current-password"}
+                    placeholder={`At least ${MIN_PASSWORD} characters`} description={signUpMode ? (emailOn ? `Use ${MIN_PASSWORD}+ characters.` : `Use ${MIN_PASSWORD}+ characters. There is no password reset yet, so keep it somewhere safe.`) : undefined} />
                 {signUpMode && captcha.widget}
                 {error && <ErrorAlert message={error} />}
                 <KeyButton type="submit" variant="primary" className="acct-submit" isDisabled={busy || !captcha.ready}>
@@ -323,7 +305,7 @@ export default function AccountPanel() {
     if (account.status === "loading") return <p className="acct-note" aria-live="polite">Loading your account…</p>;
     if (account.status === "error") return <ErrorAlert message={account.message} />;
     const notice = resetUsed
-        ? <Alert status="success" role="status"><Alert.Indicator /><Alert.Content><Alert.Title>Password updated. Sign in with your new password.</Alert.Title></Alert.Content></Alert>
+        ? <Notice tone="success" title="Password updated. Sign in with your new password." />
         : <LinkNotice verified={verified || confirmedHere} resetLink={resetLink && !linkToken} linkError={linkError} />;
     if (account.status === "out") return <div className="acct-stack">{notice}<div className="acct-grid acct-grid--auth"><AuthForm initialMode={mode} next={next} resetToken={resetToken} resetLink={resetLink} onConfirmed={() => setConfirmedHere(true)} /><WhyAccount /></div></div>;
     // A reset link opened while signed in still works; saving it signs out every session, including this one.

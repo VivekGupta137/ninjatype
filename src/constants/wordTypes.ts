@@ -46,6 +46,13 @@ export const WORD_TYPES = {
     },
 }
 
+/** Book passage sets (see `constants/passages.ts`). */
+export const PASSAGE_TYPES = {
+    "passages-en": {
+        label: "Classic books",
+    },
+}
+
 export const QUOTE_TYPES = {
     "motivational-quotes": {
         label: "Motivational",

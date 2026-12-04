@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
+import { LoadingRow } from "@/components/ui/Feedback";
 import { Card, Chip } from "@heroui/react";
-import { Plus } from "lucide-react";
+import { ClipboardList, Plus } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
 import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
+import Notice from "@/components/ui/Notice";
 import TeacherNav from "./TeacherNav";
 import ChallengeBuilder from "./challenges/ChallengeBuilder";
 import ChallengeDetailView from "./challenges/ChallengeDetail";
@@ -94,12 +97,12 @@ export default function TeacherChallenges() {
         try { await teacherApi.deleteChallenge(id); setConfirmDelete(null); await refresh(); } catch (e) { setActionError(errMessage(e, "Couldn't delete the challenge.")); }
     };
 
-    if (load.status === "loading") return <div className="chl-page" aria-busy="true"><TeacherNav current="challenges" /><p className="chl-note">Loading challenges...</p></div>;
+    if (load.status === "loading") return <div className="chl-page" aria-busy="true"><TeacherNav current="challenges" /><LoadingRow>Loading challenges…</LoadingRow></div>;
     if (load.status === "error") {
         return (
             <div className="chl-page">
                 <TeacherNav current="challenges" />
-                <p className="chl-error" role="alert">{load.httpStatus === 401 ? "Sign in to manage challenges." : load.code === "not_teacher" ? "Turn on teacher tools to create challenges." : load.message}</p>
+                <Notice tone="danger" role="alert">{load.httpStatus === 401 ? "Sign in to manage challenges." : load.code === "not_teacher" ? "Turn on teacher tools to create challenges." : load.message}</Notice>
                 <div className="chl-actions">
                     {load.httpStatus === 401 && <KeyLink href="/account/" variant="primary">Sign in</KeyLink>}
                     {load.code === "not_teacher" && <KeyLink href="/teacher/dashboard/" variant="primary">Set up teacher tools</KeyLink>}
@@ -130,16 +133,11 @@ export default function TeacherChallenges() {
     return (
         <div className="chl-page">
             <TeacherNav current="challenges" />
-            <div className="chl-head">
-                <div>
-                    <h1 className="chl-title">Challenges</h1>
-                    <p className="chl-sub">Set a text, a word count or a timed test. Students see it on their classroom page and results always come back to you.</p>
-                </div>
-                <KeyButton variant="primary" onPress={() => setView({ name: "edit", challenge: null, draft: { ...emptyDraft(), ...(assignIds.length ? { audience: "selected" as const, targetLinkIds: assignIds } : {}) } })}><Plus size={16} aria-hidden="true" />New challenge</KeyButton>
-            </div>
-            {actionError && <p className="chl-error" role="alert">{actionError}</p>}
+            <PageHeader title="Challenges" lede="Set a text, a word count or a timed test. Students see it on their classroom page and results always come back to you."
+                actions={<KeyButton variant="primary" onPress={() => setView({ name: "edit", challenge: null, draft: { ...emptyDraft(), ...(assignIds.length ? { audience: "selected" as const, targetLinkIds: assignIds } : {}) } })}><Plus size={16} aria-hidden="true" />New challenge</KeyButton>} />
+            {actionError && <Notice tone="danger" role="alert">{actionError}</Notice>}
             {challenges.length === 0 ? (
-                <div className="chl-empty"><strong>No challenges yet</strong><p>Create one and publish it to your students.</p></div>
+                <Card variant="secondary"><Card.Content className="card-empty"><ClipboardList size={28} aria-hidden="true" /><Card.Title>No challenges yet</Card.Title><Card.Description>Create one and publish it to your students.</Card.Description></Card.Content></Card>
             ) : (
                 <ul className="chl-list">
                     {challenges.map(c => {
@@ -157,11 +155,10 @@ export default function TeacherChallenges() {
                                         {completion[c.id] && <span>{completion[c.id]}</span>}
                                     </div>
                                     {confirmDelete === c.id && (
-                                        <div className="chl-confirm" role="alertdialog" aria-label={`Delete ${c.title}`}>
-                                            <p>Delete "{c.title}" and its results? This can't be undone.</p>
+                                        <Notice tone="danger" role="alert" icon={false} actions={<div className="chl-actions">
                                             <KeyButton size="sm" variant="danger" onPress={() => void remove(c.id)}>Delete</KeyButton>
                                             <KeyButton size="sm" variant="ghost" onPress={() => setConfirmDelete(null)}>Keep</KeyButton>
-                                        </div>
+                                        </div>}>Delete "{c.title}" and its results? This can't be undone.</Notice>
                                     )}
                                 </div>
                                 <div className="chl-actions">

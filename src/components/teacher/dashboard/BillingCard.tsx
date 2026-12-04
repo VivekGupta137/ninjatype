@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Card, Chip, ToggleButton, ToggleButtonGroup } from "@heroui/react";
-import { Check, Crown, Download, LoaderCircle } from "lucide-react";
+import { Card, Chip, Spinner, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { Check, Crown, Download } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
+import Notice from "@/components/ui/Notice";
 import KeyLink from "@/components/ui/KeyLink";
 import TextLink from "@/components/ui/TextLink";
 import { Hint } from "@/components/ui/InfoTip";
@@ -47,7 +48,7 @@ export default function BillingCard({ teacher, onTeacher }: { teacher: TeacherSt
         try { window.location.href = (await open()).url; } catch (e) { setError(friendly(e, "Could not open billing.")); setBusy(null); }
     };
 
-    if (phase === "confirming") return <Card className="tdb-card" id="billing" role="status" aria-live="polite"><Card.Content><p className="tdb-status"><LoaderCircle className="tdb-spin" size={18} aria-hidden="true" /> Confirming your payment… this takes a few seconds.</p></Card.Content></Card>;
+    if (phase === "confirming") return <Card className="tdb-card" id="billing" role="status" aria-live="polite"><Card.Content><p className="tdb-status"><Spinner size="sm" aria-hidden="true" /> Confirming your payment… this takes a few seconds.</p></Card.Content></Card>;
 
     const b = teacher.billing;
     return (
@@ -57,15 +58,15 @@ export default function BillingCard({ teacher, onTeacher }: { teacher: TeacherSt
                     <Chip size="sm" variant="soft" color={premium ? "success" : "default"}><Chip.Label>{premium ? (teacher.plan === "school" ? "School" : "Teacher Premium") : "Teacher Free"}</Chip.Label></Chip></div>
             </Card.Header>
             <Card.Content>
-                {phase === "failed" && <Alert status="warning" role="alert"><Alert.Indicator /><Alert.Content><Alert.Title>We haven't seen your payment yet</Alert.Title><Alert.Description>It can take a minute to arrive and you are only charged once. Reload this page to check again, or contact us if Premium does not turn on.</Alert.Description></Alert.Content></Alert>}
-                {teacher.used > teacher.studentLimit && <Alert status="warning"><Alert.Indicator /><Alert.Content><Alert.Description>Some students are paused because your plan limit is {teacher.studentLimit}. Paused students are read-only until you upgrade.</Alert.Description></Alert.Content></Alert>}
+                {phase === "failed" && <Notice tone="warning" role="alert" title="We haven't seen your payment yet">It can take a minute to arrive and you are only charged once. Reload this page to check again, or contact us if Premium does not turn on.</Notice>}
+                {teacher.used > teacher.studentLimit && <Notice tone="warning">Some students are paused because your plan limit is {teacher.studentLimit}. Paused students are read-only until you upgrade.</Notice>}
                 {premium ? (
                     <div className="tdb-premium">
                         <p>You have {teacher.plan === "school" ? "a School plan" : "Teacher Premium"}: up to {teacher.studentLimit} students and CSV export.</p>
                         {b?.periodEnd && <p className="tdb-note">{b.cancelAtPeriodEnd ? `Cancels on ${date(b.periodEnd)}. You keep Premium until then.` : `Renews on ${date(b.periodEnd)}.`}</p>}
                         <div className="tdb-actions">
                             {b?.source === "dodo" && <KeyButton isDisabled={busy !== null} onPress={() => { void go("portal", teacherApi.portal); }}>{busy === "portal" ? "Opening…" : "Manage billing"}</KeyButton>}
-                            <KeyLink href={teacherApi.exportCsvUrl} download variant="secondary"><Download size={14} aria-hidden="true" />Export roster CSV</KeyLink>
+                            <KeyLink href={teacherApi.exportCsvUrl} download data-astro-prefetch="false" variant="secondary"><Download size={14} aria-hidden="true" />Export roster CSV</KeyLink>
                         </div>
                     </div>
                 ) : (
@@ -88,7 +89,7 @@ export default function BillingCard({ teacher, onTeacher }: { teacher: TeacherSt
                         </div>
                     </>
                 )}
-                {error && <Alert status="danger" role="alert"><Alert.Indicator /><Alert.Content><Alert.Description>{error}</Alert.Description></Alert.Content></Alert>}
+                {error && <Notice tone="danger" role="alert">{error}</Notice>}
                 <p className="tdb-note">Running a whole school? <TextLink variant="underline" size="sm" href="/teacher/#schools">Schools: contact us</TextLink>. Payments are handled securely by Dodo Payments; we never see your card.</p>
             </Card.Content>
         </Card>

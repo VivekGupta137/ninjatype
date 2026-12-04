@@ -35,7 +35,7 @@ async function clearedAt(client: Client, userId: string): Promise<number> {
     return Number(r.rows[0]?.cleared_at ?? 0);
 }
 
-/** Download window: free accounts get the last 28 days of sessions, Pro gets everything. Hidden rows stay stored. Practice days are streak data and are never windowed. */
+/** Download window: free accounts get the last 14 days of sessions, Pro gets everything. Hidden rows stay stored. Practice days are streak data and are never windowed. */
 async function pull(client: Client, userId: string, since: number, access: SyncAccess): Promise<Response> {
     const cutoff = access.pro ? 0 : (access.now ?? Date.now()) - FREE_HISTORY_DAYS * DAY_MS;
     const [sessions, days, cleared] = await Promise.all([

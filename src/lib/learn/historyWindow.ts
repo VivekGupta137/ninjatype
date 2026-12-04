@@ -1,9 +1,9 @@
 /**
  * Who sees how much saved history:
- * guest (not signed in) = none, free account = the last 4 weeks, Pro = everything.
+ * guest (not signed in) = none, free account = the last 2 weeks, Pro = everything.
  * Hidden entries are never deleted; bests and streaks still count them.
  */
-export const FREE_HISTORY_DAYS = 28;
+export const FREE_HISTORY_DAYS = 14;
 const DAY_MS = 86_400_000;
 
 export type HistoryTier = "guest" | "free" | "pro";

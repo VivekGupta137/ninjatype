@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Alert, Card, Chip } from "@heroui/react";
+import { Card, Chip } from "@heroui/react";
 import KeyButton from "@/components/ui/KeyButton";
+import Notice from "@/components/ui/Notice";
 import { teacherApi, TeacherApiError } from "@/lib/teacher/api";
 import type { RosterEntry } from "@/lib/teacher/types";
 
@@ -24,7 +25,7 @@ export default function PendingRequests({ pending, onChanged, onLimit }: { pendi
                 <Card.Description>Approve students you know. Declined students can ask again with the code.</Card.Description>
             </Card.Header>
             <Card.Content>
-                {error && <Alert status="danger" role="alert"><Alert.Indicator /><Alert.Content><Alert.Description>{error}</Alert.Description></Alert.Content></Alert>}
+                {error && <Notice tone="danger" role="alert">{error}</Notice>}
                 <ul className="tdb-pending">
                     {pending.map(s => (
                         <li key={s.linkId}>

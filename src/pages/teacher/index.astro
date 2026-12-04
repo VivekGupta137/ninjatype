@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { Chip } from "@heroui/react";
+import PageHeader from "@/components/ui/PageHeader";
 import { FaqSection } from "@/components/ui/Faq";
 import TeacherCtas from "@/components/teacher/marketing/TeacherCtas";
 import { TeacherPreview, TeacherBenefits, TeacherSteps, TeacherForStudents, TeacherPricing, TeacherPrivacy } from "@/components/teacher/marketing/TeacherSections";
@@ -33,9 +34,11 @@ const schemaMarkup = createSchemaGraph(
         <main id="main-content" class="tmk-page">
             <section class="tmk-hero tmk-hero--split" aria-labelledby="tmk-title">
                 <div class="tmk-hero-copy">
-                    <Chip size="sm" variant="soft" color="accent"><Chip.Label>Free for up to 3 students</Chip.Label></Chip>
-                    <h1 id="tmk-title"><span class="tmk-h1-main">Typing class management for teachers</span><span class="tmk-h1-sub">Free classroom typing tracker</span></h1>
-                    <p class="tmk-lede">Create a classroom, share a join code and watch your students' typing speed and accuracy improve. Assign challenges and send feedback, all in one dashboard.</p>
+                    <PageHeader className="tmk-head" titleId="tmk-title">
+                        <Chip slot="eyebrow" size="sm" variant="soft" color="accent"><Chip.Label>Free for up to 3 students</Chip.Label></Chip>
+                        <Fragment slot="title"><span class="tmk-h1-main">Typing class management for teachers</span><span class="tmk-h1-sub">Free classroom typing tracker</span></Fragment>
+                        <p slot="lede">Create a classroom, share a join code and watch your students' typing speed and accuracy improve. Assign challenges and send feedback, all in one dashboard.</p>
+                    </PageHeader>
                     <TeacherCtas client:load />
                 </div>
                 <TeacherPreview />

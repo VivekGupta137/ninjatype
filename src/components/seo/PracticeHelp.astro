@@ -31,17 +31,17 @@ import '../../styles/ui.css';
 </script>
 <style>
     .practice-help-trigger, .practice-help-close { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; cursor: pointer; }
-    .practice-help-trigger { position: fixed; bottom: 2rem; right: 2rem; z-index: 40; }
+    .practice-help-trigger { position: fixed; bottom: 2rem; inset-inline-end: 2rem; z-index: 40; }
         button:focus-visible { outline: 2px solid var(--main-color); outline-offset: 3px; }
-    dialog { width: min(680px, calc(100vw - 2rem)); max-height: calc(100dvh - 3rem); margin: auto; padding: 1.5rem; border: 1px solid var(--sub-alt-text-color); border-radius: 1rem; background: var(--bg-color); color: var(--text-color); overflow-y: auto; }
-    dialog::backdrop { background: rgb(0 0 0 / .65); }
+    dialog { width: min(680px, calc(100vw - 2rem)); max-height: calc(100dvh - 3rem); margin: auto; padding: 1.5rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--surface); color: var(--text-color); overflow-y: auto; }
+    dialog::backdrop { background: color-mix(in srgb, var(--bg-color) 70%, transparent); backdrop-filter: blur(2px); }
     .practice-help-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
     .practice-help-header h2 { margin: 0; color: var(--main-color); font-size: 1.25rem; font-weight: 600; }
     .practice-help-content { color: var(--sub-text-color); font-size: .9rem; line-height: 1.8; }
     .practice-help-content :global(h3) { color: var(--text-color); font-size: 1rem; margin: 1rem 0 .5rem; }
     .practice-help-content :global(p), .practice-help-content :global(ol) { margin: 0 0 1rem; }
-    .practice-help-content :global(ol) { padding-left: 1.3rem; list-style: decimal; }
+    .practice-help-content :global(ol) { padding-inline-start: 1.3rem; list-style: decimal; }
     .practice-help-content :global(a) { color: var(--main-color); text-decoration: underline; text-underline-offset: 3px; }
     :global(body[data-kb-typing-state="1"] .practice-help-trigger) { visibility: hidden; }
-    @media (max-width: 600px) { .practice-help-trigger { bottom: 1rem; right: 1rem; } dialog { padding: 1rem; } }
+    @media (max-width: 600px) { .practice-help-trigger { bottom: 1rem; inset-inline-end: 1rem; } dialog { padding: 1rem; } }
 </style>

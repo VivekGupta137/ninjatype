@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { Chip, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { Chip, Kbd } from "@heroui/react";
+import FilterTabs from "@/components/ui/FilterTabs";
+import KeyButton from "@/components/ui/KeyButton";
 import {
     KEY_STATUSES,
     avgLatencyMs,
@@ -55,18 +57,15 @@ const KeyAnalyticsHeatmap = ({
                 {compact && !showMetricToggle ? (
                     <h2 className="key-map-title">Average key delay</h2>
                 ) : (
-                    <ToggleButtonGroup
-                        className="key-group key-metric-group"
+                    <FilterTabs
+                        size="sm"
+                        variant="secondary"
+                        className="key-metric-group"
                         aria-label="Key heatmap metric"
-                        selectionMode="single"
-                        disallowEmptySelection
-                        selectedKeys={new Set([metric])}
-                        onSelectionChange={keys => { const v = Array.from(keys)[0] as KeyAnalyticsMetric | undefined; if (v) setMetric(v); }}
-                    >
-                        {(compact ? (["latency", "error"] as const) : (["error", "latency"] as const)).map(value => (
-                            <ToggleButton key={value} id={value} className="key-btn key-btn--ghost">{value === "error" ? "Error rate" : "Average key delay"}</ToggleButton>
-                        ))}
-                    </ToggleButtonGroup>
+                        items={(compact ? (["latency", "error"] as const) : (["error", "latency"] as const)).map(value => ({ id: value, label: value === "error" ? "Error rate" : "Average key delay" }))}
+                        selectedKey={metric}
+                        onSelectionChange={setMetric}
+                    />
                 )}
                 {!compact && (
                     <div className="key-map-legend">
@@ -154,22 +153,22 @@ const KeyAnalyticsHeatmap = ({
                                 {ranked.length ? (
                                     <div>
                                         {ranked.map(([key, info]) => (
-                                            <button
+                                            <KeyButton
                                                 key={key}
-                                                type="button"
-                                                onClick={() =>
-                                                    setSelectedKey(key)
-                                                }
+                                                size="sm"
+                                                variant="ghost"
+                                                isActive={selectedKey === key}
+                                                onPress={() => setSelectedKey(key)}
                                             >
-                                                <kbd>
-                                                    {keyDisplayLabel(key)}
-                                                </kbd>
+                                                <Kbd>
+                                                    <Kbd.Content>{keyDisplayLabel(key)}</Kbd.Content>
+                                                </Kbd>
                                                 <span>
                                                     {metric === "error"
                                                         ? `${info.errors} / ${info.expected} errors`
                                                         : `${Math.round(avgLatencyMs(info))}ms · ${info.presses} presses`}
                                                 </span>
-                                            </button>
+                                            </KeyButton>
                                         ))}
                                     </div>
                                 ) : (

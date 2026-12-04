@@ -7,6 +7,7 @@ import { useChartColors } from "@/hooks/useChartColors";
 import { useStore } from "@nanostores/react";
 import ReactEChartsCore from "echarts-for-react/lib/core";
 import { useMemo, useState } from "react";
+import KeyButton from "@/components/ui/KeyButton";
 import type { LineSeriesOption } from "echarts/charts";
 
 const fade = (color: string, opacity: number) => {
@@ -183,10 +184,11 @@ const WPSLineChart = () => {
                         />
                         Raw speed
                     </span>
-                    <button
-                        type="button"
-                        aria-pressed={showBurst}
-                        onClick={() => setShowBurst(!showBurst)}
+                    <KeyButton
+                        size="sm"
+                        variant="ghost"
+                        isActive={showBurst}
+                        onPress={() => setShowBurst(!showBurst)}
                     >
                         <i
                             className="legend-dash"
@@ -194,7 +196,7 @@ const WPSLineChart = () => {
                             aria-hidden="true"
                         />
                         Momentary pace
-                    </button>
+                    </KeyButton>
                     <span>
                         <i
                             className="legend-dot"

@@ -1,16 +1,12 @@
 /* Teacher student-detail page (prefix tdt-). */
 .tdt-page { inline-size: 100%; box-sizing: border-box; max-inline-size: 960px; margin-inline: auto; padding-block: 24px 48px; display: flex; flex-direction: column; gap: 20px; min-inline-size: 0; }
 .tdt-back { display: flex; }
-.tdt-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.tdt-header-main { min-inline-size: 0; display: flex; flex-direction: column; gap: 8px; }
-.tdt-title { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.035em; line-height: 1.2; color: var(--text-color); overflow-wrap: anywhere; }
-.tdt-chips, .tdt-header-actions, .tdt-edit-actions, .tdt-templates { display: flex; flex-wrap: wrap; gap: 8px; }
+.tdt-header { display: grid; gap: 12px; }
+.tdt-chips, .tdt-edit-actions, .tdt-templates { display: flex; flex-wrap: wrap; gap: 8px; }
 .tdt-edit { inline-size: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; padding: 16px; border: 1px solid var(--sub-alt-text-color); border-radius: 12px; background: var(--alt-bg-color); }
-.tdt-edit-actions, .tdt-edit .tdt-error { grid-column: 1 / -1; }
-.tdt-banner { margin: 0; padding: 10px 14px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--star-yellow) 50%, var(--bg-color)); background: color-mix(in srgb, var(--star-yellow) 12%, var(--bg-color)); color: var(--text-color); font-size: 14px; }
-.tdt-tabs { align-self: flex-start; max-inline-size: 100%; flex-wrap: wrap; }
+.tdt-edit-actions, .tdt-edit .tdt-tabs { align-self: flex-start; max-inline-size: 100%; flex-wrap: wrap; }
+.tdt-skel { block-size: 8rem; border-radius: 12px; }
 .tdt-note { margin: 0; font-size: 13px; line-height: 1.6; color: var(--sub-text-color); }
-.tdt-error { margin: 0; font-size: 13px; color: var(--error-color); }
 .tdt-empty h2 { margin: 0 0 8px; font-size: 18px; color: var(--text-color); }
 .tdt-empty p { margin: 0; color: var(--sub-text-color); font-size: 14px; line-height: 1.6; }
 .tdt-overview, .tdt-analytics { display: flex; flex-direction: column; gap: 24px; min-inline-size: 0; }
@@ -27,10 +23,8 @@
 .tdt-msg p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-color); overflow-wrap: anywhere; white-space: pre-wrap; }
 .tdt-msg-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--sub-text-color); }
 .tdt-composer { display: flex; flex-direction: column; gap: 12px; }
-.tdt-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--sub-text-color); min-inline-size: 0; }
-.tdt-field textarea, .tdt-field select { inline-size: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--sub-alt-text-color); background: var(--bg-color); color: var(--text-color); font: inherit; font-size: 14px; }
+.tdt-field { min-inline-size: 0; }
 .tdt-field textarea { resize: vertical; min-block-size: 80px; }
-.tdt-field textarea:focus-visible, .tdt-field select:focus-visible { outline: 2px solid var(--main-color); outline-offset: 1px; }
 .tdt-composer-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
 .tdt-field--select { flex: 1 1 220px; }
 .tdt-count { margin-inline-start: auto; font-size: 12px; color: var(--sub-text-color); font-variant-numeric: tabular-nums; }

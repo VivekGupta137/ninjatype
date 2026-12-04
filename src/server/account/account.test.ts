@@ -187,11 +187,11 @@ test("free verified users can sync; unverified users are refused (403) on both e
 const DAY = 86_400_000;
 const syncSession = (id: string, timestamp: number) => ({ id, timestamp, wpm: 60, cpm: 300, accuracy: 98, errors: 1, duration: 30, mode: "time" });
 
-test("history sync window: free downloads 28 days, Pro downloads all, uploads keep old rows", async () => {
+test("history sync window: free downloads 14 days, Pro downloads all, uploads keep old rows", async () => {
     const free = await signUpCookie("window-free@example.com");
     const pro = await signUpCookie("window-pro@example.com");
     const now = Date.now();
-    const body = JSON.stringify({ sessions: [syncSession("new", now - DAY), syncSession("edge", now - 27 * DAY), syncSession("old", now - 40 * DAY)], days: ["2020-01-01"], clearedSeen: 0 });
+    const body = JSON.stringify({ sessions: [syncSession("new", now - DAY), syncSession("edge", now - 13 * DAY), syncSession("old", now - 40 * DAY)], days: ["2020-01-01"], clearedSeen: 0 });
     for (const u of [free, pro]) expect(await (await u.as("/api/sync", { method: "POST", body })).json()).toMatchObject({ accepted: 3 });
     const ids = async (u: typeof free, since = 0) => ((await (await u.as(`/api/sync?since=${since}`)).json() as any).sessions as any[]).map(s => s.id).sort();
     expect(await ids(free)).toEqual(["edge", "new"]);
@@ -313,7 +313,7 @@ test("confirm applies a subscription pulled from Dodo, only for its own user", a
     } finally { globalThis.fetch = realFetch; }
 });
 
-test("lesson sync: free downloads 28 days of attempts but all progress, Pro downloads all, nothing is deleted", async () => {
+test("lesson sync: free downloads 14 days of attempts but all progress, Pro downloads all, nothing is deleted", async () => {
     const free = await signUpCookie("learn-window@example.com");
     const pro = await signUpCookie("learn-window-pro@example.com");
     const now = Date.now();

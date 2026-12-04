@@ -1,3 +1,4 @@
+import { CardInfo } from "@/components/analytics/MetricCard";
 import { useStore } from '@nanostores/react';
 import { Flame } from 'lucide-react';
 import { Card, Chip } from '@heroui/react';
@@ -37,17 +38,16 @@ export default function StreakInsights({ compact = false, locale = 'en' }: { com
         <Card id="practice-streak" className="res-streak history-streak" aria-label={tr(locale, "Practice streak insights", "Streak-Einblicke")}>
             <Card.Header>
                 <div className="res-streak-head">
-                    <div className="res-card-head"><Flame size={16} aria-hidden="true" /><Card.Title>{tr(locale, "Your daily practice", "Dein tägliches Üben")}</Card.Title></div>
+                    <div className="res-card-head"><Flame size={16} aria-hidden="true" /><Card.Title>{tr(locale, "Your daily practice", "Dein tägliches Üben")}</Card.Title><CardInfo label={tr(locale, "About your daily practice", "Über dein tägliches Üben")} title={tr(locale, "Your daily practice", "Dein tägliches Üben")}>{tr(locale, "Your streak counts the days in a row with at least one finished practice session. Practise once today to keep it going; missing a day starts it again. Short daily sessions build muscle memory faster than long, rare ones.", "Deine Serie zählt die Tage in Folge mit mindestens einer abgeschlossenen Übung. Übe heute einmal, damit sie weiterläuft; ein ausgelassener Tag startet sie neu. Kurze tägliche Einheiten festigen das Muskelgedächtnis schneller als lange, seltene.")}</CardInfo></div>
                     <Chip size="sm" variant="soft" color={progress.completedToday ? "success" : "warning"}>
                         <Chip.Label>{progress.completedToday ? tr(locale, "Practised today", "Heute geübt") : tr(locale, "Not practised yet today", "Heute noch nicht geübt")}</Chip.Label>
                     </Chip>
                 </div>
             </Card.Header>
             <Card.Content>
-                <dl className="res-streak-metrics res-streak-metrics--3">
+                <dl className="res-streak-metrics">
                     <div><dt>{tr(locale, "Current streak", "Aktuelle Serie")}</dt><dd>{days(progress.streak)}</dd></div>
                     <div><dt>{tr(locale, "Best streak", "Beste Serie")}</dt><dd>{days(progress.bestStreak)}</dd></div>
-                    {snapshot && <div><dt>{tr(locale, "All-time best speed", "Allzeit-Bestwert (Tempo)")}</dt><dd>{snapshot.wpm} <span>WPM</span></dd></div>}
                 </dl>
                 <p className="history-streak-note">
                     {progress.completedToday ? tr(locale, "You've practised today. Nicely done.", "Du hast heute geübt. Gut gemacht.") : tr(locale, 'A typing test, lesson, or race adds one day to your streak.', 'Ein Tipp-Test, eine Lektion oder ein Rennen verlängert deine Serie um einen Tag.')} {tr(locale, 'Each fully missed day subtracts one, down to zero. Your best streak stays saved.', 'Jeder komplett verpasste Tag zieht einen ab, bis null. Deine beste Serie bleibt gespeichert.')}

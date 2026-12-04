@@ -213,13 +213,6 @@ body[data-kb-typing-state="2"] #bottom-toolbar {
     gap: 7px;
     min-height: 44px;
 }
-.pace-legend > button {
-    color: var(--text-color);
-    opacity: 0.45;
-}
-.pace-legend > button[aria-pressed="true"] {
-    opacity: 1;
-}
 .pace-legend i {
     width: 14px;
     height: 2px;
@@ -241,8 +234,7 @@ body[data-kb-typing-state="2"] #bottom-toolbar {
     color: var(--analytics-muted);
     font-size: 11px;
 }
-.pace-detail select,
-.history-mode-filter select {
+.pace-detail select {
     border: 1px solid var(--analytics-border);
     border-radius: 5px;
     background: var(--bg-color);
@@ -504,17 +496,9 @@ body[data-kb-typing-state="2"] #bottom-toolbar {
     margin-top: 10px;
 }
 .key-focus-list button {
-    display: flex;
-    align-items: center;
     gap: 12px;
-    padding: 8px 0;
     min-height: 44px;
     font-size: 11px;
-    color: var(--analytics-muted);
-}
-.key-focus-list kbd {
-    color: var(--main-color);
-    font: 12px monospace;
 }
 .key-focus-list p,
 .analytics-empty {
@@ -522,55 +506,6 @@ body[data-kb-typing-state="2"] #bottom-toolbar {
     font-size: 12px;
     line-height: 1.8;
     margin: 12px 0 0;
-}
-.history-progress {
-    margin-top: 24px;
-    border-top: 1px solid var(--analytics-border);
-    padding-top: 24px;
-}
-.history-progress-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-}
-.history-progress h3 {
-    color: var(--text-color);
-    opacity: 1;
-    font-size: 17px;
-    font-weight: 500;
-    margin: 0 0 8px;
-}
-.history-progress p {
-    color: var(--analytics-muted);
-    font-size: 12px;
-    line-height: 1.8;
-    margin: 0;
-}
-.history-mode-filter {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 14px;
-    font-size: 12px;
-    color: var(--analytics-muted);
-}
-.history-chart-controls {
-    display: flex;
-    gap: 4px;
-}
-.history-chart-controls button {
-    min-height: 44px;
-    padding: 8px 12px;
-    font-size: 11px;
-    border-radius: 5px;
-    color: var(--analytics-muted);
-}
-.history-chart-controls button[aria-pressed="true"] {
-    color: var(--main-color);
-    background: var(--bg-color);
 }
 @media (max-width: 600px) {
     #analytics-container {

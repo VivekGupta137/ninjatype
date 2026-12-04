@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AdvancedStatsView } from "./AdvancedStats";
 import HistoryAdvancedStats from "./HistoryAdvancedStats";
 import { aggregateAdvanced, fingerLoad } from "@/lib/advancedStats";
+import { FEATURES } from "@/lib/entitlements";
 
 const advanced = {
     rhythm: 90, medianGapMs: 100, burstWpm: 80, sustainedWpm: 60,
@@ -13,9 +14,11 @@ const advanced = {
 function expectFocusedPanels(html: string) {
     expect(html).toContain("Rhythm");
     expect(html).toContain("Burst vs sustained");
-    for (const removed of ["Error types", "What kind of mistakes", "Clean run", "Key-pair analysis", "Slowest pairs", "Error-prone pairs", "adv-bigrams", "adv-bars"]) {
+    for (const removed of ["Error types", "What kind of mistakes", "Clean run", "Key-pair analysis", "Error-prone pairs", "adv-bigrams", "adv-bars"]) {
         expect(html).not.toContain(removed);
     }
+    // Key pairs are a Pro panel: present only while the advanced-stats gate is on.
+    expect(html.includes("Key pairs")).toBe(FEATURES.advancedStats.enabled);
 }
 
 test("shared session panel omits error types and key pairs even with measured data", () => {

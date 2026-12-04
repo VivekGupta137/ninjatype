@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Card, Chip } from "@heroui/react";
+import { Card, Chip, Label, TextField, TextArea } from "@heroui/react";
+import Notice from "@/components/ui/Notice";
 import { ArrowLeft, BellRing } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
 import KeyButton from "@/components/ui/KeyButton";
 import { teacherApi } from "@/lib/teacher/api";
 import { completionCount, dueLabel, kindLabel, targetsLabel } from "@/lib/teacher/challengeRun";
@@ -31,19 +33,14 @@ export default function ChallengeDetailView({ detail, onBack, onEdit }: { detail
 
     return (
         <div className="chl-page">
-            <div className="chl-head">
-                <div>
-                    <h1 className="chl-title">{challenge.title}</h1>
-                    <p className="chl-sub">{kindLabel(challenge.kind)} · Target: {targetsLabel(challenge)} · {dueLabel(challenge.dueAt)} · {done} of {total} done</p>
-                </div>
-                <div className="chl-actions">
+            <PageHeader size="md" title={challenge.title} lede={`${kindLabel(challenge.kind)} · Target: ${targetsLabel(challenge)} · ${dueLabel(challenge.dueAt)} · ${done} of ${total} done`}
+                actions={<>
                     <KeyButton variant="ghost" size="sm" onPress={onBack}><ArrowLeft size={14} aria-hidden="true" />All challenges</KeyButton>
                     <KeyButton variant="secondary" size="sm" onPress={onEdit}>Edit</KeyButton>
-                </div>
-            </div>
+                </>} />
             {challenge.instructions && <p className="chl-instructions">{challenge.instructions}</p>}
             {results.length === 0 ? (
-                <div className="chl-empty"><p>No students are assigned yet.</p></div>
+                <Notice tone="neutral" icon={false}>No students are assigned yet.</Notice>
             ) : (
                 <Card>
                     <div className="chl-table-wrap">
@@ -68,14 +65,14 @@ export default function ChallengeDetailView({ detail, onBack, onEdit }: { detail
             {waiting.length > 0 && challenge.status === "active" && (
                 <Card className="chl-nudge">
                     <h2 className="chl-h2">Nudge {waiting.length} student{waiting.length === 1 ? "" : "s"} who {waiting.length === 1 ? "isn't" : "aren't"} done</h2>
-                    <div className="chl-field">
-                        <label htmlFor="chl-nudge-msg">Message</label>
-                        <textarea id="chl-nudge-msg" className="chl-textarea" style={{ minHeight: "4rem", fontFamily: "inherit" }} value={message} maxLength={1000} onChange={e => setMessage(e.target.value)} />
-                    </div>
+                    <TextField className="chl-field" value={message} onChange={setMessage}>
+                        <Label>Message</Label>
+                        <TextArea rows={3} maxLength={1000} />
+                    </TextField>
                     <div className="chl-actions">
                         <KeyButton variant="primary" isDisabled={sending || !message.trim()} onPress={() => void nudge()}><BellRing size={16} aria-hidden="true" />{sending ? "Sending..." : "Send nudge"}</KeyButton>
                     </div>
-                    {status && <p className={status.kind === "ok" ? "chl-note" : "chl-error"} role={status.kind === "ok" ? "status" : "alert"}>{status.text}</p>}
+                    {status && <Notice tone={status.kind === "ok" ? "success" : "danger"} role={status.kind === "ok" ? "status" : "alert"}>{status.text}</Notice>}
                 </Card>
             )}
         </div>

@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LoadingRow } from "@/components/ui/Feedback";
 import { useStore } from "@nanostores/react";
-import { Card, ToggleButton, ToggleButtonGroup } from "@heroui/react";
-import { ArrowLeft, Check, LoaderCircle, MousePointer2, RotateCcw, Trash2 } from "lucide-react";
+import { Card, Input, Label, TextArea, TextField, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { ArrowLeft, Check, MousePointer2, RotateCcw, Trash2 } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
+import PageHeader from "@/components/ui/PageHeader";
+import Notice from "@/components/ui/Notice";
 import { ProBadge } from "@/components/ui/ProBadge";
 import Paragraph from "@/components/keyboard/Paragraph";
 import StarDisplay from "./StarDisplay";
@@ -49,11 +52,8 @@ function Practice({ onExit }: { onExit: () => void }) {
     if (!spec) return null;
     return (
         <div className="cl-practice">
-            <header className="cl-head">
-                <KeyButton variant="ghost" size="sm" onPress={onExit}><ArrowLeft size={15} aria-hidden="true" />Change lesson</KeyButton>
-                <h1>{spec.title}</h1>
-                <p className="acct-note">{spec.words ? "Your own words" : `Keys ${spec.keys.map(k => k.toUpperCase()).join(" ")}`} · {spec.length} words · {spec.mode === "words" && !spec.words ? "real words" : spec.words ? "word list" : "letter groups"}</p>
-            </header>
+            <div className="cl-back"><KeyButton variant="ghost" size="sm" onPress={onExit}><ArrowLeft size={15} aria-hidden="true" />Change lesson</KeyButton></div>
+            <PageHeader size="md" title={spec.title} lede={<>{spec.words ? "Your own words" : `Keys ${spec.keys.map(k => k.toUpperCase()).join(" ")}`} · {spec.length} words · {spec.mode === "words" && !spec.words ? "real words" : spec.words ? "word list" : "letter groups"}</>} />
             <section className="practice-session cl-session" aria-label="Typing exercise" data-complete={complete}>
                 <div className="practice-session-toolbar">
                     <span className="learn-eyebrow">{complete ? "Session complete" : started ? "In your rhythm" : "Ready when you are"}</span>
@@ -107,7 +107,7 @@ function Setup({ onStart }: { onStart: () => void }) {
     const pick = (next: string[]) => setKeys(CUSTOM_KEY_ROWS.join("").split("").filter(k => next.includes(k)));
     return (
         <div className="cl-setup">
-            <header className="cl-head"><h1>Custom lesson <ProBadge /></h1><p className="acct-note">Choose the keys or the words you want to practise. You earn stars and key feedback as usual; your finger-lesson levels are not affected.</p></header>
+            <PageHeader title={<>Custom lesson <ProBadge /></>} lede="Choose the keys or the words you want to practise. You earn stars and key feedback as usual; your finger-lesson levels are not affected." />
             <Card className="acct-card cl-card">
                 <h2>What to practise</h2>
                 <ToggleButtonGroup className="key-group" aria-label="Source" selectionMode="single" disallowEmptySelection selectedKeys={new Set([source])} onSelectionChange={k => { const v = Array.from(k)[0] as Source | undefined; if (v) setSource(v); }}>
@@ -136,9 +136,7 @@ function Setup({ onStart }: { onStart: () => void }) {
                     </>
                 ) : (
                     <>
-                        <label className="cl-field"><span>Words to practise</span>
-                            <textarea className="cl-textarea" rows={5} value={raw} onChange={e => setRaw(e.target.value)} placeholder="Paste or type words, for example names, terms or code keywords" spellCheck={false} />
-                        </label>
+                        <TextField fullWidth className="cl-field" value={raw} onChange={setRaw}><Label>Words to practise</Label><TextArea className="cl-textarea" rows={5} placeholder="Paste or type words, for example names, terms or code keywords" spellCheck={false} /></TextField>
                         <p className="acct-note" role="status">{parsed.words.length} unique {parsed.words.length === 1 ? "word" : "words"}{parsed.words.length < 3 ? ". Add at least 3." : "."}{parsed.dropped ? ` ${parsed.dropped} skipped (duplicates or very long).` : ""} Accents are converted to plain letters.</p>
                     </>
                 )}
@@ -146,9 +144,7 @@ function Setup({ onStart }: { onStart: () => void }) {
                 <ToggleButtonGroup className="key-group" aria-label="Words per drill" selectionMode="single" disallowEmptySelection selectedKeys={new Set([String(length)])} onSelectionChange={k => { const v = Number(Array.from(k)[0]); if (v) setLength(v); }}>
                     {CUSTOM_LENGTHS.map(n => <ToggleButton key={n} id={String(n)} className="key-btn key-btn--ghost">{n} words</ToggleButton>)}
                 </ToggleButtonGroup>
-                <label className="cl-field"><span>Name (optional, used when you save it)</span>
-                    <input className="cl-input" type="text" maxLength={60} value={title} onChange={e => setTitle(e.target.value)} />
-                </label>
+                <TextField fullWidth className="cl-field" value={title} onChange={setTitle}><Label>Name (optional, used when you save it)</Label><Input className="cl-input" maxLength={60} /></TextField>
                 <div className="acct-actions">
                     <KeyButton variant="primary" isDisabled={!ready} onPress={() => { const lesson = spec(); if (lesson) void run(lesson); }}>Start practice</KeyButton>
                     <KeyButton isDisabled={!ready} onPress={() => { const lesson = spec(); if (!lesson) return; const { id: _id, ...rest } = lesson; setNote(saveCustomLesson(rest) === "saved" ? "Saved on this device." : "You can keep 20 custom lessons. Delete one first."); }}>Save lesson</KeyButton>
@@ -173,9 +169,9 @@ export default function CustomLesson() {
     const custom = useStore($learnCustom);
     const [running, setRunning] = useState(false);
     useEffect(() => { void refreshAccount(); }, []);
-    if (account.status === "loading") return <p className="trn-status"><LoaderCircle className="acct-spin" size={16} aria-hidden="true" /> Loading…</p>;
+    if (account.status === "loading") return <LoadingRow>Loading…</LoadingRow>;
     if (account.status === "error") return (
-        <Card className="acct-card"><h2>Could not load your account</h2><p className="acct-note" role="alert">{account.message}</p><div className="acct-actions"><KeyButton onPress={() => { $account.set({ status: "loading" }); void refreshAccount(); }}>Try again</KeyButton></div></Card>
+        <Card className="acct-card"><h2>Could not load your account</h2><Notice tone="danger" role="alert">{account.message}</Notice><div className="acct-actions"><KeyButton onPress={() => { $account.set({ status: "loading" }); void refreshAccount(); }}>Try again</KeyButton></div></Card>
     );
     if (account.status !== "in" || !account.pro) return (
         <Card className="acct-card cl-gate">

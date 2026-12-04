@@ -1,5 +1,7 @@
+import PageHeader from "@/components/ui/PageHeader";
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Chip } from "@heroui/react";
+import { Chip } from "@heroui/react";
+import Notice from "@/components/ui/Notice";
 import { Activity, CalendarClock, Clock, Gauge, Target } from "lucide-react";
 import { MetricCard } from "@/components/analytics/ResultOverview";
 import TeacherNav from "./TeacherNav";
@@ -43,13 +45,10 @@ function Dashboard({ teacher, setTeacher }: { teacher: TeacherState; setTeacher:
     return (
         <div className="tdb-page">
             <TeacherNav current="dashboard" />
-            <header className="tdb-header">
-                <div><h1>Teacher dashboard</h1><p className="tdb-lede">{teacher.displayName}{teacher.school ? ` · ${teacher.school}` : ""}</p></div>
-                <UsageMeter teacher={teacher} />
-            </header>
-            {paused > 0 && <Alert status="warning"><Alert.Indicator /><Alert.Content><Alert.Title>{paused} {paused === 1 ? "student is" : "students are"} paused</Alert.Title><Alert.Description>Your plan limit is lower than your roster. Paused students are read-only until you upgrade.</Alert.Description></Alert.Content></Alert>}
-            {sentNotice && <p className="tdb-status" role="status">{sentNotice}</p>}
-            {error && <p className="tdb-status" role="alert">{error}</p>}
+            <PageHeader title="Teacher dashboard" lede={`${teacher.displayName}${teacher.school ? ` · ${teacher.school}` : ""}`} aside={<UsageMeter teacher={teacher} />} />
+            {paused > 0 && <Notice tone="warning" title={`${paused} ${paused === 1 ? "student is" : "students are"} paused`}>Your plan limit is lower than your roster. Paused students are read-only until you upgrade.</Notice>}
+            {sentNotice && <Notice tone="success" role="status" onClose={() => setSentNotice(null)}>{sentNotice}</Notice>}
+            {error && <Notice tone="danger" role="alert">{error}</Notice>}
             <div className="tdb-top">
                 <JoinCodeCard teacher={teacher} />
                 <PendingRequests pending={pending} onChanged={() => { void onRequestChanged(); }} onLimit={() => setUpgrade(true)} />

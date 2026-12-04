@@ -8,7 +8,7 @@ const json = (body: unknown, status = 200) =>
 const DAY_MS = 86_400_000;
 export interface LearnAccess { pro: boolean; now?: number }
 
-/** Free accounts download the last 28 days of attempts. Progress (stars, bests, key stats) is never windowed, and the stored copy is untouched. */
+/** Free accounts download the last 14 days of attempts. Progress (stars, bests, key stats) is never windowed, and the stored copy is untouched. */
 const visibleDoc = (doc: LearnDoc, access: LearnAccess): LearnDoc => {
     if (access.pro) return doc;
     const cutoff = (access.now ?? Date.now()) - FREE_HISTORY_DAYS * DAY_MS;

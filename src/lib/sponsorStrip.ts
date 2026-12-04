@@ -52,6 +52,18 @@ function externalIcon(className: string, size = 9): SVGElement {
     return svg;
 }
 
+/** lucide ArrowUpRight, as on the SponsorCarousel link card. */
+function arrowIcon(className: string): SVGElement {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: "18", height: "18", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: className })) svg.setAttribute(k, v);
+    for (const d of ["M7 7h10v10", "M7 17 17 7"]) {
+        const path = document.createElementNS(SVG_NS, "path");
+        path.setAttribute("d", d);
+        svg.append(path);
+    }
+    return svg;
+}
+
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
     const n = document.createElement(tag);
     if (className) n.className = className;
@@ -79,15 +91,27 @@ function buildItem(s: Sponsor, o: Required<Omit<Options, "variant">>): HTMLEleme
     brand.append(el("strong", undefined, s.name));
     link.append(infoIcon(14), brand, externalIcon("fss-ext"));
 
+    // Hover card: the kit's link card (<a class="card-link"><Card>), same anatomy as SponsorCarousel.
     const tip = el("div", "fss-tip");
     tip.setAttribute("aria-hidden", "true");
-    const card = el("a", "fss-card");
+    const card = el("a", "card-link fss-card");
     externalAttrs(card, href);
     card.tabIndex = -1;
-    const body = el("div", "fss-card-body");
-    body.append(el("span", "fss-card-label", o.label), el("strong", undefined, s.name));
-    if (s.description) body.append(el("span", "fss-card-text", s.description));
-    card.append(infoIcon(18, "fss-card-icon"), body, externalIcon("fss-card-go", 10));
+    const surface = el("div", "card card--default fss-surface");
+    if (s.logo) {
+        const img = el("img", "spc-logo");
+        img.src = s.logo; img.alt = ""; img.width = 32; img.height = 32;
+        surface.append(img);
+    } else {
+        const mono = el("span", "spc-logo spc-mono", s.name.charAt(0));
+        mono.setAttribute("aria-hidden", "true");
+        surface.append(mono);
+    }
+    const head = el("div", "card__header spc-head");
+    head.append(el("span", "spc-label", o.label), el("strong", "card__title spc-title", s.name));
+    if (s.description) head.append(el("span", "card__description", s.description));
+    surface.append(head, arrowIcon("card-link-arrow spc-arrow"));
+    card.append(surface);
     tip.append(card);
 
     item.append(link, tip);

@@ -26,23 +26,46 @@ test("guest with sessions sees the sign-up prompt, not the attempts", () => {
     expect(html).not.toContain("history-sessions-panel");
 });
 
-test("free account sees a locked row for attempts older than 4 weeks", () => {
+test("free account sees a locked row for attempts older than 2 weeks", () => {
     const html = render(signedIn(false), mixed);
-    expect(html).toContain("2 earlier attempts (older than 4 weeks)");
+    expect(html).toContain("2 earlier attempts (older than 2 weeks)");
     expect(html).toContain("Unlock with Pro");
     expect(html).toContain('href="/pro/"');
 });
 
 test("pro sees no locked row", () => {
     const html = render(signedIn(true), mixed);
-    expect(html).not.toContain("older than 4 weeks");
+    expect(html).not.toContain("older than 2 weeks");
+    expect(html).not.toContain("Unlock with Pro");
+});
+
+test("free account hides pagination and only shows the 10 most recent attempts", () => {
+    const recent15 = Array.from({ length: 15 }, (_, i) => ({
+        ...session(`r-${i}`, i * 0.1),
+        wpm: 50 + i,
+    }));
+    const html = render(signedIn(false), recent15);
+    const rows = html.match(/class="history-row/g) ?? [];
+    expect(rows.length).toBe(10);
+    expect(html).not.toContain("history-pagination");
+    expect(html).not.toContain("history-page-size");
+    expect(html).toContain("Recent 10 of 15");
+    expect(html).toContain("5 older attempts are safely saved");
+});
+
+test("pro account keeps pagination and page-size controls", () => {
+    const recent15 = Array.from({ length: 15 }, (_, i) => session(`p-${i}`, i * 0.1));
+    const html = render(signedIn(true), recent15);
+    expect(html).toContain("history-pagination");
+    expect(html).toContain("history-page-size");
+    expect(html).toContain("1–10 of 15");
     expect(html).not.toContain("Unlock with Pro");
 });
 
 for (const account of [{ status: "loading" }, { status: "error", message: "x" }] as AccountState[]) {
     test(`account ${account.status} hides nothing`, () => {
         const html = render(account, mixed);
-        expect(html).not.toContain("older than 4 weeks");
+        expect(html).not.toContain("older than 2 weeks");
         expect(html).not.toContain("View your typing history");
         expect(html).toContain("history-sessions-panel");
     });

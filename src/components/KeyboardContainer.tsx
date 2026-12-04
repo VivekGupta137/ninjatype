@@ -4,6 +4,7 @@ import { $kbState } from "@/store/keyboard";
 import { KBSTATE } from "@/constants/keyboardState";
 import KeyboardToolbar from "./keyboard/KeyboardToolbar";
 import Keyboard from "./keyboard/Keyboard";
+import PassageCredit from "./keyboard/PassageCredit";
 import { Button } from "@heroui/react";
 import type { LearnLocale } from "@/lib/appLocale";
 
@@ -25,6 +26,7 @@ const KeyboardContainer = ({ locale = "en" }: { locale?: LearnLocale }) => {
         >
             <KeyboardToolbar locale={locale} />
             {kbState != null && kbState !== KBSTATE.LOADING && <Keyboard locale={locale} />}
+            {kbState != null && kbState !== KBSTATE.LOADING && <PassageCredit locale={locale} />}
         </div>
     );
 };

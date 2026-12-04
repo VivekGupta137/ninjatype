@@ -11,6 +11,12 @@ import { $config } from "@/store/config";
 import { $account, refreshAccount } from "@/store/account";
 import { $activeCustomId } from "@/store/customThemes";
 import { endThemePreview, startThemePreview } from "@/store/themePreview";
+import { THEME_SWATCHES } from "@/constants/themeSwatches";
+import { useColorMode } from "@/hooks/useColorMode";
+import ColorModeSwitch from "./ColorModeSwitch";
+
+/** Accent colour of a theme in the rendered mode (swatches follow light/dark). */
+const mainOf = (k: ThemeKey, mode: "light" | "dark" | null) => (mode ? THEME_SWATCHES[k][mode].main : THEME[k].colors.main);
 
 /** Navbar theme switcher: a color swatch that opens a swatch picker of every theme. */
 export default function ThemeSwatchPicker() {
@@ -24,10 +30,13 @@ export default function ThemeSwatchPicker() {
     useEffect(() => setTheme(stored), [stored]);
     useEffect(() => { if ($account.get().status === "loading") void refreshAccount(); }, []);
 
-    const current = THEME[availableTheme(theme, pro)] ?? THEME.amoled;
+    const { mode } = useColorMode();
+    const currentKey = THEME[availableTheme(theme, pro)] ? availableTheme(theme, pro) : "amoled";
+    const current = THEME[currentKey];
+    const currentMain = mainOf(currentKey, mode);
     const freeKeys = KEYS.filter(k => !isProTheme(k));
     const proKeys = KEYS.filter(isProTheme);
-    const byColor = (keys: ThemeKey[], hex: string) => keys.find(k => THEME[k].colors.main.toLowerCase() === hex.toLowerCase());
+    const byColor = (keys: ThemeKey[], hex: string) => keys.find(k => mainOf(k, mode).toLowerCase() === hex.toLowerCase());
     const choose = (keys: ThemeKey[]) => (color: { toString: (format: "hex") => string }) => {
         const key = byColor(keys, color.toString("hex"));
         if (key) { $activeCustomId.set(""); $config.setKey("theme", key); }
@@ -43,15 +52,16 @@ export default function ThemeSwatchPicker() {
                 aria-label={`Theme: ${current.label}`}
             >
                 <span className="navbar-icon" aria-hidden="true">
-                    <ColorSwatch color={current.colors.main} colorName={current.label} size="xs" shape="circle" />
+                    <ColorSwatch color={currentMain} colorName={current.label} size="xs" shape="circle" />
                 </span>
             </Popover.Trigger>
             <Popover.Content className="navbar-theme-popover" placement="bottom end" offset={10}>
                 <Popover.Dialog className="navbar-theme-popover-body" aria-label="Choose a theme">
                     <Popover.Heading className="navbar-theme-popover-heading">Theme · {current.label}</Popover.Heading>
-                    <ColorSwatchPicker key={currentIsPro ? "free-idle" : "free-active"} aria-label="Free theme colors" layout="grid" value={currentIsPro ? undefined : current.colors.main} onChange={choose(freeKeys)}>
+                    <ColorModeSwitch className="navbar-theme-mode" />
+                    <ColorSwatchPicker key={`${mode}-${currentIsPro ? "free-idle" : "free-active"}`} aria-label="Free theme colors" layout="grid" value={currentIsPro ? undefined : currentMain} onChange={choose(freeKeys)}>
                         {freeKeys.map(k => (
-                            <ColorSwatchPicker.Item key={k} color={THEME[k].colors.main} aria-label={THEME[k].label}>
+                            <ColorSwatchPicker.Item key={k} color={mainOf(k, mode)} aria-label={THEME[k].label}>
                                 <ColorSwatchPicker.Swatch />
                                 <ColorSwatchPicker.Indicator />
                             </ColorSwatchPicker.Item>
@@ -60,15 +70,15 @@ export default function ThemeSwatchPicker() {
                     <div className="navbar-theme-pro-head"><span>Pro themes</span><ProBadge /></div>
                     <div className="navbar-theme-pro-row">
                         {pro
-                            ? <ColorSwatchPicker key={currentIsPro ? "pro-active" : "pro-idle"} className="navbar-theme-pro-picker" aria-label="Pro theme colors" layout="grid" value={currentIsPro ? current.colors.main : undefined} onChange={choose(proKeys)}>
+                            ? <ColorSwatchPicker key={`${mode}-${currentIsPro ? "pro-active" : "pro-idle"}`} className="navbar-theme-pro-picker" aria-label="Pro theme colors" layout="grid" value={currentIsPro ? currentMain : undefined} onChange={choose(proKeys)}>
                                 {proKeys.map(k => (
-                                    <ColorSwatchPicker.Item key={k} color={THEME[k].colors.main} aria-label={`${THEME[k].label} · Pro`}>
+                                    <ColorSwatchPicker.Item key={k} color={mainOf(k, mode)} aria-label={`${THEME[k].label} · Pro`}>
                                         <ColorSwatchPicker.Swatch />
                                         <ColorSwatchPicker.Indicator />
                                     </ColorSwatchPicker.Item>
                                 ))}
                             </ColorSwatchPicker>
-                            : proKeys.map(k => <LockedTheme key={k} themeKey={k} />)}
+                            : proKeys.map(k => <LockedTheme key={k} themeKey={k} color={mainOf(k, mode)} />)}
                         <Hint text="Create custom themes">
                             <a href="/custom-themes/" className="navbar-theme-add" aria-label="Create a custom theme"><Plus size={16} aria-hidden="true" /></a>
                         </Hint>
@@ -84,8 +94,8 @@ export default function ThemeSwatchPicker() {
  * A Pro theme swatch for free users. Hovering or focusing it previews the theme on the page until the pointer or focus
  * leaves; pressing it opens a small popover explaining Pro instead of switching themes.
  */
-function LockedTheme({ themeKey }: { themeKey: ThemeKey }) {
-    const { label, colors } = THEME[themeKey];
+function LockedTheme({ themeKey, color }: { themeKey: ThemeKey; color: string }) {
+    const { label } = THEME[themeKey];
     useEffect(() => () => endThemePreview(themeKey), [themeKey]);
     const start = () => startThemePreview(themeKey);
     const end = () => endThemePreview(themeKey);
@@ -94,7 +104,7 @@ function LockedTheme({ themeKey }: { themeKey: ThemeKey }) {
             <Popover.Trigger<"button">
                 render={props => <button {...props} type="button" onMouseEnter={start} onMouseLeave={end} onFocus={start} onBlur={end} />}
                 className="navbar-theme-locked" aria-label={`${label}, a Pro theme. Hover or focus to preview`}>
-                <ColorSwatch color={colors.main} colorName={label} size="md" shape="circle" />
+                <ColorSwatch color={color} colorName={label} size="md" shape="circle" />
             </Popover.Trigger>
             <Popover.Content className="navbar-theme-popover" placement="bottom" offset={8}>
                 <Popover.Dialog className="navbar-theme-popover-body" aria-label={`${label} is a Pro theme`}>

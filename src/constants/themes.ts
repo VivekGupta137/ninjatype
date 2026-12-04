@@ -14,9 +14,9 @@ export const THEME = {
         path: "/themes/monokai.css",
         label: "Monokai Classic",
         colors: {
-            bg: "#2d2a2e",
-            text: "#fcfcfa",
-            main: "#ffd866",
+            bg: "#272822",
+            text: "#f8f8f2",
+            main: "#e6db74",
         },
     },
     dracula: {
@@ -33,7 +33,7 @@ export const THEME = {
         label: "Nord",
         colors: {
             bg: "#2e3440",
-            text: "#eceff4",
+            text: "#d8dee9",
             main: "#88c0d0",
         },
     },
@@ -42,8 +42,8 @@ export const THEME = {
         label: "Solarized",
         colors: {
             bg: "#002b36",
-            text: "#93a1a1",
-            main: "#859900",
+            text: "#bdc6c7",
+            main: "#2aa198",
         },
     },
     oneDark: {
@@ -51,8 +51,8 @@ export const THEME = {
         label: "One Dark",
         colors: {
             bg: "#282c34",
-            text: "#abb2bf",
-            main: "#98c379",
+            text: "#c7cbd4",
+            main: "#61afef",
         },
     },
     githubDark: {
@@ -60,7 +60,7 @@ export const THEME = {
         label: "GitHub Dark",
         colors: {
             bg: "#0d1117",
-            text: "#c9d1d9",
+            text: "#e6edf3",
             main: "#58a6ff",
         },
     },
@@ -70,7 +70,7 @@ export const THEME = {
         colors: {
             bg: "#282828",
             text: "#ebdbb2",
-            main: "#fe8019",
+            main: "#fabd2f",
         },
     },
     tokyoNight: {
@@ -78,7 +78,7 @@ export const THEME = {
         label: "Tokyo Night",
         colors: {
             bg: "#1a1b26",
-            text: "#c0caf5",
+            text: "#b0b7d9",
             main: "#7aa2f7",
         },
     },
@@ -96,7 +96,7 @@ export const THEME = {
         label: "Material",
         colors: {
             bg: "#0f111a",
-            text: "#a6accd",
+            text: "#babed8",
             main: "#c792ea",
         },
     },

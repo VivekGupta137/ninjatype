@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Alert, Label, Modal, TextField } from "@heroui/react";
+import { Label, Modal, TextField } from "@heroui/react";
 import { TextArea } from "@heroui/react";
 import { MessageSquare } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
+import Notice from "@/components/ui/Notice";
 import { teacherApi } from "@/lib/teacher/api";
 import { TEACHER_LIMITS } from "@/lib/teacher/types";
 
@@ -31,7 +32,7 @@ export default function FeedbackModal({ linkIds, isOpen, onClose, onSent }: { li
                                 <TextArea rows={5} maxLength={TEACHER_LIMITS.feedbackMax} placeholder="Nice work this week. Keep your accuracy above 95%." />
                             </TextField>
                             <p className="tdb-note">{body.length} / {TEACHER_LIMITS.feedbackMax}</p>
-                            {error && <Alert status="danger" role="alert"><Alert.Indicator /><Alert.Content><Alert.Description>{error}</Alert.Description></Alert.Content></Alert>}
+                            {error && <Notice tone="danger" role="alert">{error}</Notice>}
                         </Modal.Body>
                         <Modal.Footer>
                             <KeyButton variant="ghost" isDisabled={busy} onPress={onClose}>Cancel</KeyButton>

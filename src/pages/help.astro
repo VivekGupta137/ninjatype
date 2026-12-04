@@ -3,10 +3,10 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer';
 import { FaqList, LinkAccordion } from '@/components/ui/Faq';
-import { Keyboard, GraduationCap, Ghost } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Keyboard, GraduationCap, Ghost } from 'lucide-react';
 import { RunningIcon } from '@/components/common/Navbar';
+import PageHeader from "@/components/ui/PageHeader";
 import KeyLink from '@/components/ui/KeyLink';
-import TextLink from '@/components/ui/TextLink';
 import { Chip } from '@heroui/react';
 import { getBlogPosts } from '@/lib/blog';
 import { mainPageFAQs, learnPageFAQs, multiplayerPageFAQs, onlinePageFAQs } from '@/constants/faq';
@@ -28,38 +28,22 @@ const schema = createSchemaGraph(getOrganizationSchema(), getWebsiteSchema(), ge
     <div id="body-container">
         <Header informationPage />
         <main id="main-content" class="help-page">
-            <div class="help-intro"><Chip size="sm" variant="soft"><Chip.Label>A little guidance</Chip.Label></Chip><h1>How can we help?</h1><p>Answers for your next practice session.</p></div>
+            <PageHeader title="How can we help?" lede="Answers for your next practice session."><Chip slot="eyebrow" size="sm" variant="soft"><Chip.Label>A little guidance</Chip.Label></Chip></PageHeader>
             <nav class="help-topics" aria-label="Help topics">{sections.map(section => <KeyLink variant="ghost" size="sm" href={`#${section.id}`}>{section.name}</KeyLink>)}</nav>
             <div class="help-sections">
                 {sections.map(section => <section id={section.id} aria-labelledby={`${section.id}-title`}>
-                    <div class="help-section-heading"><div><h2 id={`${section.id}-title`}><section.icon size={18} aria-hidden="true" />{section.name}<Chip size="sm" variant="soft"><Chip.Label>{section.faqs.length} questions</Chip.Label></Chip></h2><p>{section.description}</p></div><KeyLink variant="primary" size="sm" href={section.href} aria-label={`Open ${section.name}`}>Open app<span aria-hidden="true">↗</span></KeyLink></div>
+                    <div class="help-section-heading"><div><h2 id={`${section.id}-title`}><section.icon size={18} aria-hidden="true" />{section.name}<Chip size="sm" variant="soft"><Chip.Label>{section.faqs.length} questions</Chip.Label></Chip></h2><p>{section.description}</p></div><KeyLink variant="primary" size="sm" href={section.href} aria-label={`Open ${section.name}`}>Open app<ArrowUpRight size={14} aria-hidden="true" /></KeyLink></div>
                     <FaqList client:visible faqs={section.faqs} />
                     {section.guides.length > 0 && <div class="help-guides"><LinkAccordion client:visible title="Related guides" links={section.guides.map(guide => ({ href: guide.url, label: guide.title }))} /></div>}
                 </section>)}
             </div>
-            <p class="help-contact">Still need a hand? <KeyLink href="/contact/">Get in touch<span aria-hidden="true">→</span></KeyLink></p>
+            <p class="help-contact">Still need a hand? <KeyLink href="/contact/">Get in touch<ArrowRight size={14} aria-hidden="true" /></KeyLink></p>
         </main>
         <Footer />
     </div>
 </BaseLayout>
-<script>
-    function revealHelpTopic() {
-        const id = window.location.hash.slice(1);
-        if (!id) return;
-        const section = document.getElementById(id);
-        if (section?.closest('.help-sections')) {
-            const disclosure = section.querySelector('details');
-            if (disclosure) disclosure.open = true;
-        }
-    }
-    document.addEventListener('astro:page-load', revealHelpTopic);
-    window.addEventListener('hashchange', revealHelpTopic);
-</script>
 <style>
     .help-page { width: 100%; max-width: 960px; margin: 1rem auto 3rem; }
-    .help-intro { margin-bottom: 1.5rem; }
-    .help-eyebrow { color: var(--sub-text-color); font-size: .7rem; letter-spacing: .12em; }
-    h1 { color: var(--main-color); font-size: clamp(2rem, 5vw, 3rem); font-weight: 600; line-height: 1.2; margin: .5rem 0 .75rem; }
     p { color: var(--sub-text-color); font-size: .9rem; margin: 0; line-height: 1.7; }
     .help-topics { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 2rem; }
     .help-topics a { color: var(--text-color); background: var(--alt-bg-color); padding: .6rem .9rem; border: 1px solid var(--sub-alt-text-color); border-radius: .6rem; font-size: .8rem; }

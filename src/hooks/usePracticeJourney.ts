@@ -23,8 +23,9 @@ export function startPractice(settings?: PracticeSettings) {
     $kbTypingState.set(KBTYPINGSTATE.IDLE);
     $kbTypedText.set("");
     const { enabled, pro } = entitlementFor("strictModes", $account.get(), cachedPro());
-    const { customWords, customSeconds, ...preset } = {
-        customWords: undefined, customSeconds: undefined, ...settings,
+    // The passage set follows the page locale, so it isn't a config key.
+    const { customWords, customSeconds, passages: _passages, ...preset } = {
+        customWords: undefined, customSeconds: undefined, passages: undefined, ...settings,
     };
     $config.set({ ...$config.get(), ...preset,
         ...(enabled && pro && settings?.mode === "time" ? { customSeconds: customSeconds ?? "" } : {}),

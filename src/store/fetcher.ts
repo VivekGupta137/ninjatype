@@ -25,4 +25,8 @@ export type FetchWordListType = {
 export type QuoteType = {
     quote: string;
     author: string;
+    /** Book passages only. */
+    book?: string;
+    year?: number;
+    source?: string;
 };

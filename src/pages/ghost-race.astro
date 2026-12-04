@@ -69,14 +69,3 @@ const schemaMarkup = createSchemaGraph(
         <Footer />
     </div>
 </BaseLayout>
-
-<script>
-    const revealShadowHelp = () => {
-        if (window.location.hash === '#shadow-how-to') {
-            const help = document.querySelector<HTMLDetailsElement>('#shadow-how-to');
-            if (help) help.open = true;
-        }
-    };
-    document.addEventListener('astro:page-load', revealShadowHelp);
-    window.addEventListener('hashchange', revealShadowHelp);
-</script>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Card, Input, Label, Modal, TextField, useOverlayState } from "@heroui/react";
 import { GraduationCap, ShieldCheck } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
+import Notice from "@/components/ui/Notice";
 import { studentApi } from "@/lib/teacher/api";
 import { cleanJoinCode } from "@/lib/teacher/studentShare";
 import { TEACHER_LIMITS } from "@/lib/teacher/types";
@@ -46,7 +47,7 @@ export default function JoinTeacher({ initialCode = "", replacing = false, onDon
                 </TextField>
                 <KeyButton type="submit" variant="primary" isDisabled={busy || !code}>{busy && !consent.isOpen ? "Checking…" : "Find teacher"}</KeyButton>
             </form>
-            {error && <p className="cls-error" role="alert">{error}</p>}
+            {error && <Notice tone="danger" role="alert">{error}</Notice>}
             {preview && (
                 <Card className="cls-preview">
                     <Card.Content>
@@ -69,7 +70,7 @@ export default function JoinTeacher({ initialCode = "", replacing = false, onDon
                                 <Modal.Heading>Join {preview?.displayName}'s classroom?</Modal.Heading>
                             </Modal.Header>
                             <Modal.Body className="cls-consent">
-                                {replacing && <p className="cls-warn" role="note">This replaces your current teacher. They stop receiving new sessions.</p>}
+                                {replacing && <Notice tone="warning" role="status">This replaces your current teacher. They stop receiving new sessions.</Notice>}
                                 <h3>Your teacher will see</h3>
                                 <ul>{SHARED.map(s => <li key={s}>{s}</li>)}</ul>
                                 <h3>Your teacher will not see</h3>

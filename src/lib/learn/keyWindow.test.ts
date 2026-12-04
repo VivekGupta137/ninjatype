@@ -16,7 +16,7 @@ describe("windowedKeyMetrics", () => {
     test("Pro keeps the saved totals untouched", () => {
         expect(windowedKeyMetrics({ saved, attempts, finger: "pointer", level: 1, tier: "pro", now: NOW })).toEqual({ metrics: saved, lockedCount: 0, legacyHidden: false });
     });
-    test("free accounts count only drills from the last 4 weeks of this level", () => {
+    test("free accounts count only drills from the last 2 weeks of this level", () => {
         const r = windowedKeyMetrics({ saved, attempts, finger: "pointer", level: 1, tier: "free", now: NOW });
         expect(r.metrics).toEqual({ f: m(5, 1) });
         expect(r.lockedCount).toBe(1);

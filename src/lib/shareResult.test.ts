@@ -230,3 +230,14 @@ test('XOR links reject malformed envelopes and still validate every decoded fiel
         encodeXorUnchecked('[n:Ninja][s:87][dk:__proto__]'), encodeXorUnchecked('[n:Ninja][s:87][th:zz]'),
     ]) expect(decodeShareResult(value)).toBeNull();
 });
+
+test('book passage results round trip and share with the passage set as detail', () => {
+    const session = { timestamp: Date.now(), wpm: 70, accuracy: 97, cpm: 350, errors: 2, duration: 55, mode: 'passages', source: 'passages-en',
+        practiceSettings: { mode: 'passages' as const, passages: 'passages-en' as const } };
+    const snapshot = practiceShareSnapshot(session);
+    expect(snapshot.challenge).toBe('passages');
+    expect(snapshot.detail).toBe('Classic books');
+    const value = { ...result, challenge: 'passages' as const };
+    expect(decodeShareResult(encodeShareResult(value))?.challenge).toBe('passages');
+    expect(CHALLENGES.passages.href).toBe('/');
+});
