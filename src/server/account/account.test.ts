@@ -13,7 +13,7 @@ const env: Env = {
     BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-123",
     BETTER_AUTH_URL: "http://localhost:4321",
     ALLOWED_ORIGINS: "http://localhost:4321",
-    PRO_GRANT_EMAILS: "sync@example.com",
+    PRO_GRANT_EMAILS: "sync@example.com,window-pro@example.com,learn-window-pro@example.com,learn-merge-pro@example.com",
     DODO_PAYMENTS_WEBHOOK_KEY: "whsec_" + btoa("dodo-test-signing-key"),
 };
 let client: Client;
@@ -65,7 +65,10 @@ describe("database load", () => {
         const cookie = (up.headers.getSetCookie?.() ?? []).map(c => c.split(";")[0]).join("; ");
         const rec = recording(client);
         const me = await handle(new Request("http://localhost:4321/api/me", { headers: { cookie, origin: "http://localhost:4321" } }), env, createAuth(env, rec.client), rec.client);
-        expect(((await me.json()) as { user: { email: string } }).user.email).toBe(email);
+        const body = (await me.json()) as { user: { email: string; emailVerified: boolean } };
+        expect(body.user.email).toBe(email);
+        // No email sender in this environment, so verification is off and nobody is locked out of gated features.
+        expect(body.user.emailVerified).toBe(true);
         expect(rec.sql.some(q => /sqlite_master|sqlite_schema|pragma_table_info|PRAGMA table_info/i.test(q))).toBe(false);
     });
 });
@@ -165,10 +168,52 @@ async function signUpCookie(email: string) {
     return { as, cookie, me: async () => (await as("/api/me")).json() as Promise<any> };
 }
 
-test("free users cannot sync (402)", async () => {
+test("free verified users can sync; unverified users are refused (403) on both endpoints", async () => {
     const u = await signUpCookie("free@example.com");
     expect(await u.me()).toMatchObject({ pro: false, source: null });
-    expect((await u.as("/api/sync?since=0")).status).toBe(402);
+    expect((await u.as("/api/sync?since=0")).status).toBe(200);
+    expect((await u.as("/api/learn-sync")).status).toBe(200);
+    await client.execute({ sql: `update user set emailVerified = 0 where email = ?`, args: ["free@example.com"] });
+    const strict = { ...env, RESEND_API_KEY: "re_test" };
+    const asStrict = (path: string) => handle(new Request(`http://localhost:4321${path}`, { headers: { cookie: u.cookie, origin: "http://localhost:4321" } }), strict, auth, client);
+    for (const path of ["/api/sync?since=0", "/api/learn-sync"]) {
+        const res = await asStrict(path);
+        expect(res.status).toBe(403);
+        expect(await res.json()).toEqual({ error: "verify_required" });
+    }
+});
+
+const DAY = 86_400_000;
+const syncSession = (id: string, timestamp: number) => ({ id, timestamp, wpm: 60, cpm: 300, accuracy: 98, errors: 1, duration: 30, mode: "time" });
+
+test("history sync window: free downloads 28 days, Pro downloads all, uploads keep old rows", async () => {
+    const free = await signUpCookie("window-free@example.com");
+    const pro = await signUpCookie("window-pro@example.com");
+    const now = Date.now();
+    const body = JSON.stringify({ sessions: [syncSession("new", now - DAY), syncSession("edge", now - 27 * DAY), syncSession("old", now - 40 * DAY)], days: ["2020-01-01"], clearedSeen: 0 });
+    for (const u of [free, pro]) expect(await (await u.as("/api/sync", { method: "POST", body })).json()).toMatchObject({ accepted: 3 });
+    const ids = async (u: typeof free, since = 0) => ((await (await u.as(`/api/sync?since=${since}`)).json() as any).sessions as any[]).map(s => s.id).sort();
+    expect(await ids(free)).toEqual(["edge", "new"]);
+    expect(await ids(pro)).toEqual(["edge", "new", "old"]);
+    expect((await (await free.as("/api/sync?since=0")).json() as any).days).toEqual(["2020-01-01"]);
+    // A free device that only holds recent rows pushes again: stored old rows are kept, and Pro-visible data is unchanged.
+    await free.as("/api/sync", { method: "POST", body: JSON.stringify({ sessions: [syncSession("newer", now)], days: [], clearedSeen: 0 }) });
+    const rows = await client.execute({ sql: `select id from synced_session where user_id = ? order by id`, args: [(await free.me()).user.id] });
+    expect(rows.rows.map(r => String(r.id))).toEqual(["edge", "new", "newer", "old"]);
+});
+
+test("history sync caps stored sessions per user and drops the oldest", async () => {
+    const { MAX_SYNCED_SESSIONS_FREE } = await import("./sync");
+    const free = await signUpCookie("cap-free@example.com");
+    const userId = (await free.me()).user.id;
+    const now = Date.now();
+    const stmts = Array.from({ length: MAX_SYNCED_SESSIONS_FREE }, (_, i) => ({ sql: `insert into synced_session (user_id, id, ts, data, server_at) values (?, ?, ?, ?, ?)`, args: [userId, `s${i}`, now - (i + 1) * 1000, "{}", i] }));
+    await client.batch(stmts, "write");
+    await free.as("/api/sync", { method: "POST", body: JSON.stringify({ sessions: [syncSession("fresh", now)], days: [], clearedSeen: 0 }) });
+    const count = await client.execute({ sql: `select count(*) n, sum(id = 'fresh') f, sum(id = ?) o from synced_session where user_id = ?`, args: [`s${MAX_SYNCED_SESSIONS_FREE - 1}`, userId] });
+    expect(Number(count.rows[0].n)).toBe(MAX_SYNCED_SESSIONS_FREE);
+    expect(Number(count.rows[0].f)).toBe(1);
+    expect(Number(count.rows[0].o)).toBe(0);
 });
 
 test("PRO_GRANT_EMAILS grants Pro without a subscription row", async () => {
@@ -224,11 +269,27 @@ test("confirm applies a subscription pulled from Dodo, only for its own user", a
     } finally { globalThis.fetch = realFetch; }
 });
 
-test("lesson sync: Pro only, merges best-of per level and never double counts key stats", async () => {
+test("lesson sync: free downloads 28 days of attempts but all progress, Pro downloads all, nothing is deleted", async () => {
+    const free = await signUpCookie("learn-window@example.com");
+    const pro = await signUpCookie("learn-window-pro@example.com");
+    const now = Date.now();
+    const attempt = (id: string, at: number) => ({ id, finger: "pointer", level: 1, mode: "words", wpm: 20, accuracy: 97, stars: 10, at });
+    const level = { bestWPM: 20, bestAccuracy: 98, stars: 10, completed: true };
+    const doc = { progress: { pointer: { bestWPM: 20, bestAccuracy: 98, levels: [level, level, level] } }, attempts: [attempt("recent", now - DAY), attempt("stale", now - 60 * DAY)] };
+    for (const u of [free, pro]) {
+        const posted = await (await u.as("/api/learn-sync", { method: "POST", body: JSON.stringify(doc) })).json() as any;
+        expect(posted.doc.attempts.map((a: any) => a.id).sort()).toEqual(u === free ? ["recent"] : ["recent", "stale"]);
+        const got = await (await u.as("/api/learn-sync")).json() as any;
+        expect(got.doc.progress.pointer.levels[0].stars).toBe(10);
+        expect(got.doc.attempts).toHaveLength(u === free ? 1 : 2);
+    }
+    const stored = await client.execute({ sql: `select data from synced_learn where user_id = ?`, args: [(await free.me()).user.id] });
+    expect(JSON.parse(String(stored.rows[0].data)).attempts).toHaveLength(2);
+});
+
+test("lesson sync: merges best-of per level and never double counts key stats", async () => {
     expect((await call("/api/learn-sync")).status).toBe(401);
-    const free = await signUpCookie("learn-free@example.com");
-    expect((await free.as("/api/learn-sync")).status).toBe(402);
-    const pro = await signUpCookie("sync@example.com");
+    const pro = await signUpCookie("learn-merge-pro@example.com");
     const post = (body: unknown) => pro.as("/api/learn-sync", { method: "POST", body: JSON.stringify(body) });
     const level = (stars: number, acc: number, completed: boolean, attempts = 20) => ({ bestWPM: stars * 2, bestAccuracy: acc, stars, completed, keyStats: { f: { attempts, errors: 1, latencySamples: attempts - 1, totalLatencyMs: 4000 } } });
     const levels = (first: ReturnType<typeof level>) => [first, level(0, 0, false, 0), level(0, 0, false, 0)];
@@ -491,7 +552,7 @@ test("/api/auth-config is served by the handler, not Better Auth", async () => {
     for (const path of ["/api/auth-config", "/api/auth-config/"]) {
         const res = await handle(new Request(`http://localhost:4321${path}`), withKeys, createAuth(withKeys, client), client);
         expect(res.status).toBe(200);
-        expect(await res.json()).toEqual({ signupCaptchaSiteKey: "1x00000000000000000000AA", emailVerification: false });
+        expect(await res.json()).toEqual({ signupCaptchaSiteKey: "1x00000000000000000000AA", emailVerification: false, gates: { material: true, learn: true } });
     }
 });
 
@@ -506,7 +567,7 @@ describe("email verification and password reset (Resend configured)", () => {
     beforeAll(() => { mailAuth = createAuth(mailEnv, client, { sendEmail: async m => { sent.push(m); } }); });
 
     test("auth-config reports email verification", async () => {
-        expect(await (await req("/api/auth-config")).json()).toEqual({ signupCaptchaSiteKey: null, emailVerification: true });
+        expect(await (await req("/api/auth-config")).json()).toEqual({ signupCaptchaSiteKey: null, emailVerification: true, gates: { material: true, learn: true } });
     });
 
     test("sign-up sends a confirmation link and gives no session until it is opened", async () => {

@@ -7,9 +7,10 @@ export function safeNext(raw: string | null | undefined): string | null {
     return value;
 }
 
-const LABELS: Record<string, string> = { "/pro/": "Pro", "/history/": "your history", "/training/": "your training", "/settings/": "settings" };
+const LABELS: Record<string, string> = { "/multiplayer-typing-race/": "your race", "/my-material/": "your material", "/pro/": "Pro", "/history/": "your history", "/training/": "your training", "/settings/": "settings" };
 
 /** Short name for the page you came from, for the "Continue to …" button. */
 export function nextLabel(path: string): string {
-    return LABELS[path.split("?")[0]] ?? "where you were";
+    const page = path.split("?")[0];
+    return LABELS[page] ?? (/^\/learn\/fingers\//.test(page) ? "your lesson" : "where you were");
 }

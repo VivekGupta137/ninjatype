@@ -79,12 +79,12 @@ export const mainPageFAQs: FAQItem[] = [
 export const multiplayerPageFAQs: FAQItem[] = [
     {
         question: 'Is NinjaType a TypeRacer alternative?',
-        answer: 'NinjaType is an independent typing race app with free room-based multiplayer, nicknames, Words and Time modes, shared passages, and rematches. It is not affiliated with TypeRacer. Choose it when you want to create a room, invite friends, or join an available public race without an account.',
+        answer: 'NinjaType is an independent typing race app with free room-based multiplayer, nicknames, Words and Time modes, shared passages, and rematches. It is not affiliated with TypeRacer. Choose it when you want to create a room, invite friends, or join an available public race. Quick race is open without an account; racing rooms simply use a free account with a verified email.',
         guideHref: '/blog/typeracer-alternative/',
     },
     {
         question: 'Can I play a typing race with friends for free?',
-        answer: 'Yes. Choose a nickname and create a typing race room. You’ll enter its lobby automatically, where you can share the invitation link with your friends. NinjaType multiplayer is free and does not require an account. You can also choose a public room to race other players.',
+        answer: 'Yes. Choose a nickname and create a typing race room. You’ll enter its lobby automatically, where you can share the invitation link with your friends. NinjaType multiplayer is free. Quick race is open without an account; creating or joining a room uses a free account with a verified email, and friends who open your invitation link are guided right back to the room after signing up. You can also choose a public room to race other players.',
     },
     {
         question: 'How does the multiplayer typing test work?',
@@ -165,4 +165,27 @@ export const learnPageFAQs: FAQItem[] = [
         "question": "How do I track lesson progress?",
         "answer": "Lesson cards show your current level, completed levels, and stars toward the 10-star target. Stars start at zero when a new level unlocks; completed levels stay saved. Each level needs 10 stars and at least 95% accuracy in one session. Progress is stored in this browser, and Settings lets you manage your training data."
     }
+];
+
+export const myMaterialFAQs: FAQItem[] = [
+    {
+        question: "Can I practise typing with my own text?",
+        answer: "Yes. Paste any text, such as lecture notes, a legal clause, a code snippet or vocabulary, and NinjaType turns it into a typing exercise. You can type the whole text or work through it in sections, with WPM and accuracy tracked as you go.",
+    },
+    {
+        question: "Is my text private?",
+        answer: "Yes. Your material is saved in this browser only. It is not uploaded to NinjaType servers, so it does not sync between devices.",
+    },
+    {
+        question: "Do I need an account to type my own text?",
+        answer: "Yes. Saving and practising your own text uses a free account with a verified email. This page, its examples, and the rest of NinjaType's typing tests, Level 1 lessons, and Quick race remain open without an account.",
+    },
+    {
+        question: "How long can my text be?",
+        answer: "Long texts are split into sections you can practise one at a time, and NinjaType remembers which section to resume. Very large texts are rejected with a message telling you how much to remove.",
+    },
+    {
+        question: "Can I use it to practise code, formulas or another language?",
+        answer: "Yes. Any characters you can type on your keyboard work, including punctuation, numbers, accented letters and code symbols. You can also choose whether capital letters are required.",
+    },
 ];

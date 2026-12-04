@@ -11,6 +11,7 @@ import { studentLinkFor, teacherMe } from "./teacher";
 import { applyTeacherSubscriptionEvent } from "./teacherBilling";
 import { createAuth, isAllowedOrigin, signupCaptchaSiteKey, type AuthDeps } from "./auth";
 import { emailConfigured } from "./email";
+import { hasSessionCookie, isVerified, toSessionUser, gateOn } from "./session";
 import type { Env } from "./env";
 
 const json = (body: unknown, status = 200, headers: HeadersInit = {}) =>
@@ -25,9 +26,7 @@ function missingAdvertiserMigration(error: unknown): string | undefined {
     return table === "ad_order" ? "0005" : table === "advertiser_access" ? "0006" : undefined;
 }
 
-/** Better Auth session cookie (`better-auth.session_token`, `__Secure-` prefixed over HTTPS). */
-const SESSION_COOKIE = /(?:^|;\s*)(?:__Secure-)?better-auth\.session_token=/;
-export const hasSessionCookie = (request: Request) => SESSION_COOKIE.test(request.headers.get("cookie") ?? "");
+export { hasSessionCookie };
 
 /** Signed-out requests (most traffic: every page view calls /api/me) never touch the database. */
 const sessionFor = (auth: ReturnType<typeof createAuth>, request: Request) =>
@@ -132,11 +131,11 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
         if (!session) return json({ error: "Sign in first" }, 401);
         return handleTeacherApi({ request, pathname, client, env, user: session.user, json });
     }
-    if (pathname === "/api/auth-config" && request.method === "GET") return json({ signupCaptchaSiteKey: signupCaptchaSiteKey(env), emailVerification: emailConfigured(env) });
+    if (pathname === "/api/auth-config" && request.method === "GET") return json({ signupCaptchaSiteKey: signupCaptchaSiteKey(env), emailVerification: emailConfigured(env), gates: { material: gateOn(env.MATERIAL_REQUIRE_ACCOUNT), learn: gateOn(env.LEARN_REQUIRE_ACCOUNT) } });
     if (pathname === "/api/me" && request.method === "GET") {
         const session = await sessionFor(auth, request);
         if (!session) return json({ user: null, pro: false });
-        const { id, name, email } = session.user;
+        const user = toSessionUser(env, session.user);
         // Entitlement is server-side only: subscription rows, or PRO_GRANT_EMAILS.
         const ent = client ? await getEntitlement(client, env, session.user) : { pro: false, proUntil: null, source: null };
         let advertiser = null;
@@ -150,19 +149,21 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
         }
         const teacher = client ? await teacherMe(client, env, session.user) : null;
         const teacherLink = client ? await studentLinkFor(client, session.user.id, env) : null;
-        return json({ user: { id, name, email }, ...ent, advertiser, teacher, teacherLink });
+        return json({ user, ...ent, advertiser, teacher, teacherLink });
     }
     if (pathname === "/api/learn-sync" && client) {
         const session = await sessionFor(auth, request);
         if (!session) return json({ error: "Sign in to sync" }, 401);
-        if (!(await getEntitlement(client, env, session.user)).pro) return json({ error: "pro_required" }, 402);
-        return handleLearnSync(request, client, session.user.id);
+        if (!isVerified(env, session.user)) return json({ error: "verify_required" }, 403);
+        const { pro } = await getEntitlement(client, env, session.user);
+        return handleLearnSync(request, client, session.user.id, { pro });
     }
     if (pathname === "/api/sync" && client) {
         const session = await sessionFor(auth, request);
         if (!session) return json({ error: "Sign in to sync" }, 401);
-        if (!(await getEntitlement(client, env, session.user)).pro) return json({ error: "pro_required" }, 402);
-        return handleSync(request, client, session.user.id);
+        if (!isVerified(env, session.user)) return json({ error: "verify_required" }, 403);
+        const { pro } = await getEntitlement(client, env, session.user);
+        return handleSync(request, client, session.user.id, { pro });
     }
     return json({ error: "Not found" }, 404);
 }

@@ -52,9 +52,12 @@ test('host controls transfer to a connected racer when the host disconnects', ()
     expect(e.state.dictionary).toBe('5k');
 });
 test('auto-start waits for every connected racer and ignores spectators', () => {
-    const e = new RoomEngine(RoomEngine.create(entry.name, 30, 100_000, 'auto-epoch', 10, { autoStart: true }), () => 'one two');
+    // Racers join ready, so fill the lobby first and switch auto-start on once one racer is not ready.
+    const e = new RoomEngine(RoomEngine.create(entry.name, 30, 100_000, 'auto-epoch', 10), () => 'one two');
     const a = e.join(entry, 100_000), b = e.join({ ...entry, nickname: 'B' }, 100_000), c = e.join({ ...entry, nickname: 'C' }, 100_000);
     e.join({ ...entry, nickname: 'Viewer', spectator: true }, 100_000);
+    e.command(c, { type: 'ready', value: false }, 100_000);
+    e.state.autoStart = true;
     e.command(a, { type: 'ready', value: true }, 100_001);
     e.command(b, { type: 'ready', value: true }, 100_001);
     expect(e.state.phase).toBe('lobby');

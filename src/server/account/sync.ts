@@ -1,9 +1,16 @@
 import type { Client, InValue } from "@libsql/client";
+import { FREE_HISTORY_DAYS } from "../../lib/learn/historyWindow";
 
 /** History sync: sessions are append-only by id, practice days are a set, "clear" bumps `cleared_at`. */
 export const PAGE = 500;
 export const MAX_BATCH = 200;
 const MAX_SESSION_BYTES = 20_000;
+/** Stored sessions per user; the oldest beyond the cap are dropped after a push. Free matches the local cap. */
+export const MAX_SYNCED_SESSIONS_FREE = 1000;
+export const MAX_SYNCED_SESSIONS_PRO = 10_000;
+const DAY_MS = 86_400_000;
+
+export interface SyncAccess { pro: boolean; now?: number }
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 const json = (body: unknown, status = 200) =>
@@ -28,9 +35,11 @@ async function clearedAt(client: Client, userId: string): Promise<number> {
     return Number(r.rows[0]?.cleared_at ?? 0);
 }
 
-async function pull(client: Client, userId: string, since: number): Promise<Response> {
+/** Download window: free accounts get the last 28 days of sessions, Pro gets everything. Hidden rows stay stored. Practice days are streak data and are never windowed. */
+async function pull(client: Client, userId: string, since: number, access: SyncAccess): Promise<Response> {
+    const cutoff = access.pro ? 0 : (access.now ?? Date.now()) - FREE_HISTORY_DAYS * DAY_MS;
     const [sessions, days, cleared] = await Promise.all([
-        client.execute({ sql: `select data, server_at from synced_session where user_id = ? and server_at > ? order by server_at asc limit ?`, args: [userId, since, PAGE + 1] }),
+        client.execute({ sql: `select data, server_at from synced_session where user_id = ? and server_at > ? and ts >= ? order by server_at asc limit ?`, args: [userId, since, cutoff, PAGE + 1] }),
         client.execute({ sql: `select day, server_at from synced_day where user_id = ? and server_at > ? order by server_at asc limit ?`, args: [userId, since, PAGE + 1] }),
         clearedAt(client, userId),
     ]);
@@ -44,7 +53,7 @@ async function pull(client: Client, userId: string, since: number): Promise<Resp
     });
 }
 
-async function push(request: Request, client: Client, userId: string): Promise<Response> {
+async function push(request: Request, client: Client, userId: string, access: SyncAccess): Promise<Response> {
     const body = (await request.json().catch(() => null)) as { sessions?: unknown; days?: unknown; clearedSeen?: unknown } | null;
     if (!body || !Array.isArray(body.sessions ?? []) || !Array.isArray(body.days ?? [])) return json({ error: "Invalid body" }, 400);
     const rawSessions = (body.sessions ?? []) as unknown[], rawDays = (body.days ?? []) as unknown[];
@@ -61,6 +70,8 @@ async function push(request: Request, client: Client, userId: string): Promise<R
         ...sessions.map((s, i) => ({ sql: `insert or ignore into synced_session (user_id, id, ts, data, server_at) values (?, ?, ?, ?, ?)`, args: [userId, s.id, s.timestamp, JSON.stringify(s), base + i] })),
         ...days.map((d, i) => ({ sql: `insert or ignore into synced_day (user_id, day, server_at) values (?, ?, ?)`, args: [userId, d, base + sessions.length + i] })),
     ];
+    const cap = access.pro ? MAX_SYNCED_SESSIONS_PRO : MAX_SYNCED_SESSIONS_FREE;
+    if (sessions.length) stmts.push({ sql: `delete from synced_session where user_id = ? and id in (select id from synced_session where user_id = ? order by ts desc, id desc limit -1 offset ?)`, args: [userId, userId, cap] });
     if (stmts.length) await client.batch(stmts, "write");
     return json({ accepted: sessions.length, days: days.length, rejected: rawSessions.length - sessions.length });
 }
@@ -75,9 +86,9 @@ async function clear(client: Client, userId: string): Promise<Response> {
     return json({ clearedAt: at });
 }
 
-export async function handleSync(request: Request, client: Client, userId: string): Promise<Response> {
-    if (request.method === "GET") return pull(client, userId, Number(new URL(request.url).searchParams.get("since")) || 0);
-    if (request.method === "POST") return push(request, client, userId);
+export async function handleSync(request: Request, client: Client, userId: string, access: SyncAccess = { pro: true }): Promise<Response> {
+    if (request.method === "GET") return pull(client, userId, Number(new URL(request.url).searchParams.get("since")) || 0, access);
+    if (request.method === "POST") return push(request, client, userId, access);
     if (request.method === "DELETE") return clear(client, userId);
     return json({ error: "Method not allowed" }, 405);
 }

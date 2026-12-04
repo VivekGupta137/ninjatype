@@ -56,7 +56,7 @@ import NavProfile from "./NavProfile";
 import { $account } from "@/store/account";
 
 describe("signed-in profile in the top row", () => {
-    const user = { id: "u1", name: "Vivek", email: "v@example.com" };
+    const user = { id: "u1", name: "Vivek", email: "v@example.com", emailVerified: true };
     test("shows nothing until the account is signed in, so the Sign in link stays for everyone else", () => {
         for (const state of [{ status: "loading" }, { status: "out" }, { status: "error", message: "x" }] as const) {
             $account.set(state);

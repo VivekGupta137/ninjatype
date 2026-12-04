@@ -25,14 +25,13 @@ export default function MaterialLibrary({ materials, active, onContinue, onAdd, 
         <section className="mm-view" aria-labelledby="mm-heading">
             <header className="mm-head">
                 <div>
-                    <h1 id="mm-heading" className="mm-title">My material</h1>
-                    <p className="mm-sub">Practise typing your own text, such as clinical notes or legal clauses. It stays in this browser only and is never uploaded.</p>
+                    <h2 id="mm-heading" className="mm-title">Your material</h2>
+                    <p className="mm-sub">Stored in this browser only. Never uploaded.</p>
                 </div>
                 <div className="mm-add">
                     <KeyButton variant="primary" onPress={onAdd} isDisabled={full}>
                         <Plus size={16} aria-hidden="true" />Add material
                     </KeyButton>
-                    <p className="mm-disclaimer">Stored in this browser only. Never uploaded.</p>
                 </div>
             </header>
             {last && lastRun && (

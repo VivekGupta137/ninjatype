@@ -5,6 +5,8 @@ import { ArrowRight, Check, ChevronDown, Eye, EyeOff, LogOut, Shuffle, Trash2 } 
 import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
 import { $account, refreshAccount } from "@/store/account";
+import { $history } from "@/store/history";
+import { FREE_HISTORY_DAYS } from "@/lib/learn/historyWindow";
 import HistorySyncControl from "./HistorySyncControl";
 import AdvertiserOrders from "./AdvertiserOrders";
 import { PRO_INCLUDES } from "./proContent";
@@ -17,6 +19,7 @@ import { useAuthConfig, useCaptcha } from "./SignupCaptcha";
 import { CheckInbox, ForgotPassword, ResetPasswordForm } from "./EmailFlows";
 import { deleteAccount, EmailNotVerifiedError, MIN_PASSWORD, signIn, signOut, signUp, validateCredentials, verifiedCallback } from "@/lib/accountApi";
 import { nextLabel, safeNext } from "@/lib/accountNext";
+import { peekGate, trackGate } from "@/lib/accountGateEvents";
 import "@/styles/ui.css";
 import "@/styles/account.css";
 import "@/styles/share.css";
@@ -47,6 +50,7 @@ function useParams() {
         const resetLink = q.get("mode") === "reset";
         const verified = q.get("verified") === "1";
         setParams({ next: safeNext(q.get("next")), mode: q.get("mode") === "signup" ? "signUp" : "signIn", resetToken: resetLink ? q.get("token") : null, verified, linkError: q.get("error"), resetLink });
+        if (verified) { const gate = peekGate(); if (gate) trackGate("account_gate_verified", gate); }
         if (resetLink || verified) {
             for (const k of ["mode", "token", "verified", "error"]) q.delete(k);
             const rest = q.toString();
@@ -206,6 +210,18 @@ function WhyAccount() {
     );
 }
 
+/** Read after mount: history lives in localStorage, so the server render has no count. */
+function BackupNote({ pro }: { pro: boolean }) {
+    const [count, setCount] = useState<number | null>(null);
+    useEffect(() => { setCount($history.get().sessions.length); }, []);
+    return (
+        <p className="acct-note">
+            Backed up: {count === null ? "your" : count} practice {count === 1 ? "session" : "sessions"} and your learn progress.{" "}
+            {pro ? "Pro unlocks your full history." : `Free accounts show the last ${FREE_HISTORY_DAYS / 7} weeks; Pro unlocks your full history.`}
+        </p>
+    );
+}
+
 function Signed({ id, name, email, pro, advertiser, next }: { id: string; name: string; email: string; pro: boolean; advertiser: boolean; next: string | null }) {
     const [confirming, setConfirming] = useState(false);
     const [password, setPassword] = useState("");
@@ -267,7 +283,8 @@ function Signed({ id, name, email, pro, advertiser, next }: { id: string; name: 
                 </Card>
                 <Card className="acct-card">
                     <h2>History sync</h2>
-                    <p className="acct-note">{pro ? "Keep results, streaks, key stats and lesson progress in step across your devices." : "Pro members can sync practice history and lesson progress across devices."}</p>
+                    <p className="acct-note">Keep results, streaks, key stats and lesson progress backed up and in step across your devices.</p>
+                    <BackupNote pro={pro} />
                     <div className="acct-actions"><HistorySyncControl /></div>
                 </Card>
             </div>

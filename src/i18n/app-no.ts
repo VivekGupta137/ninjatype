@@ -666,4 +666,27 @@ export default {
     "Everyone is ready. The 10-second countdown will begin automatically.": "Alle er klare. Nedtellingen på 10 sekunder starter automatisk.",
     "Everyone is ready. Waiting for the host to start the countdown.": "Alle er klare. Venter på at verten starter nedtellingen.",
 
+
+    // Account gate (free-account-gating)
+    "Free account": "Gratis konto",
+    "Create a free account": "Opprett en gratis konto",
+    "Sign in": "Logg inn",
+    "Please verify your email": "Vennligst bekreft e-posten din",
+    "We couldn't load your account right now. Please try again in a moment.": "Vi kunne ikke laste inn kontoen din akkurat nå. Prøv gjerne igjen om et øyeblikk.",
+    "INVITE FRIENDS · FREE ACCOUNT": "INVITER VENNER · GRATIS KONTO",
+    "Please create a free account and verify your email to create or join racing rooms. Quick race is always open without an account.": "Opprett gjerne en gratis konto og bekreft e-posten din for å lage eller bli med i løpsrom. Hurtigløp er alltid åpent uten konto.",
+    "Create private rooms and share an invite link": "Lag private rom og del en invitasjonslenke",
+    "Join open public races and rematch anytime": "Bli med i offentlige løp og ta omkamp når som helst",
+    "Quick email check keeps every room fair and spam-free": "En rask e-postsjekk holder alle rom rettferdige og uten spam",
+    "Free forever · takes just a moment to set up.": "Gratis for alltid · tar bare et øyeblikk å sette opp.",
+    "Unlock Level 2": "Lås opp nivå 2",
+    "Unlock Level 3": "Lås opp nivå 3",
+    "Please sign in with a free account to continue to this level and keep your progress synced across sessions.": "Logg gjerne inn med en gratis konto for å fortsette til dette nivået og synkronisere fremgangen din.",
+    "Free forever · Level 1 is always open to practise anytime.": "Gratis for alltid · Nivå 1 er alltid åpent for øving.",
+    "Level 1 is open to everyone — sign up for a free account anytime to unlock the remaining levels and sync your progress.": "Nivå 1 er åpent for alle — opprett en gratis konto når som helst for å låse opp resten av nivåene og synkronisere fremgangen din.",
+    "Practise level 1": "Øv på nivå 1",
+    "Great job on Level 1!": "Flott jobbet på nivå 1!",
+    "You've mastered Level 1. Create a free account whenever you're ready to unlock Level 2 and save your progress.": "Du har mestret nivå 1. Opprett gjerne en gratis konto når du er klar til å låse opp nivå 2 og lagre fremgangen din.",
+    "Earlier key results are safely saved.": "Tidligere tasteresultater er trygt lagret.",
+    "Unlock with Pro": "Lås opp med Pro",
 } as const;

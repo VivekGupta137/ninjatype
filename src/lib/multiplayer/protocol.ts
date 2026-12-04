@@ -17,7 +17,7 @@ export function roomPlayerLimit(value: unknown): number {
     const parsed = typeof value === 'string' && /^\d+$/.test(value.trim()) ? Number(value.trim()) : value;
     return typeof parsed === 'number' && Number.isSafeInteger(parsed) && parsed >= 2 ? parsed : DEFAULT_MAX_PLAYERS;
 }
-export interface MultiplayerConfig { enabled: boolean; siteKey: string; maxPlayers: number; liveProgress?: boolean; progressIntervalMs?: number }
+export interface MultiplayerConfig { enabled: boolean; siteKey: string; maxPlayers: number; liveProgress?: boolean; progressIntervalMs?: number; requiresAccount?: boolean }
 export const WORD_COUNTS = [15, 30, 50] as const;
 export const RACE_DURATIONS = TEST_DURATIONS.map(option => option.seconds);
 export const DICTIONARIES = [

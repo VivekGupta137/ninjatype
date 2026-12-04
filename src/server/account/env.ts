@@ -13,6 +13,12 @@ export interface Env {
     RESEND_API_KEY?: string;
     /** Sender for account emails, on a Resend-verified domain. Defaults to "NinjaType <account@ninjatype.com>". */
     EMAIL_FROM?: string;
+    /** Per-surface account gates ("false" turns one off without a deploy; default on). Multiplayer is read by the Pages function. */
+    MULTIPLAYER_REQUIRE_ACCOUNT?: string;
+    MATERIAL_REQUIRE_ACCOUNT?: string;
+    LEARN_REQUIRE_ACCOUNT?: string;
+    /** Shared HMAC secret for the signed `X-Ninja-User` header sent to the multiplayer worker. */
+    ACCOUNT_LINK_SECRET?: string;
     /** Dodo Payments API key; checkout and the portal are disabled without it. */
     DODO_PAYMENTS_API_KEY?: string;
     /** Dodo Payments webhook signing secret (`whsec_...`); the billing webhook is disabled without it. */

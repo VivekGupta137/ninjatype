@@ -2,7 +2,8 @@
 export const MIN_PASSWORD = 10;
 export const MAX_PASSWORD = 128;
 
-export interface AccountUser { id: string; name: string; email: string }
+/** `emailVerified` is true when the address is confirmed, or when verification is switched off for the environment. */
+export interface AccountUser { id: string; name: string; email: string; emailVerified: boolean }
 import type { AdvertiserDetails, AdvertiserStatus } from "./advertiserForm";
 import type { StudentLink, TeacherMe } from "./teacher/types";
 import type { OrderKind, TermId } from "./adPlans";
@@ -46,15 +47,15 @@ export class EmailNotVerifiedError extends Error { constructor() { super("Confir
 export class CaptchaError extends Error { constructor() { super("Security check failed. Complete it again and retry."); } }
 
 /** Public auth settings: the Turnstile site key (null when bot protection is off) and whether account emails are sent. */
-export interface AuthConfig { signupCaptchaSiteKey: string | null; emailVerification: boolean }
+export interface AuthConfig { signupCaptchaSiteKey: string | null; emailVerification: boolean; gates: { material: boolean; learn: boolean } }
 let authConfig: Promise<AuthConfig> | undefined;
 export function fetchAuthConfig(): Promise<AuthConfig> {
     authConfig ??= fetch(apiPath("/api/auth-config"), { credentials: "include", cache: "no-store" })
         .then(async r => {
             const data = r.ok ? ((await r.json()) as Partial<AuthConfig>) : {};
-            return { signupCaptchaSiteKey: data.signupCaptchaSiteKey ?? null, emailVerification: !!data.emailVerification };
+            return { signupCaptchaSiteKey: data.signupCaptchaSiteKey ?? null, emailVerification: !!data.emailVerification, gates: { material: data.gates?.material !== false, learn: data.gates?.learn !== false } };
         })
-        .catch(() => { authConfig = undefined; return { signupCaptchaSiteKey: null, emailVerification: false }; });
+        .catch(() => { authConfig = undefined; return { signupCaptchaSiteKey: null, emailVerification: false, gates: { material: true, learn: true } }; });
     return authConfig;
 }
 export const fetchSignupCaptchaKey = () => fetchAuthConfig().then(c => c.signupCaptchaSiteKey);

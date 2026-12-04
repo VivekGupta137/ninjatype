@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useHistory } from "@/hooks/useHistory";
 import type { TimeRange } from "@/store/history";
-import { ArrowRight, History, ListChecks, Trash2 } from "lucide-react";
+import { ArrowRight, History, ListChecks, LockKeyhole, Trash2 } from "lucide-react";
 import { Card, Chip, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { AccountPrompt } from "@/components/account/RequireAccount";
 import KeyLink from "@/components/ui/KeyLink";
 import ShareWithTeacher from "@/components/classroom/ShareWithTeacher";
 import HistorySyncControl from "@/components/account/HistorySyncControl";
@@ -15,12 +16,15 @@ import KeyAnalyticsSection from "./KeyAnalyticsSection";
 import HistoryAdvancedStats from "./HistoryAdvancedStats";
 import StreakInsights from "./StreakInsights";
 import "@/styles/history.css";
+import "@/styles/account-gate.css";
 
 const PerformanceHistoryTable = () => {
     const [mode, setMode] = useState("all");
     const [timeRange, setTimeRange] = useState<TimeRange>("all");
     const {
         allSessions,
+        lockedCount,
+        tier,
         filteredSessions,
         lifetimeStats,
         filteredStats,
@@ -56,7 +60,18 @@ const PerformanceHistoryTable = () => {
                 </div>
             </header>
 
-            {allSessions.length > 0 ? (
+            {tier === "guest" && lockedCount > 0 ? (
+                <AccountPrompt
+                    state="out"
+                    surface="history"
+                    next="/history/"
+                    icon={<History size={20} />}
+                    eyebrow="Free account"
+                    title="View your typing history"
+                    reason="Please sign in with a free account to explore your past attempts and track your progress over the last 4 weeks."
+                    note="Your saved attempts are kept safely in this browser — nothing has been deleted."
+                />
+            ) : allSessions.length > 0 ? (
                 <>
                     <div className="history-filter-bar">
                         <HistoryFilters currentFilter={timeRange} onFilterChange={setTimeRange} />
@@ -87,9 +102,20 @@ const PerformanceHistoryTable = () => {
                         </Card.Header>
                         <Card.Content>
                             <HistoryTable sessions={filteredSessions} onResetFilters={resetFilters} />
+                            {lockedCount > 0 && (
+                                <div className="gate-locked history-locked" role="status">
+                                    <span className="gate-locked-text">
+                                        <LockKeyhole size={15} aria-hidden="true" />
+                                        <span>
+                                            {lockedCount} earlier {lockedCount === 1 ? "attempt" : "attempts"} (older than 4 weeks) {lockedCount === 1 ? "is" : "are"} safely saved and still {lockedCount === 1 ? "counts" : "count"} toward your bests and streaks.
+                                        </span>
+                                    </span>
+                                    <KeyLink variant="secondary" size="sm" href="/pro/">Unlock with Pro</KeyLink>
+                                </div>
+                            )}
                         </Card.Content>
                     </Card>
-                    <KeyAnalyticsSection />
+                    <KeyAnalyticsSection tier={tier} />
                     <HistoryAdvancedStats sessions={filteredSessions} />
                 </>
             ) : (

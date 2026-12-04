@@ -662,4 +662,28 @@ export default {
     "Everyone is ready. The 10-second countdown will begin automatically.": "Tutti sono pronti. Il conto alla rovescia di 10 secondi partirà automaticamente.",
     "Everyone is ready. Waiting for the host to start the countdown.": "Tutti sono pronti. In attesa che l’host avvii il conto alla rovescia.",
 
+
+    // Account gate (free-account-gating)
+    "Free account": "Account gratuito",
+    "Create a free account": "Crea un account gratuito",
+    "Sign in": "Accedi",
+    "Please verify your email": "Verifica la tua email",
+    "We couldn't load your account right now. Please try again in a moment.": "Non riusciamo a caricare il tuo account in questo momento. Riprova tra poco.",
+    "Try again": "Riprova",
+    "INVITE FRIENDS · FREE ACCOUNT": "INVITA AMICI · ACCOUNT GRATUITO",
+    "Please create a free account and verify your email to create or join racing rooms. Quick race is always open without an account.": "Crea un account gratuito e verifica la tua email per creare o unirti alle stanze di gara. La gara rapida è sempre aperta senza account.",
+    "Create private rooms and share an invite link": "Crea stanze private e condividi un link di invito",
+    "Join open public races and rematch anytime": "Partecipa alle gare pubbliche e fai la rivincita quando vuoi",
+    "Quick email check keeps every room fair and spam-free": "Una rapida verifica mantiene ogni stanza corretta e senza spam",
+    "Free forever · takes just a moment to set up.": "Gratis per sempre · bastano pochi secondi.",
+    "Unlock Level 2": "Sblocca il livello 2",
+    "Unlock Level 3": "Sblocca il livello 3",
+    "Please sign in with a free account to continue to this level and keep your progress synced across sessions.": "Accedi con un account gratuito per continuare questo livello e sincronizzare i tuoi progressi.",
+    "Free forever · Level 1 is always open to practise anytime.": "Gratis per sempre · Il livello 1 è sempre aperto per esercitarti.",
+    "Level 1 is open to everyone — sign up for a free account anytime to unlock the remaining levels and sync your progress.": "Il livello 1 è aperto a tutti — crea un account gratuito quando vuoi per sbloccare gli altri livelli e sincronizzare i tuoi progressi.",
+    "Practise level 1": "Esercitati al livello 1",
+    "Great job on Level 1!": "Ottimo lavoro sul livello 1!",
+    "You've mastered Level 1. Create a free account whenever you're ready to unlock Level 2 and save your progress.": "Hai completato il livello 1. Crea un account gratuito quando sei pronto per sbloccare il livello 2 e salvare i tuoi progressi.",
+    "Earlier key results are safely saved.": "I risultati precedenti sono salvati al sicuro.",
+    "Unlock with Pro": "Sblocca con Pro",
 } as const;

@@ -30,7 +30,7 @@ const FingerSelection = ({ locale = 'en' }: { locale?: LearnLocale }) => {
                 <div>
                     <span className="learn-eyebrow">{tr(locale, "a little practice, a lasting skill", "ein wenig Übung, eine bleibende Fähigkeit")}</span>
                     <h1>{tr(locale, "Learn touch typing.", "Tippen lernen.")}</h1>
-                    <p>{tr(locale, "Learn touch typing, one finger at a time.", "Tippen lernen, ein Finger nach dem anderen.")}<br />{tr(locale, "Find your keys. Build a rhythm. Let muscle memory take over.", "Finde deine Tasten. Baue einen Rhythmus auf. Lass den Muskelspeicher übernehmen.")}</p>
+                    <p>{tr(locale, "Learn touch typing, one finger at a time.", "Tippen lernen, ein Finger nach dem anderen.")}<br />{tr(locale, "Level 1 is open to everyone — sign up for a free account anytime to unlock the remaining levels and sync your progress.", "Level 1 steht allen offen – erstelle jederzeit ein kostenloses Konto, um die weiteren Level freizuschalten und deinen Fortschritt zu synchronisieren.")}<br />{tr(locale, "Find your keys. Build a rhythm. Let muscle memory take over.", "Finde deine Tasten. Baue einen Rhythmus auf. Lass den Muskelspeicher übernehmen.")}</p>
                 </div>
                 <div className="learn-progress-summary">
                     <span className="learn-eyebrow">{tr(locale, "your learning progress", "dein Lernfortschritt")}</span>

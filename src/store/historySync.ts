@@ -14,7 +14,7 @@ const KEY = "history:sync";
 const BATCH = 200;
 
 /** Persisted per device. `userId` binds the opt-in to one account so a shared browser never syncs by accident. */
-interface Persisted { userId: string; enabled: boolean; cursor: number; clearedSeen: number; sent: string[] }
+interface Persisted { userId: string; enabled: boolean; cursor: number; clearedSeen: number; sent: string[]; pro?: boolean }
 
 export type SyncStatus = { state: "off" | "idle" | "syncing" | "error"; lastSyncedAt?: number; message?: string };
 export const $syncStatus = atom<SyncStatus>({ state: "off" });
@@ -23,8 +23,9 @@ const read = (): Persisted | null => {
     try { return JSON.parse(localStorage.getItem(KEY) ?? "null"); } catch { return null; }
 };
 const write = (p: Persisted) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage full: sync restarts from scratch next time */ } };
-/** Sync is a Pro feature: a lapsed account stops syncing but keeps its local history untouched. */
-const currentUserId = () => { const a = $account.get(); return a.status === "in" && a.pro ? a.user.id : null; };
+/** Any verified account backs up (uploads everything); the server limits what free accounts download to the last 4 weeks. Local history is never trimmed by sync. */
+const currentUserId = () => { const a = $account.get(); return a.status === "in" && a.user.emailVerified ? a.user.id : null; };
+const currentPro = () => { const a = $account.get(); return a.status === "in" && a.pro; };
 const active = (): Persisted | null => { const p = read(), id = currentUserId(); return p && id && p.userId === id && p.enabled ? p : null; };
 
 export const isSyncEnabledFor = (userId: string) => { const p = typeof localStorage === "undefined" ? null : read(); return !!p && p.userId === userId && p.enabled; };
@@ -56,6 +57,8 @@ export function runSync(): Promise<void> {
 async function syncOnce(): Promise<void> {
     let p = active();
     if (!p) return;
+    // The download window depends on the tier: after an upgrade (or lapse) pull again from the start so older sessions arrive.
+    if (p.pro !== currentPro()) { p = { ...p, cursor: 0, pro: currentPro() }; write(p); }
     if (typeof navigator !== "undefined" && navigator.onLine === false) return;
     $syncStatus.set({ ...$syncStatus.get(), state: "syncing", message: undefined });
 

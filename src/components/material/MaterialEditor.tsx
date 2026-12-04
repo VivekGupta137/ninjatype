@@ -37,7 +37,7 @@ export default function MaterialEditor({ material, onSave, onCancel }: Props) {
         <section className="mm-view" aria-labelledby={`${id}-h`}>
             <header className="mm-head">
                 <div>
-                    <h1 id={`${id}-h`} className="mm-title">{material ? "Edit material" : "Add material"}</h1>
+                    <h2 id={`${id}-h`} className="mm-title">{material ? "Edit material" : "Add material"}</h2>
                     <p className="mm-sub">Stored only in this browser. Text is converted to plain characters your keyboard can type.</p>
                 </div>
                 <KeyButton variant="ghost" onPress={onCancel}><ArrowLeft size={16} aria-hidden="true" />Back</KeyButton>

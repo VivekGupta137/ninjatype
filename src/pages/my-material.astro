@@ -3,20 +3,88 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import MaterialApp from "@/components/material/MyMaterial";
-import "../styles/analytics.css";
+import { FaqSection } from "@/components/ui/Faq";
+import TextLink from "@/components/ui/TextLink";
+import PracticeGuide from "@/components/seo/PracticeGuide.astro";
+import TrainingGuides from "@/components/blog/TrainingGuides.astro";
+import { FileText } from "lucide-react";
+import { myMaterialFAQs } from "@/constants/faq";
+import {
+    getOrganizationSchema,
+    getWebsiteSchema,
+    getWebApplicationSchema,
+    getWebPageSchema,
+    getFAQPageSchema,
+    createSchemaGraph,
+} from "@/lib/schema-templates";
+import "../styles/online.css";
+import "../styles/my-material.css";
 
 const title = "Type Your Own Text: Custom Typing Practice | NinjaType";
 const description =
     "Paste your own text to practise typing, such as medical notes or legal clauses. Your material stays private in this browser and never leaves your device.";
 const canonicalURL = new URL("/my-material/", Astro.site || Astro.url.origin).href;
+const schemaMarkup = createSchemaGraph(
+    getOrganizationSchema(),
+    getWebsiteSchema(),
+    getWebPageSchema({ url: canonicalURL, name: title, description }),
+    getWebApplicationSchema({ url: canonicalURL, name: title, description, features: ["Practise typing with your own text", "Type the whole text or work through sections", "Material saved privately in your browser", "WPM and accuracy while you type"] }),
+    getFAQPageSchema(myMaterialFAQs),
+);
 ---
 
-<BaseLayout title={title} description={description} canonical={canonicalURL} noindex>
-    <div id="body-container" class="analytics-page">
-        <Header />
-        <main id="main-content">
-            <MaterialApp client:only="react" />
+<BaseLayout title={title} description={description} canonical={canonicalURL} includeApplicationSchema={false}>
+    <script type="application/ld+json" set:html={JSON.stringify(schemaMarkup)} />
+    <div id="body-container">
+        <Header informationPage />
+        <main id="main-content" class="mm-shell">
+            <section class="online-workspace mm-workspace" aria-labelledby="mm-page-title">
+                <header class="online-heading mm-heading">
+                    <div>
+                        <span class="online-eyebrow"><FileText size={14} aria-hidden="true" />YOUR OWN TEXT · CUSTOM PRACTICE</span>
+                        <h1 id="mm-page-title">Typing practice with your own text<span>.</span></h1>
+                        <p>Paste notes, clauses, code or vocabulary once, then practise it until it flows, with live WPM and accuracy.</p>
+                    </div>
+                    <TextLink variant="muted" size="sm" href="#mm-how-to">How it works →</TextLink>
+                </header>
+                <MaterialApp client:only="react">
+                    <div slot="fallback" class="mm-fallback" aria-hidden="true"></div>
+                </MaterialApp>
+                <nav class="mm-bottom-links" aria-label="More practice">
+                    <TextLink variant="muted" size="sm" href="/">Free practice →</TextLink>
+                    <TextLink variant="muted" size="sm" href="/learn/">Touch typing lessons →</TextLink>
+                </nav>
+                <details id="mm-how-to" class="mm-how-to">
+                    <summary>How custom practice works<span aria-hidden="true">+</span></summary>
+                    <div class="mm-how-to-copy">
+                        <ol>
+                            <li><strong>Paste your text.</strong> Add notes, a clause, a code snippet or vocabulary and give it a name.</li>
+                            <li><strong>Choose how to practise.</strong> Type the whole text, or work through it section by section and resume where you stopped.</li>
+                            <li><strong>Type and improve.</strong> See WPM and accuracy as you type, then repeat until the text feels automatic.</li>
+                        </ol>
+                        <p>Your material is saved in this browser only and is never uploaded to NinjaType. Clearing site data removes it. Custom text practice uses a free account with a verified email, while the typing test, Level 1 lessons, and Quick race remain open to everyone.</p>
+                    </div>
+                </details>
+            </section>
+            <div class="online-workspace mm-faq"><FaqSection client:visible title="Custom typing practice FAQ" faqs={myMaterialFAQs} /></div>
+            <PracticeGuide title="What people practise with their own text">
+                <h2>Practise the text you actually type</h2>
+                <p><strong>Medical notes and terminology</strong> that you need to spell and type quickly and correctly. <strong>Legal clauses</strong> and contract wording, where every comma matters. <strong>Code and commands</strong> with brackets, symbols and indentation, to build speed on punctuation. <strong>Language study:</strong> vocabulary, sentences and accented letters from the language you are learning.</p>
+                <p>Build a baseline with <a href="/">online typing practice</a>, fix weak keys in <a href="/learn/">touch typing lessons</a>, then bring your own material here to make that speed stick on real work.</p>
+            </PracticeGuide>
+            <TrainingGuides app="practice" />
         </main>
         <Footer />
     </div>
 </BaseLayout>
+
+<script>
+    const revealHowTo = () => {
+        if (window.location.hash === '#mm-how-to') {
+            const help = document.querySelector<HTMLDetailsElement>('#mm-how-to');
+            if (help) help.open = true;
+        }
+    };
+    document.addEventListener('astro:page-load', revealHowTo);
+    window.addEventListener('hashchange', revealHowTo);
+</script>

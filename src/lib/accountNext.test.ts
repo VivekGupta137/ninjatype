@@ -14,3 +14,14 @@ describe("safeNext", () => {
         expect(nextLabel("/unknown/")).toBe("where you were");
     });
 });
+
+describe("gate return paths", () => {
+    test("invite, material and lesson links survive with their query", () => {
+        for (const path of ["/multiplayer-typing-race/?room=abc&epoch=x1", "/my-material/?start=m1&from=training", "/learn/fingers/pointer/?level=2"]) expect(safeNext(path)).toBe(path);
+    });
+    test("names them", () => {
+        expect(nextLabel("/multiplayer-typing-race/?room=abc")).toBe("your race");
+        expect(nextLabel("/learn/fingers/pointer/?level=2")).toBe("your lesson");
+        expect(nextLabel("/my-material/?start=1")).toBe("your material");
+    });
+});

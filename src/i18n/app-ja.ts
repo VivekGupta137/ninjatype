@@ -674,4 +674,27 @@ export default {
     "Everyone is ready. Waiting for the host to start the countdown.": "全員の準備ができました。ホストがカウントダウンを開始するのを待っています。",
 
     "background": "背景",
+
+    // Account gate (free-account-gating)
+    "Free account": "無料アカウント",
+    "Create a free account": "無料アカウントを作成",
+    "Sign in": "ログイン",
+    "Please verify your email": "メールアドレスの確認をお願いします",
+    "We couldn't load your account right now. Please try again in a moment.": "現在アカウントを読み込めませんでした。しばらくしてからもう一度お試しください。",
+    "INVITE FRIENDS · FREE ACCOUNT": "友達を招待 · 無料アカウント",
+    "Please create a free account and verify your email to create or join racing rooms. Quick race is always open without an account.": "レースルームの作成や参加には、無料アカウントの作成とメール確認をお願いしています。クイックレースはアカウントなしでいつでもご利用いただけます。",
+    "Create private rooms and share an invite link": "プライベートルームを作成して招待リンクを共有",
+    "Join open public races and rematch anytime": "公開レースに参加していつでも再戦",
+    "Quick email check keeps every room fair and spam-free": "簡単なメール確認でフェアで快適なルームを保ちます",
+    "Free forever · takes just a moment to set up.": "ずっと無料 · 登録はすぐに完了します。",
+    "Unlock Level 2": "レベル2を解放",
+    "Unlock Level 3": "レベル3を解放",
+    "Please sign in with a free account to continue to this level and keep your progress synced across sessions.": "このレベルに進み、進捗を同期するには無料アカウントでログインしてください。",
+    "Free forever · Level 1 is always open to practise anytime.": "ずっと無料 · レベル1はいつでも練習できます。",
+    "Level 1 is open to everyone — sign up for a free account anytime to unlock the remaining levels and sync your progress.": "レベル1はどなたでもご利用いただけます。無料アカウントを作成すると、いつでも残りのレベルを解放して進捗を同期できます。",
+    "Practise level 1": "レベル1を練習",
+    "Great job on Level 1!": "レベル1クリアおめでとうございます！",
+    "You've mastered Level 1. Create a free account whenever you're ready to unlock Level 2 and save your progress.": "レベル1をマスターしました。準備ができたら無料アカウントを作成して、レベル2を解放し進捗を保存しましょう。",
+    "Earlier key results are safely saved.": "過去のキー結果は安全に保存されています。",
+    "Unlock with Pro": "Proで解放",
 } as const;

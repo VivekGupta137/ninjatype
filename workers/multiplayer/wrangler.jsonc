@@ -4,10 +4,6 @@
     "main": "index.ts",
     "compatibility_date": "2026-10-24",
     "workers_dev": false,
-    "routes": [
-        { "pattern": "ninjatype.com/api/multiplayer/*", "zone_name": "ninjatype.com" },
-        { "pattern": "www.ninjatype.com/api/multiplayer/*", "zone_name": "ninjatype.com" }
-    ],
     "vars": {
         "MULTIPLAYER_ENABLED": "true",
         "MAX_PLAYERS_PER_ROOM": "10",

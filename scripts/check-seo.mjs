@@ -5,7 +5,7 @@ import { join } from 'node:path';
 // Validate the generated static HTML so client-only metadata/content cannot pass.
 const root = process.argv[2] || join(process.cwd(), 'dist');
 const origin = 'https://www.ninjatype.com';
-const routes = ['/', '/multiplayer-typing-race/', '/ghost-race/', '/learn/', '/hacker-typer/', '/teacher/'];
+const routes = ['/', '/multiplayer-typing-race/', '/ghost-race/', '/learn/', '/hacker-typer/', '/teacher/', '/my-material/'];
 const titles = new Set();
 const descriptions = new Set();
 const decode = value => value.replace(/&#(x[0-9a-f]+|[0-9]+);/gi, (_, number) => String.fromCodePoint(number[0].toLowerCase() === 'x' ? parseInt(number.slice(1), 16) : Number(number))).replace(/&amp;/g, '&').replace(/&quot;/g, '"')

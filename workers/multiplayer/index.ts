@@ -1,5 +1,6 @@
 import { MULTIPLAYER_PATH, PROGRESS_MS, SOCKET_PROTOCOL, WORD_COUNTS, MultiplayerError, avatarSettings, decodeHeader, encodeHeader, identifier, nickname, roomName, roomPlayerLimit, raceSettings, type Entry, type RoomListing, type RaceSettings } from '../../src/lib/multiplayer/protocol';
 import { type Env, json } from './env';
+import { LINK_HEADER, verifyLink } from '../../src/server/account/linkHeader';
 export { Room } from './room';
 export { Directory } from './directory';
 
@@ -68,6 +69,9 @@ export default {
             if (!origin || !origins(env).includes(origin)) throw new MultiplayerError('invalid_origin', 'This request must come from NinjaType.', 403);
             if (env.MULTIPLAYER_ENABLED !== 'true') throw new MultiplayerError('maintenance', 'Multiplayer is under maintenance. You can keep practicing.', 503);
             const ip = request.headers.get('CF-Connecting-IP') || 'local';
+            // Staged rollout: a valid header is always checked; a missing one is only fatal once ACCOUNT_LINK_REQUIRED=true.
+            const accountId = await verifyLink(request.headers.get(LINK_HEADER), env.ACCOUNT_LINK_SECRET);
+            if (!accountId && (env.ACCOUNT_LINK_REQUIRED === 'true' || request.headers.has(LINK_HEADER))) throw new MultiplayerError('account_required', 'Sign in with a free account to use racing rooms.', 401);
             if (url.pathname === `${MULTIPLAYER_PATH}/socket`) {
                 if (request.method !== 'GET' || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return json({ message: 'WebSocket upgrade required.' }, 426);
                 const header = request.headers.get('Sec-WebSocket-Protocol') || '';

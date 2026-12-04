@@ -239,7 +239,12 @@ try {
     assert.equal((await create('Rate-room-one', undefined, browser)).status, 200);
     assert.equal((await create('Rate-room-two', undefined, browser)).status, 200, 'repeated creation from one browser is allowed');
     for (let i = 0; i < 8; i++) assert.equal((await post('directory', { browserId: browser, fresh: true })).status, 200, 'room refresh has no attempt limit');
-    for (let i = 0; i < 15; i++) client(await enter('Rate-room-one', undefined, { browserId: browser, spectator: i >= 10 }));
+    // Created rooms auto-start and racers join ready, so the host switches auto-start off before the room fills.
+    const rateHost = client(await enter('Rate-room-one', undefined, { browserId: browser }));
+    await waitFor(rateHost, m => m.type === 'snapshot');
+    rateHost.send({ type: 'room_controls', autoStart: false });
+    await waitFor(rateHost, m => m.type === 'snapshot' && m.room.autoStart === false);
+    for (let i = 1; i < 15; i++) client(await enter('Rate-room-one', undefined, { browserId: browser, spectator: i >= 10 }));
 
     assert.equal((await post('rooms', { name: 'Invalid-mode', browserId: randomUUID(), token: `create-${randomUUID()}`,
         wordCount: 15, mode: 'time', duration: 20 })).status, 400);
@@ -318,10 +323,15 @@ try {
     const older = client(await enter('Existing-capacity'));
     assert.equal((await waitFor(older, m => m.type === 'snapshot')).room.maxPlayers, 10, 'existing room retains its saved capacity');
     assert.equal((await post('rooms', { name: 'Configured-capacity', browserId: randomUUID(), token: `create-${randomUUID()}`, wordCount: 15, maxPlayers: 999 })).status, 200);
-    const smaller = await Promise.all(Array.from({ length: 5 }, () => enter('Configured-capacity')));
-    assert.equal(smaller.filter(response => response.status === 101).length, 4);
+    // Without this the countdown starts after two ready racers and later entrants become spectators.
+    const capacityHost = client(await enter('Configured-capacity'));
+    await waitFor(capacityHost, m => m.type === 'snapshot');
+    capacityHost.send({ type: 'room_controls', autoStart: false });
+    await waitFor(capacityHost, m => m.type === 'snapshot' && m.room.autoStart === false);
+    const smaller = await Promise.all(Array.from({ length: 4 }, () => enter('Configured-capacity')));
+    assert.equal(smaller.filter(response => response.status === 101).length, 3);
     assert.equal(smaller.filter(response => response.status === 409).length, 1);
-    const joined = smaller.filter(response => response.status === 101).map(client);
+    const joined = [capacityHost, ...smaller.filter(response => response.status === 101).map(client)];
     assert.equal((await waitFor(joined[0], m => m.type === 'snapshot')).room.maxPlayers, 4, 'client cannot override the Worker limit');
     const updatedDirectory = await mf.getDurableObjectNamespace('DIRECTORY');
     await updatedDirectory.get(updatedDirectory.idFromName('public-v1')).fetch('https://directory/publish', { method: 'POST' });

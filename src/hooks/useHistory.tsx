@@ -16,6 +16,8 @@ import {
     type TimeRange,
 } from "@/store/history";
 import { useMemo } from "react";
+import { $account } from "@/store/account";
+import { historyTierFor, visibleWindow, type HistoryTier } from "@/lib/learn/historyWindow";
 
 /** Lifetime stats computed from an explicit session list. */
 export const lifetimeStatsFor = (sessions: TypingSession[]) => ({
@@ -62,7 +64,13 @@ export const useHistory = (timeRange: TimeRange = "all", mode = "all", injectedS
     const storeSessions = useStore($allSessions);
     const storeLifetimeStats = useStore($lifetimeStats);
     // Injected sessions (e.g. a student's shared history) replace the browser's own history.
-    const allSessions = injectedSessions ?? storeSessions;
+    const account = useStore($account);
+    // Guests see no past attempts, free accounts the last 4 weeks, Pro everything (teacher-shared history is never limited).
+    // While the account loads or fails nothing is hidden. Lifetime bests and streaks always use the full history; nothing is deleted.
+    const tier: HistoryTier = historyTierFor(account, !!injectedSessions);
+    const windowed = useMemo(() => visibleWindow(storeSessions, { tier, at: (s) => s.timestamp }), [storeSessions, tier]);
+    const allSessions = injectedSessions ?? windowed.visible;
+    const lockedCount = injectedSessions ? 0 : windowed.lockedCount;
     const lifetimeStats = useMemo(
         () => (injectedSessions ? lifetimeStatsFor(injectedSessions) : storeLifetimeStats),
         [injectedSessions, storeLifetimeStats],
@@ -124,6 +132,8 @@ export const useHistory = (timeRange: TimeRange = "all", mode = "all", injectedS
     return {
         // Data
         allSessions,
+        lockedCount,
+        tier,
         filteredSessions,
         lifetimeStats,
         filteredStats,

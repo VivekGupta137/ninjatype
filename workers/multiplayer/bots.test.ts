@@ -63,9 +63,9 @@ test('automatic start waits for every racer including slow bots and reconnecting
     e.disconnect(b, readyAt + 1);
     e.command(a, { type: 'ready', value: true }, readyAt + 2);
     expect(e.state.phase).toBe('lobby');
+    // A racer who reconnects in the lobby is ready again, so the countdown starts once they are back.
     e.join({ ...entry, nickname: 'Other', participantId: b }, readyAt + 3);
-    expect(e.state.phase).toBe('lobby');
-    e.command(b, { type: 'ready', value: true }, readyAt + 4);
+    expect(e.state.members.find(m => m.id === b)?.ready).toBe(true);
     expect(e.state.phase).toBe('countdown');
 });
 test('scheduled bots yield their seats to humans and never consume spectator slots', () => {

@@ -23,6 +23,10 @@ import { loadProfileAvatar } from '@/lib/profileAvatar';
 import Turnstile from './Turnstile';
 import { useMultiplayer } from './useMultiplayer';
 import { useQuickRace } from './useQuickRace';
+import RequireAccount from '@/components/account/RequireAccount';
+import { gateLabels } from '@/lib/accountGateText';
+import { fetchMultiplayerGate } from '@/lib/accountGateFlags';
+import { accessFor } from '@/lib/entitlements';
 import { tr, practiceHrefFor, raceHrefFor, ghostHrefFor, type LearnLocale } from '@/lib/learnLocale';
 
 const remaining = (deadline: number, now: number) => {
@@ -43,6 +47,10 @@ export default function MultiplayerContainer({ locale = 'en' }: { locale?: Learn
     const [avatarOpen, setAvatarOpen] = useState(false);
     const generatedRoom = useRef('');
     const account = useStore($account);
+    // Rooms need a verified account (kill switch: the config's `requiresAccount`). Quick race never does.
+    const [gateEnabled, setGateEnabled] = useState(true);
+    useEffect(() => { void fetchMultiplayerGate().then(setGateEnabled); }, []);
+    const roomsOpen = !gateEnabled || accessFor(account) === 'ok';
     const profileUser = account.status === 'in' ? account.user : null;
     const nicknameEdited = useRef(false);
     const customAvatar = useRef(false);
@@ -273,6 +281,17 @@ export default function MultiplayerContainer({ locale = 'en' }: { locale?: Learn
                     <Card.Content><dl className="multiplayer-lobby-match-details"><div><dt><Settings2 size={14} />{T('Format', 'Format')}</dt><dd>English 1k · {T('30 words', '30 Wörter')}</dd></div><div><dt><Users size={14} />{T('Racers', 'Rennfahrer')}</dt><dd>{T('You + 2–4 opponents', 'Du + 2–4 Gegner')}</dd></div></dl></Card.Content>
                     <Card.Footer><KeyButton variant="primary" isActive fullWidth isDisabled={entryLocked} onPress={() => openEntry(true)}>{T('Start race', 'Rennen starten')}<ArrowRight size={16} /></KeyButton><p>{T('Runs in your browser · no sign-up needed', 'Läuft im Browser · ohne Anmeldung')}</p></Card.Footer>
                 </Card>
+                <RequireAccount surface="multiplayer" enabled={gateEnabled} labels={gateLabels(locale)}
+                    icon={<Users size={20} />}
+                    eyebrow={T('INVITE FRIENDS · FREE ACCOUNT', 'FREUNDE EINLADEN · KOSTENLOSES KONTO')}
+                    title={T('Race with friends', 'Mit Freunden tippen')}
+                    reason={T('Please create a free account and verify your email to create or join racing rooms. Quick race is always open without an account.', 'Erstelle gerne ein kostenloses Konto und bestätige deine E-Mail, um Rennräume zu erstellen oder beizutreten. Das Schnellrennen steht dir jederzeit ohne Konto offen.')}
+                    highlights={[
+                        T('Create private rooms and share an invite link', 'Erstelle private Räume und teile einen Einladungslink'),
+                        T('Join open public races and rematch anytime', 'Tritt öffentlichen Rennen bei und starte jederzeit eine Revanche'),
+                        T('Quick email check keeps every room fair and spam-free', 'Eine kurze E-Mail-Bestätigung hält alle Räume fair und spamfrei'),
+                    ]}
+                    note={T('Free forever · takes just a moment to set up.', 'Dauerhaft kostenlos · in wenigen Sekunden eingerichtet.')}>
                 <Card className="multiplayer-lobby-card" aria-labelledby="create-room-title">
                     <Card.Header className="multiplayer-lobby-card-heading"><span className="multiplayer-lobby-card-icon"><Users size={22} /></span><div><span className="online-eyebrow">{T("INVITE FRIENDS", "FREUNDE EINLADEN")}</span><Card.Title id="create-room-title">{T("Race with friends", "Mit Freunden tippen")}</Card.Title></div><Chip size="sm" variant="secondary"><Chip.Label>{T('Invite link', 'Einladungslink')}</Chip.Label></Chip></Card.Header>
                     <Card.Description>{T('Use the generated name to create a room, or enter an existing room name to join your friends.', 'Nutze den generierten Namen, um einen Raum zu erstellen, oder gib einen bestehenden Raumnamen ein.')}</Card.Description>
@@ -287,8 +306,9 @@ export default function MultiplayerContainer({ locale = 'en' }: { locale?: Learn
                     </Card.Content>
                     <Card.Footer><KeyButton fullWidth isDisabled={entryLocked} onPress={() => openEntry(false)}>{T('Race with friends', 'Mit Freunden tippen')}<ArrowRight size={16} /></KeyButton><p>{T('Public room · up to', 'Öffentlicher Raum · bis zu')} {capacity} {T('players · expires after 20 minutes', 'Spieler · läuft nach 20 Minuten ab')}</p></Card.Footer>
                 </Card>
+                </RequireAccount>
             </div>
-            <Modal isOpen={entryOpen} onOpenChange={open => { if (!entryLocked) { setEntryOpen(open); if (!open) resetChallenge(); } }}>
+            <Modal isOpen={entryOpen && roomsOpen} onOpenChange={open => { if (!entryLocked) { setEntryOpen(open); if (!open) resetChallenge(); } }}>
                 <Modal.Backdrop isDismissable={!entryLocked}><Modal.Container size="md" placement="center"><Modal.Dialog className="online-workspace multiplayer-workspace multiplayer-entry-dialog">
                     <Modal.CloseTrigger isDisabled={entryLocked} />
                     <Modal.Header><Modal.Heading>{T('Race with friends', 'Mit Freunden tippen')}</Modal.Heading></Modal.Header>

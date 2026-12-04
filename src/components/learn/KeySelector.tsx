@@ -7,6 +7,12 @@ import { keyDisplayLabel } from '@/lib/keypressStats';
 import { learnKeyHeat, mergeLearnKeyMetrics, readLearnKeyMetric } from '@/lib/learnKeyFeedback';
 import { $learnKeyCapture, $learnCurrentFinger, $learnCurrentLevel, $learnSessionResult } from '@/store/learnKeyboardState';
 import { $learnProgress } from '@/store/learn';
+import { $learnAttempts } from '@/store/learnAttempts';
+import { $account } from '@/store/account';
+import { historyTierFor } from '@/lib/learn/historyWindow';
+import { windowedKeyMetrics } from '@/lib/learn/keyWindow';
+import { LockKeyhole } from 'lucide-react';
+import KeyLink from '@/components/ui/KeyLink';
 
 const KeySelector = ({ finger, level, nextKey, locale = 'en' }: { finger: FingerType; level: number; nextKey?: string; locale?: LearnLocale }) => {
     const [view, setView] = useState<'latency' | 'accuracy'>('latency');
@@ -21,7 +27,12 @@ const KeySelector = ({ finger, level, nextKey, locale = 'en' }: { finger: Finger
     const saved = useStore($learnProgress)[finger].levels[level - 1].keyStats ?? {};
     // Completed attempts have already been merged into saved stats.
     const live = currentFinger === finger && currentLevel === level && !result?.saved ? capture.keys : {};
-    const metrics = mergeLearnKeyMetrics(saved, live);
+    // Past drills follow the history tier (guest none, free 4 weeks, Pro all). The account is `loading` on the server, so SSR shows everything.
+    const tier = historyTierFor(useStore($account));
+    const attempts = useStore($learnAttempts);
+    const keyWindow = windowedKeyMetrics({ saved, attempts, finger, level, tier });
+    const metrics = mergeLearnKeyMetrics(keyWindow.metrics, live);
+    const hidden = keyWindow.lockedCount > 0 || keyWindow.legacyHidden;
     return (
         <div className="practice-key-map">
             <div className="practice-key-map-heading">
@@ -56,6 +67,21 @@ const KeySelector = ({ finger, level, nextKey, locale = 'en' }: { finger: Finger
                 </div>)}
                 <div className="lesson-keyboard-row"><kbd className="analytics-key lesson-space" data-next={nextKey === ' '} aria-label={tr(locale, "Space between words", "Leertaste zwischen Wörtern")}>space</kbd></div>
             </div>
+            {hidden && <div className="gate-locked history-locked" role="status">
+                <span className="gate-locked-text">
+                    <LockKeyhole size={15} aria-hidden="true" />
+                    <span>
+                        {keyWindow.lockedCount > 0
+                            ? (tier === 'guest'
+                                ? tr(locale, `${keyWindow.lockedCount} past ${keyWindow.lockedCount === 1 ? 'attempt is' : 'attempts are'} saved. Create a free account to view the last 4 weeks of key insights.`, `${keyWindow.lockedCount} frühere ${keyWindow.lockedCount === 1 ? 'Versuch ist' : 'Versuche sind'} gespeichert. Erstelle gerne ein kostenloses Konto, um die letzten 4 Wochen deiner Tasten-Analyse zu sehen.`)
+                                : tr(locale, `${keyWindow.lockedCount} earlier ${keyWindow.lockedCount === 1 ? 'attempt' : 'attempts'} (older than 4 weeks) ${keyWindow.lockedCount === 1 ? 'is' : 'are'} safely saved.`, `${keyWindow.lockedCount} frühere ${keyWindow.lockedCount === 1 ? 'Versuch' : 'Versuche'} (älter als 4 Wochen) ${keyWindow.lockedCount === 1 ? 'ist' : 'sind'} sicher gespeichert.`))
+                            : tr(locale, 'Earlier key results are safely saved.', 'Frühere Tastenergebnisse sind sicher gespeichert.')}
+                    </span>
+                </span>
+                {tier === 'guest'
+                    ? <KeyLink variant="secondary" size="sm" rel="nofollow" href={`/account/?mode=signup&next=${encodeURIComponent(typeof location === 'undefined' ? '/learn/' : location.pathname)}`}>{tr(locale, 'Create a free account', 'Kostenloses Konto erstellen')}</KeyLink>
+                    : <KeyLink variant="secondary" size="sm" href="/pro/">{tr(locale, 'Unlock with Pro', 'Mit Pro freischalten')}</KeyLink>}
+            </div>}
             <div className="practice-key-legend"><span className="practice-feedback-scale" />{tr(locale, "Needs practice → steady", "Braucht Übung → sicher")}<span>{tr(locale, "Hover a key for details", "Taste für Details ansehen")}</span></div>
         </div>
     );

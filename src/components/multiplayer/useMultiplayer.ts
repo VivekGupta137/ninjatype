@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_MAX_PLAYERS, MULTIPLAYER_PATH, PROGRESS_MS, SOCKET_PROTOCOL, encodeHeader, type ClientCommand, type Entry, type MultiplayerConfig, type RoomListing, type ServerMessage, type Snapshot, type LiveStandings, type RaceSettings } from '@/lib/multiplayer/protocol';
 import { localMetrics, newLocalRun, typeLocalRun, type LocalRun } from '@/lib/multiplayer/localRun';
 import { $history, addSession } from '@/store/history';
+import { $account, refreshAccount } from '@/store/account';
+import { accessFor } from '@/lib/entitlements';
 import { recordRaceTrends, type RaceTrends } from '@/lib/multiplayer/trends';
 
 type Status = 'idle' | 'connecting' | 'connected' | 'disconnected' | 'closed';
@@ -62,6 +64,7 @@ export function useMultiplayer(enabled = true) {
             const response = await fetch(apiPath(path), { method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body), signal: AbortSignal.timeout(12_000), cache: 'no-store' });
             const data = await response.json();
+            if (!response.ok && (data.code === 'account_required' || data.code === 'email_unverified')) void refreshAccount(); // the gate shows the prompt
             if (!response.ok) throw new Error(data.message || maintenance);
             return data;
         } catch (e) {
@@ -107,7 +110,7 @@ export function useMultiplayer(enabled = true) {
         if (import.meta.env.PUBLIC_MULTIPLAYER_ENABLED === 'false') { setConfig(disabledConfig); clearTimeout(timer); }
         else void fetch(apiPath('config'), { signal: controller.signal, cache: 'no-store' })
             .then(async r => { if (!r.ok) throw new Error(); return r.json(); })
-            .then(c => { if (mounted.current) { setConfig(c); if (c.enabled) void refreshRooms(browserId, 0, false); } })
+            .then(c => { if (mounted.current) { setConfig(c); if (c.enabled && (c.requiresAccount === false || accessFor($account.get()) === 'ok')) void refreshRooms(browserId, 0, false); } })
             .catch(() => { if (mounted.current && !controller.signal.aborted) { setConfig(disabledConfig); setError(maintenance); }
                 else if (mounted.current) setConfig(disabledConfig); })
             .finally(() => clearTimeout(timer));

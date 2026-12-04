@@ -4,7 +4,7 @@
 .mm-view { display: flex; flex-direction: column; gap: 20px; }
 .mm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .mm-head > div { min-width: 0; flex: 1 1 320px; }
-.mm-title { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -0.035em; color: var(--text-color); }
+.mm-title { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.035em; color: var(--text-color); }
 .mm-sub, .mm-stats, .mm-note { margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: var(--sub-text-color); max-width: 62ch; }
 .mm-note { color: var(--text-color); }
 .mm-optional { color: var(--sub-text-color); font-weight: 400; }
@@ -30,7 +30,6 @@
 .mm-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--sub-text-color); }
 .mm-item-actions { display: flex; align-items: center; gap: 4px; padding: 8px 12px; flex-wrap: wrap; justify-content: flex-end; }
 .mm-add { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.mm-disclaimer { margin: 0; font-size: 12px; color: var(--sub-text-color); }
 
 .mm-form { display: flex; flex-direction: column; gap: 18px; }
 .mm-field { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -61,7 +60,7 @@
 
 @media (max-width: 520px) {
     .mm-page { padding-top: 20px; }
-    .mm-title { font-size: 24px; }
+    .mm-title { font-size: 18px; }
     .mm-item { flex-direction: column; }
     .mm-item-actions { justify-content: flex-start; padding-top: 0; }
     .mm-add { align-items: flex-start; }
@@ -82,3 +81,37 @@
 .mm-continue p span { font-size: 12px; color: var(--sub-text-color); }
 .mm-toggle-label { margin-inline-start: 6px; }
 @media (max-width: 520px) { .mm-toggle-label { display: none; } }
+
+.mm-locked-preview { display: flex; flex-direction: column; gap: 0.35rem; }
+.mm-locked-preview label { font-size: 13px; font-weight: 600; color: var(--sub-text-color); }
+.mm-locked-preview textarea { inline-size: 100%; box-sizing: border-box; padding: 0.75rem; border: 1px solid var(--sub-alt-text-color); border-radius: 8px; background: var(--alt-bg-color); color: var(--text-color); font-family: inherit; resize: none; }
+
+/* Page shell: same structure as /ghost-race/ (heading, tool, links, how-to, FAQ, guide, related guides). */
+.mm-shell { min-width: 0; }
+.mm-workspace, .mm-faq { --race-muted: color-mix(in srgb, var(--text-color) 68%, var(--bg-color)); --race-border: color-mix(in srgb, var(--text-color) 12%, var(--bg-color)); }
+.mm-workspace .mm-page { padding: 0; max-width: none; }
+.mm-workspace .mm-view { max-width: none; }
+.mm-heading { margin-bottom: 28px; }
+.mm-heading .online-eyebrow { font-size: 10px; letter-spacing: .13em; }
+.mm-heading h1 { font-size: clamp(32px, 3.6vw, 44px); letter-spacing: -.045em; margin: 14px 0 12px; }
+.mm-heading h1 > span { color: var(--main-color); }
+.mm-heading > a { flex-shrink: 0; }
+.mm-fallback { min-height: 320px; }
+.mm-bottom-links { display: flex; flex-wrap: wrap; gap: 24px; padding: 28px 0 20px; }
+.mm-how-to { border-top: 1px solid var(--race-border); border-bottom: 1px solid var(--race-border); scroll-margin-top: 24px; }
+.mm-how-to summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0; font-size: 12px; color: var(--race-muted); cursor: pointer; list-style: none; }
+.mm-how-to summary::-webkit-details-marker { display: none; }
+.mm-how-to summary > span { font-size: 18px; transition: transform .2s; }
+.mm-how-to[open] > summary { color: var(--text-color); }
+.mm-how-to[open] > summary > span { transform: rotate(45deg); }
+.mm-how-to summary:focus-visible { outline: 2px solid var(--main-color); outline-offset: 4px; }
+.mm-how-to-copy { padding: 0 0 20px; max-width: 800px; font-size: 13px; line-height: 1.8; color: var(--race-muted); }
+.mm-how-to-copy ol { margin: 0 0 12px; padding-inline-start: 1.25rem; list-style: decimal; }
+.mm-how-to-copy strong { color: var(--text-color); }
+.mm-faq { padding-top: 0; }
+@media (prefers-reduced-motion: reduce) { .mm-how-to summary > span { transition: none; } }
+@media (max-width: 1080px) { .mm-workspace, .mm-faq { padding-inline: 1rem; box-sizing: border-box; } }
+/* FAQ sits flat on the page, like /ghost-race/ (no outer card). */
+.mm-faq .faq-block { border: 0; padding: 0; }
+.mm-faq .accordion__trigger { color: var(--text-color); }
+.mm-faq .faq-block .accordion__body { color: var(--sub-text-color); font-size: .9rem; line-height: 1.7; }

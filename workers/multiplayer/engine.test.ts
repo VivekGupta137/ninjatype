@@ -9,8 +9,11 @@ function room(maxPlayers = 10) {
 const entry = (name: string): Entry => ({ name: 'Test-room', nickname: name, browserId: 'browser-id' });
 function race(engine: RoomEngine, at = base) {
     const a = engine.join(entry('A'), at), b = engine.join(entry('B'), at);
-    engine.command(a, { type: 'ready', value: true }, at);
-    engine.command(b, { type: 'ready', value: true }, at);
+    // Racers join ready; in auto-start rooms the countdown may already be running after the second join.
+    if (engine.state.phase === 'lobby') {
+        engine.command(a, { type: 'ready', value: true }, at);
+        engine.command(b, { type: 'ready', value: true }, at);
+    }
     engine.command(a, { type: 'start' }, at);
     engine.advance(at + COUNTDOWN_MS);
     return [a, b];

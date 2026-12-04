@@ -6,6 +6,8 @@ import {
     getKeyStatsForRange,
     type KeyAnalyticsRange,
 } from "@/store/keypressAnalytics";
+import { windowKeypressAnalytics } from "@/lib/keypressWindow";
+import type { HistoryTier } from "@/lib/learn/historyWindow";
 import KeyAnalyticsHeatmap from "./KeyAnalyticsHeatmap";
 import { Card, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { Keyboard } from "lucide-react";
@@ -34,11 +36,15 @@ const rangeDescription = (range: KeyAnalyticsRange, count: number): string => {
     return `${count} recent attempts · all test modes.`;
 };
 
-const KeyAnalyticsSection = () => {
-    const data = useStore($keypressAnalytics);
+/** `tier` comes from `useHistory`; injected (teacher-shared) views pass "pro" so nothing is limited. */
+const KeyAnalyticsSection = ({ tier = "pro" }: { tier?: HistoryTier }) => {
+    const stored = useStore($keypressAnalytics);
+    const data = useMemo(() => windowKeypressAnalytics(stored, tier), [stored, tier]);
     const [range, setRange] = useState<KeyAnalyticsRange>("latest");
     const keys = useMemo(() => getKeyStatsForRange(range, data), [range, data]);
     const count = getAttemptCountForRange(range, data);
+
+    if (tier === "guest") return null;
 
     return (
         <Card className="history-keys" aria-labelledby="key-analytics-heading">
