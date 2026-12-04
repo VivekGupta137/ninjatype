@@ -3,7 +3,7 @@ import {
     Avatar, Card, Chip, ColorSwatch, Kbd, Label, Separator, Skeleton,
     Spinner, Switch, Tabs, ToggleButton, ToggleButtonGroup,
 } from "@heroui/react";
-import { AlertTriangle, ArrowLeft, ArrowRight, Copy, Gauge, Target, Timer, X, Bell, Check, Heart, Pencil, Play, Plus, Settings, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, Copy, Gauge, ListChecks, Target, Timer, X, Bell, Check, Heart, Pencil, Play, Plus, Settings, Trash2 } from "lucide-react";
 import KeyButton from "./KeyButton";
 import FilterTabs from "./FilterTabs";
 import AsyncButton from "./AsyncButton";
@@ -485,6 +485,10 @@ export default function ComponentsShowcase() {
                                 Below 95% accuracy, slow down: errors cost more time than they save.
                             </InfoTip>
                         </div>
+                    </Demo>
+                    <Demo title="Card info (icon-only ⓘ)" code={'<MetricCard label="Attempts" value={12} info="How many tests you finished…" />\n<CardInfo label="About the progress chart" title="Progress">…</CardInfo>'}>
+                        <p className="cmp-note">Put one ⓘ on each stats card: what the number is and how to read it. The label is its accessible name.</p>
+                        <MetricCard icon={<ListChecks size={16} />} label="Attempts" value={12} info="How many tests you finished in the selected period. More short, regular attempts beat a few long ones." />
                     </Demo>
                 </div>
             </Section>
