@@ -51,5 +51,5 @@
             "DODO_PRODUCT_REVIEW": "pdt_0NswvPFdhJcWJByDPqBfh"
         } }
     }
-    // Secrets (Pages dashboard or `wrangler pages secret put`): TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, BETTER_AUTH_SECRET, DODO_PAYMENTS_API_KEY, DODO_PAYMENTS_WEBHOOK_KEY, TURNSTILE_SECRET_KEY (sign-up bot protection; must be the secret of the widget that owns TURNSTILE_SITE_KEY)
+    // Secrets (Pages dashboard or `wrangler pages secret put`): TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, BETTER_AUTH_SECRET, DODO_PAYMENTS_API_KEY, DODO_PAYMENTS_WEBHOOK_KEY, TURNSTILE_SECRET_KEY (bot protection for sign-up, password-reset and verification-resend requests; must be the secret of the widget that owns TURNSTILE_SITE_KEY), RESEND_API_KEY (account verification + password-reset email; required outside localhost, the account API returns 503 without it). Optional var EMAIL_FROM (default "NinjaType <account@ninjatype.com>", must be on a Resend-verified domain).
 }

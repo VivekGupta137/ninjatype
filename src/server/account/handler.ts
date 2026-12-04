@@ -9,7 +9,8 @@ import { isOrderKind } from "../../lib/adPlans";
 import { handleTeacherApi, isTeacherPath } from "./teacherDispatch";
 import { studentLinkFor, teacherMe } from "./teacher";
 import { applyTeacherSubscriptionEvent } from "./teacherBilling";
-import { createAuth, isAllowedOrigin, signupCaptchaSiteKey } from "./auth";
+import { createAuth, isAllowedOrigin, signupCaptchaSiteKey, type AuthDeps } from "./auth";
+import { emailConfigured } from "./email";
 import type { Env } from "./env";
 
 const json = (body: unknown, status = 200, headers: HeadersInit = {}) =>
@@ -23,6 +24,14 @@ function missingAdvertiserMigration(error: unknown): string | undefined {
     const table = /no such table:\s*(?:main\.)?(ad_order|advertiser_access)\b/i.exec(error.message)?.[1];
     return table === "ad_order" ? "0005" : table === "advertiser_access" ? "0006" : undefined;
 }
+
+/** Better Auth session cookie (`better-auth.session_token`, `__Secure-` prefixed over HTTPS). */
+const SESSION_COOKIE = /(?:^|;\s*)(?:__Secure-)?better-auth\.session_token=/;
+export const hasSessionCookie = (request: Request) => SESSION_COOKIE.test(request.headers.get("cookie") ?? "");
+
+/** Signed-out requests (most traffic: every page view calls /api/me) never touch the database. */
+const sessionFor = (auth: ReturnType<typeof createAuth>, request: Request) =>
+    hasSessionCookie(request) ? auth.api.getSession({ headers: request.headers }) : Promise.resolve(null);
 
 export async function handle(request: Request, env: Env, auth: ReturnType<typeof createAuth>, client?: Client): Promise<Response> {
     // Pages serves "/api/me/" and "/api/me" alike; normalise the trailing slash.
@@ -46,7 +55,7 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
         return json({ result: advertiser ?? await applyDodoEvent(client, request.headers.get("webhook-id") ?? "", event ?? {}) });
     }
     if (pathname.startsWith("/api/advertiser") && client) {
-        const session = await auth.api.getSession({ headers: request.headers });
+        const session = await sessionFor(auth, request);
         if (!session) return json({ error: "Sign in first" }, 401);
         try {
             if (pathname === "/api/advertiser/enable" && request.method === "POST") {
@@ -99,7 +108,7 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
         }
     }
     if ((pathname === "/api/billing/checkout" || pathname === "/api/billing/portal" || pathname === "/api/billing/confirm") && request.method === "POST" && client) {
-        const session = await auth.api.getSession({ headers: request.headers });
+        const session = await sessionFor(auth, request);
         if (!session) return json({ error: "Sign in first" }, 401);
         if (!billingConfigured(env)) return json({ error: "Billing is not available yet" }, 503);
         const origin = new URL(env.BETTER_AUTH_URL).origin;
@@ -114,17 +123,18 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
         }
         const { plan } = (await request.json().catch(() => ({}))) as { plan?: string };
         if (plan !== "monthly" && plan !== "yearly") return json({ error: "Unknown plan" }, 400);
-        if ((await getEntitlement(client, env, session.user)).source === "dodo" && (await getEntitlement(client, env, session.user)).pro) return json({ error: "Already subscribed" }, 409);
+        const entitlement = await getEntitlement(client, env, session.user);
+        if (entitlement.source === "dodo" && entitlement.pro) return json({ error: "Already subscribed" }, 409);
         return json({ url: await createCheckout(env, session.user, plan as Plan, `${origin}/pro/`) });
     }
     if (isTeacherPath(pathname) && client) {
-        const session = await auth.api.getSession({ headers: request.headers });
+        const session = await sessionFor(auth, request);
         if (!session) return json({ error: "Sign in first" }, 401);
         return handleTeacherApi({ request, pathname, client, env, user: session.user, json });
     }
-    if (pathname === "/api/auth-config" && request.method === "GET") return json({ signupCaptchaSiteKey: signupCaptchaSiteKey(env) });
+    if (pathname === "/api/auth-config" && request.method === "GET") return json({ signupCaptchaSiteKey: signupCaptchaSiteKey(env), emailVerification: emailConfigured(env) });
     if (pathname === "/api/me" && request.method === "GET") {
-        const session = await auth.api.getSession({ headers: request.headers });
+        const session = await sessionFor(auth, request);
         if (!session) return json({ user: null, pro: false });
         const { id, name, email } = session.user;
         // Entitlement is server-side only: subscription rows, or PRO_GRANT_EMAILS.
@@ -143,13 +153,13 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
         return json({ user: { id, name, email }, ...ent, advertiser, teacher, teacherLink });
     }
     if (pathname === "/api/learn-sync" && client) {
-        const session = await auth.api.getSession({ headers: request.headers });
+        const session = await sessionFor(auth, request);
         if (!session) return json({ error: "Sign in to sync" }, 401);
         if (!(await getEntitlement(client, env, session.user)).pro) return json({ error: "pro_required" }, 402);
         return handleLearnSync(request, client, session.user.id);
     }
     if (pathname === "/api/sync" && client) {
-        const session = await auth.api.getSession({ headers: request.headers });
+        const session = await sessionFor(auth, request);
         if (!session) return json({ error: "Sign in to sync" }, 401);
         if (!(await getEntitlement(client, env, session.user)).pro) return json({ error: "pro_required" }, 402);
         return handleSync(request, client, session.user.id);
@@ -160,8 +170,11 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
 /** Per-request entry used by `functions/api/[[path]].ts`: origin check, DB client, route, cleanup. */
 const REQUIRED: (keyof Env)[] = ["TURSO_DATABASE_URL", "BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "ALLOWED_ORIGINS"];
 
-export async function handleRequest(request: Request, env: Env): Promise<Response> {
-    const missing = REQUIRED.filter(k => !env[k]);
+/** Deployed (non-localhost) environments must send verification and reset email; otherwise sign-ups would silently skip verification. */
+const LOCAL_URL = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
+
+export async function handleRequest(request: Request, env: Env, waitUntil?: AuthDeps["waitUntil"]): Promise<Response> {
+    const missing = [...REQUIRED, ...(LOCAL_URL.test(env.BETTER_AUTH_URL ?? "") ? [] : ["RESEND_API_KEY" as const])].filter(k => !env[k]);
     if (missing.length) {
         console.error(`Account API misconfigured; missing: ${missing.join(", ")}`);
         return json({ error: "Account service is not configured", missing }, 503);
@@ -170,7 +183,7 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
     if (origin && !isAllowedOrigin(env, origin)) return json({ error: "Origin not allowed" }, 403);
     const client = createClient({ url: env.TURSO_DATABASE_URL.replace(/^libsql:/, "https:"), authToken: env.TURSO_AUTH_TOKEN });
     try {
-        return await handle(request, env, createAuth(env, client), client);
+        return await handle(request, env, createAuth(env, client, { waitUntil }), client);
     } catch (e) {
         console.error("Account API error", e);
         return json({ error: "Account service error", detail: e instanceof Error ? e.message : String(e) }, 500);

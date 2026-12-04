@@ -35,24 +35,38 @@ const FRIENDLY: Record<string, string> = {
     INVALID_EMAIL_OR_PASSWORD: "Email or password is incorrect.",
     PASSWORD_TOO_SHORT: `Use at least ${MIN_PASSWORD} characters for your password.`,
     INVALID_PASSWORD: "That password is not correct.",
+    INVALID_TOKEN: "This link is invalid or was already used. Request a new one.",
+    TOKEN_EXPIRED: "This link has expired. Request a new one.",
 };
+
+/** Sign-in with an address that has not been confirmed yet. The UI offers to resend the verification email. */
+export class EmailNotVerifiedError extends Error { constructor() { super("Confirm your email first. Check your inbox for the link we sent."); } }
 
 /** The Turnstile check was missing, expired or rejected; the widget must be redone before retrying. */
 export class CaptchaError extends Error { constructor() { super("Security check failed. Complete it again and retry."); } }
 
-/** Public Turnstile site key for sign-up, or null when bot protection is not configured. */
-let captchaKey: Promise<string | null> | undefined;
-export function fetchSignupCaptchaKey(): Promise<string | null> {
-    captchaKey ??= fetch(apiPath("/api/auth-config"), { credentials: "include", cache: "no-store" })
-        .then(async r => r.ok ? ((await r.json()) as { signupCaptchaSiteKey?: string | null }).signupCaptchaSiteKey ?? null : null).catch(() => { captchaKey = undefined; return null; });
-    return captchaKey;
+/** Public auth settings: the Turnstile site key (null when bot protection is off) and whether account emails are sent. */
+export interface AuthConfig { signupCaptchaSiteKey: string | null; emailVerification: boolean }
+let authConfig: Promise<AuthConfig> | undefined;
+export function fetchAuthConfig(): Promise<AuthConfig> {
+    authConfig ??= fetch(apiPath("/api/auth-config"), { credentials: "include", cache: "no-store" })
+        .then(async r => {
+            const data = r.ok ? ((await r.json()) as Partial<AuthConfig>) : {};
+            return { signupCaptchaSiteKey: data.signupCaptchaSiteKey ?? null, emailVerification: !!data.emailVerification };
+        })
+        .catch(() => { authConfig = undefined; return { signupCaptchaSiteKey: null, emailVerification: false }; });
+    return authConfig;
 }
+export const fetchSignupCaptchaKey = () => fetchAuthConfig().then(c => c.signupCaptchaSiteKey);
 
-async function post(path: string, body: unknown, extraHeaders: Record<string, string> = {}): Promise<void> {
+const captchaHeader = (token?: string): Record<string, string> => token ? { "x-captcha-response": token } : {};
+
+async function post<T = unknown>(path: string, body: unknown, extraHeaders: Record<string, string> = {}): Promise<T> {
     const res = await fetch(apiPath(`/api/auth/${path}`), { method: "POST", credentials: "include", headers: { "content-type": "application/json", ...extraHeaders }, body: JSON.stringify(body) });
-    if (res.ok) return;
+    if (res.ok) return (await res.json().catch(() => ({}))) as T;
     const data = (await res.json().catch(() => ({}))) as { code?: string; message?: string };
     if (data.code === "MISSING_RESPONSE" || data.code === "VERIFICATION_FAILED") throw new CaptchaError();
+    if (data.code === "EMAIL_NOT_VERIFIED") throw new EmailNotVerifiedError();
     if (res.status === 429) throw new Error("Too many attempts. Wait a minute and try again.");
     throw new Error((data.code && FRIENDLY[data.code]) || data.message || "Something went wrong. Try again.");
 }
@@ -62,9 +76,27 @@ export async function fetchMe(): Promise<Me> {
     if (!res.ok) throw new Error("Could not load your account.");
     return (await res.json()) as Me;
 }
-export const signUp = (email: string, password: string, name: string, captchaToken?: string) => post("sign-up/email", { email: email.trim(), password, name: name.trim() }, captchaToken ? { "x-captcha-response": captchaToken } : {});
-export const signIn = (email: string, password: string) => post("sign-in/email", { email: email.trim(), password });
-export const signOut = () => post("sign-out", {});
+/** Same-site path the verification link returns to; Better Auth appends `?error=…` when the link is bad. */
+export const verifiedCallback = (path = "/account/") => `${path}${path.includes("?") ? "&" : "?"}verified=1`;
+
+/**
+ * Creates the account. Resolves `{ verify: true }` when the address must be confirmed first (no session yet; a link was emailed).
+ * For privacy the server answers the same way when the email already has an account.
+ */
+export async function signUp(email: string, password: string, name: string, captchaToken?: string, callbackURL = verifiedCallback()): Promise<{ verify: boolean }> {
+    const data = await post<{ token?: string | null }>("sign-up/email", { email: email.trim(), password, name: name.trim(), callbackURL }, captchaHeader(captchaToken));
+    return { verify: !data.token };
+}
+export const signIn = (email: string, password: string) => post("sign-in/email", { email: email.trim(), password }).then(() => undefined);
+export const signOut = () => post("sign-out", {}).then(() => undefined);
+/** Emails a new confirmation link (no-op on the server for unknown or already-confirmed addresses). */
+export const resendVerification = (email: string, captchaToken?: string, callbackURL = verifiedCallback()) =>
+    post("send-verification-email", { email: email.trim(), callbackURL }, captchaHeader(captchaToken)).then(() => undefined);
+/** Emails a password-reset link. Always succeeds for well-formed addresses so it cannot reveal which emails have accounts. */
+export const requestPasswordReset = (email: string, captchaToken?: string) =>
+    post("request-password-reset", { email: email.trim(), redirectTo: "/account/?mode=reset" }, captchaHeader(captchaToken)).then(() => undefined);
+/** Sets a new password with the token from the reset link. Signs out every other session. */
+export const resetPassword = (newPassword: string, token: string) => post("reset-password", { newPassword, token }).then(() => undefined);
 /** Opens Dodo Payments checkout (plan) or the Customer Portal for an existing subscriber. Resolves to the URL to redirect to. */
 async function billingUrl(path: string, body?: unknown): Promise<string> {
     const res = await fetch(apiPath(path), { method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}) });
@@ -82,7 +114,7 @@ export async function confirmSubscription(subscriptionId: string): Promise<boole
     } catch { return false; }
 }
 export const portalUrl = () => billingUrl("/api/billing/portal");
-export const deleteAccount = (password: string) => post("delete-user", { password });
+export const deleteAccount = (password: string) => post("delete-user", { password }).then(() => undefined);
 
 /** History sync endpoints (`/api/sync`). 409 means history was cleared on another device. */
 export interface SyncPull { sessions: unknown[]; days: string[]; clearedAt: number; cursor: number; more: boolean }

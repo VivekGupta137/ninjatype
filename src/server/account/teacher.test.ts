@@ -20,7 +20,7 @@ beforeAll(async () => {
     await client.executeMultiple(`create table "user" ("id" text primary key, "name" text not null, "email" text not null);`);
     // Apply this feature's migrations (0009 and any sibling teacher migrations merged later).
     const dir = new URL("../../../db/account-migrations/", import.meta.url);
-    for (const f of readdirSync(dir).filter(n => /^00(09|1\d)_/.test(n)).sort()) await client.executeMultiple(readFileSync(new URL(f, dir), "utf8"));
+    for (const f of readdirSync(dir).filter(n => /^00(09|1\d)_teacher/.test(n)).sort()) await client.executeMultiple(readFileSync(new URL(f, dir), "utf8"));
 });
 afterAll(() => { client.close(); rmSync(dbDir, { recursive: true, force: true }); });
 

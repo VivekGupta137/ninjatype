@@ -88,7 +88,7 @@ function FormCardDemo() {
                             {show ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                         </button>
                     </div>
-                    {signUp && <p className="acct-hint">Use 10+ characters. There is no password reset yet, so keep it somewhere safe.</p>}
+                    {signUp && <p className="acct-hint">Use 10+ characters. We'll email you a link to confirm your address.</p>}
                 </TextField>
                 {error && (
                     <Alert status="danger" role="alert"><Alert.Indicator /><Alert.Content><Alert.Title>Something went wrong</Alert.Title><Alert.Description>This is a demo form, so nothing was sent.</Alert.Description></Alert.Content></Alert>

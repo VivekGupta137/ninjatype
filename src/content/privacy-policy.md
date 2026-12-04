@@ -1,6 +1,6 @@
 ---
 title: "Privacy Policy"
-updatedDate: "2026-11-28"
+updatedDate: "2026-12-03"
 ---
 
 This policy explains how NinjaType handles information when you use its website, typing tests, lessons, races, optional accounts, the NinjaType Pro subscription, Hacker Typer, and Web Stories. NinjaType is maintained by Vivek Gupta. For privacy questions or requests, email [vivekgupta@ninjatype.com](mailto:vivekgupta@ninjatype.com).
@@ -36,7 +36,7 @@ An account is needed only for NinjaType Pro. When you create one, NinjaType stor
 
 Signing in sets a cookie that keeps you signed in. It is a necessary, first-party cookie, is not readable by page scripts, and is not used for advertising or analytics. Signing out ends the session.
 
-Your email address is used to sign you in, to tie a subscription to your account, and to contact you about the account, billing, or a request you make. It is not used for marketing email and is not shared with sponsors. NinjaType does not currently send verification or password-reset emails.
+Your email address is used to sign you in, to tie a subscription to your account, and to contact you about the account, billing, or a request you make. It is not used for marketing email and is not shared with sponsors. NinjaType sends two kinds of account email: a link to confirm your address when you sign up, and a password-reset link when you ask for one. These are sent through our email provider, Resend, which processes your address only to deliver them.
 
 The profile picture you choose on the account page, and the record of whether this browser last saw a Pro account, are stored in your browser only.
 
@@ -84,11 +84,13 @@ A room invitation or room name is not a guarantee of a private conversation. Use
 
 NinjaType uses Cloudflare to deliver the website and operate multiplayer services. Like other web requests, visits and connections can expose an IP address, requested URL, browser and device information, request time, and technical error or security information to the hosting provider.
 
-Online room entry uses Cloudflare Turnstile to help distinguish legitimate requests from automated abuse. The service sends the verification token and connecting IP address to Cloudflare for verification. Turnstile also processes browser and device signals as described in Cloudflare's policies.
+Online room entry, account sign-up, password-reset requests and requests to resend a confirmation link use Cloudflare Turnstile to help distinguish legitimate requests from automated abuse. The service sends the verification token and connecting IP address to Cloudflare for verification. Turnstile also processes browser and device signals as described in Cloudflare's policies.
 
 These services support page delivery, connection recovery, score validation, reliability, and abuse prevention. See [Cloudflare's Privacy Policy](https://www.cloudflare.com/privacypolicy/) for its practices.
 
 Account, subscription, and synced history and lesson records are processed by NinjaType's account service on Cloudflare and stored in a database hosted by **Turso**. Connections to it are encrypted in transit. See [Turso's Privacy Policy](https://turso.tech/privacy-policy) for its practices. No online service can be guaranteed to be perfectly secure; use a unique password for your account.
+
+Account confirmation and password-reset emails are delivered by **Resend**, which receives your email address, display name and the one-time link in the message. Confirmation links expire after 24 hours and reset links after 1 hour. See [Resend's Privacy Policy](https://resend.com/legal/privacy-policy) for its practices.
 
 ## Analytics, cookies, and external resources
 

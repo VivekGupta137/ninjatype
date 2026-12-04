@@ -1,10 +1,11 @@
 import { adPriceInCents } from "../../lib/adPlans";
 import { readFileSync } from "node:fs";
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createClient, type Client } from "@libsql/client";
 import { getMigrations } from "better-auth/db/migration";
 import { createAuth } from "./auth";
-import { handle } from "./handler";
+import { handle, handleRequest } from "./handler";
+import { resendSender, resetPasswordEmail, verificationEmail, type AuthEmail } from "./email";
 import type { Env } from "./env";
 
 const env: Env = {
@@ -33,6 +34,41 @@ beforeAll(async () => {
     await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0008_repeat_blog_reviews.sql", import.meta.url), "utf8"));
 });
 afterAll(() => client.close());
+
+/** Records every statement sent through the libSQL client. */
+function recording(inner: Client) {
+    const sql: string[] = [];
+    const text = (stmt: unknown) => typeof stmt === "string" ? stmt : (stmt as { sql: string }).sql;
+    const proxy = new Proxy(inner, {
+        get(target, key, receiver) {
+            if (key === "execute") return (stmt: unknown, ...rest: unknown[]) => { sql.push(text(stmt)); return (target.execute as (...a: unknown[]) => unknown)(stmt, ...rest); };
+            if (key === "batch") return (stmts: unknown[], ...rest: unknown[]) => { sql.push(...stmts.map(text)); return (target.batch as (...a: unknown[]) => unknown)(stmts, ...rest); };
+            const value = Reflect.get(target, key, receiver);
+            return typeof value === "function" ? value.bind(target) : value;
+        },
+    });
+    return { client: proxy, sql };
+}
+
+describe("database load", () => {
+    test("a signed-out /api/me never queries the database", async () => {
+        const rec = recording(client);
+        const res = await handle(new Request("http://localhost:4321/api/me", { headers: { origin: "http://localhost:4321" } }), env, createAuth(env, rec.client), rec.client);
+        expect(await res.json()).toEqual({ user: null, pro: false });
+        expect(rec.sql).toEqual([]);
+    });
+
+    test("a signed-in request on a fresh auth instance does not introspect the schema", async () => {
+        const email = `load-${crypto.randomUUID()}@example.com`;
+        // Own IP so this sign-up does not use up the shared rate-limit bucket of later tests.
+        const up = await call("/api/auth/sign-up/email", { method: "POST", headers: { origin: "http://localhost:4321", "content-type": "application/json", "cf-connecting-ip": "203.0.113.77" }, body: JSON.stringify({ email, password: "correct horse battery", name: "Load" }) });
+        const cookie = (up.headers.getSetCookie?.() ?? []).map(c => c.split(";")[0]).join("; ");
+        const rec = recording(client);
+        const me = await handle(new Request("http://localhost:4321/api/me", { headers: { cookie, origin: "http://localhost:4321" } }), env, createAuth(env, rec.client), rec.client);
+        expect(((await me.json()) as { user: { email: string } }).user.email).toBe(email);
+        expect(rec.sql.some(q => /sqlite_master|sqlite_schema|pragma_table_info|PRAGMA table_info/i.test(q))).toBe(false);
+    });
+});
 
 test("anonymous /api/me is not signed in and not Pro", async () => {
     const body = await (await call("/api/me")).json();
@@ -455,6 +491,131 @@ test("/api/auth-config is served by the handler, not Better Auth", async () => {
     for (const path of ["/api/auth-config", "/api/auth-config/"]) {
         const res = await handle(new Request(`http://localhost:4321${path}`), withKeys, createAuth(withKeys, client), client);
         expect(res.status).toBe(200);
-        expect(await res.json()).toEqual({ signupCaptchaSiteKey: "1x00000000000000000000AA" });
+        expect(await res.json()).toEqual({ signupCaptchaSiteKey: "1x00000000000000000000AA", emailVerification: false });
     }
+});
+
+describe("email verification and password reset (Resend configured)", () => {
+    const mailEnv: Env = { ...env, RESEND_API_KEY: "re_test" };
+    const sent: AuthEmail[] = [];
+    let mailAuth: ReturnType<typeof createAuth>;
+    const req = (path: string, init: RequestInit = {}, cookie = "") => handle(new Request(path.startsWith("http") ? path : `http://localhost:4321${path}`, { ...init, headers: { origin: "http://localhost:4321", "content-type": "application/json", "cf-connecting-ip": `10.1.0.${++ipCounter}`, ...(cookie ? { cookie } : {}) } }), mailEnv, mailAuth, client);
+    const post = (path: string, body: unknown) => req(path, { method: "POST", body: JSON.stringify(body) });
+    const linkIn = (mail: AuthEmail | undefined) => /https?:\/\/\S+?(?=\s|$)/.exec(mail?.text ?? "")?.[0] ?? "";
+    const cookieOf = (res: Response) => (res.headers.getSetCookie?.() ?? []).map(c => c.split(";")[0]).join("; ");
+    beforeAll(() => { mailAuth = createAuth(mailEnv, client, { sendEmail: async m => { sent.push(m); } }); });
+
+    test("auth-config reports email verification", async () => {
+        expect(await (await req("/api/auth-config")).json()).toEqual({ signupCaptchaSiteKey: null, emailVerification: true });
+    });
+
+    test("sign-up sends a confirmation link and gives no session until it is opened", async () => {
+        sent.length = 0;
+        const up = await post("/api/auth/sign-up/email", { email: "verify@example.com", password: "correct horse battery", name: "Ver", callbackURL: "/account/?verified=1" });
+        expect(up.status).toBe(200);
+        expect(((await up.json()) as { token: string | null }).token).toBeNull();
+        expect(cookieOf(up)).not.toContain("session_token");
+        expect(sent).toHaveLength(1);
+        expect(sent[0]).toMatchObject({ to: "verify@example.com", subject: "Confirm your NinjaType email" });
+        const link = linkIn(sent[0]);
+        expect(link).toStartWith("http://localhost:4321/api/auth/verify-email?token=");
+
+        const blocked = await post("/api/auth/sign-in/email", { email: "verify@example.com", password: "correct horse battery" });
+        expect(blocked.status).toBe(403);
+        expect(((await blocked.json()) as { code: string }).code).toBe("EMAIL_NOT_VERIFIED");
+        expect(sent).toHaveLength(1); // sign-in has no captcha, so it never sends mail
+
+        const opened = await req(link, { redirect: "manual" });
+        expect(opened.status).toBe(302);
+        expect(opened.headers.get("location")).toBe("/account/?verified=1");
+        const me = await (await req("/api/me", {}, cookieOf(opened))).json() as { user: { email: string } };
+        expect(me.user.email).toBe("verify@example.com");
+        expect((await post("/api/auth/sign-in/email", { email: "verify@example.com", password: "correct horse battery" })).status).toBe(200);
+    });
+
+    test("a bad confirmation link returns to the callback with an error", async () => {
+        const res = await req("/api/auth/verify-email?token=nope&callbackURL=%2Faccount%2F%3Fverified%3D1", { redirect: "manual" });
+        expect(res.headers.get("location")).toBe("/account/?verified=1&error=INVALID_TOKEN");
+    });
+
+    test("signing up again with a taken email does not reveal the account", async () => {
+        const again = await post("/api/auth/sign-up/email", { email: "verify@example.com", password: "another long password", name: "Other" });
+        expect(again.status).toBe(200);
+    });
+
+    test("verification can be resent for unconfirmed addresses only", async () => {
+        await post("/api/auth/sign-up/email", { email: "resend@example.com", password: "correct horse battery", name: "Re" });
+        sent.length = 0;
+        expect((await post("/api/auth/send-verification-email", { email: "resend@example.com", callbackURL: "/account/?verified=1" })).status).toBe(200);
+        expect((await post("/api/auth/send-verification-email", { email: "verify@example.com" })).status).toBe(200); // already confirmed
+        expect((await post("/api/auth/send-verification-email", { email: "nobody@example.com" })).status).toBe(200);
+        expect(sent.map(m => m.to)).toEqual(["resend@example.com"]);
+    });
+
+    test("password reset: generic response, one-time link, new password works and old one does not", async () => {
+        sent.length = 0;
+        expect((await post("/api/auth/request-password-reset", { email: "nobody@example.com", redirectTo: "/account/?mode=reset" })).status).toBe(200);
+        expect(sent).toHaveLength(0);
+        expect((await post("/api/auth/request-password-reset", { email: "verify@example.com", redirectTo: "/account/?mode=reset" })).status).toBe(200);
+        expect(sent).toHaveLength(1);
+        expect(sent[0]!.subject).toBe("Reset your NinjaType password");
+        const opened = await req(linkIn(sent[0]), { redirect: "manual" });
+        const location = new URL(opened.headers.get("location")!, "http://localhost:4321");
+        expect(location.pathname).toBe("/account/");
+        expect(location.searchParams.get("mode")).toBe("reset");
+        const token = location.searchParams.get("token")!;
+        expect(token).toBeTruthy();
+        expect((await post("/api/auth/reset-password", { newPassword: "short", token })).status).toBe(400);
+        expect((await post("/api/auth/reset-password", { newPassword: "brand new password", token })).status).toBe(200);
+        expect((await post("/api/auth/reset-password", { newPassword: "another new password", token })).status).toBe(400);
+        expect((await post("/api/auth/sign-in/email", { email: "verify@example.com", password: "correct horse battery" })).status).toBe(401);
+        expect((await post("/api/auth/sign-in/email", { email: "verify@example.com", password: "brand new password" })).status).toBe(200);
+    });
+
+    test("email-sending routes allow 5 requests per IP per 15 minutes", async () => {
+        const fromIp = () => handle(new Request("http://localhost:4321/api/auth/request-password-reset", { method: "POST", body: JSON.stringify({ email: "nobody@example.com" }), headers: { origin: "http://localhost:4321", "content-type": "application/json", "cf-connecting-ip": "10.3.0.1" } }), mailEnv, mailAuth, client);
+        const statuses = [];
+        for (let i = 0; i < 6; i++) statuses.push((await fromIp()).status);
+        expect(statuses).toEqual([200, 200, 200, 200, 200, 429]);
+    });
+
+    test("with Turnstile on, sign-up, reset requests and resends all need a token; sign-in does not", async () => {
+        const keyed: Env = { ...mailEnv, TURNSTILE_SITE_KEY: "1x00000000000000000000AA", TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA" };
+        const keyedAuth = createAuth(keyed, client, { sendEmail: async () => {} });
+        const send = (path: string, body: unknown) => handle(new Request(`http://localhost:4321${path}`, { method: "POST", body: JSON.stringify(body), headers: { origin: "http://localhost:4321", "content-type": "application/json", "cf-connecting-ip": `10.2.0.${++ipCounter}` } }), keyed, keyedAuth, client);
+        for (const [path, body] of [
+            ["/api/auth/sign-up/email", { email: "bot@example.com", password: "correct horse battery", name: "Bot" }],
+            ["/api/auth/request-password-reset", { email: "verify@example.com" }],
+            ["/api/auth/send-verification-email", { email: "resend@example.com" }],
+        ] as const) {
+            const res = await send(path, body);
+            expect(res.status).toBe(400);
+            expect(((await res.json()) as { code: string }).code).toBe("MISSING_RESPONSE");
+        }
+        expect((await send("/api/auth/sign-in/email", { email: "verify@example.com", password: "brand new password" })).status).toBe(200);
+    });
+});
+
+test("deployed environments refuse to run without Resend", async () => {
+    const res = await handleRequest(new Request("https://www.ninjatype.com/api/me"), { ...env, BETTER_AUTH_URL: "https://www.ninjatype.com", ALLOWED_ORIGINS: "https://www.ninjatype.com" });
+    expect(res.status).toBe(503);
+    expect(((await res.json()) as { missing: string[] }).missing).toEqual(["RESEND_API_KEY"]);
+});
+
+test("Resend sender posts one email with an idempotency key and retries once on server errors", async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    let status = 500;
+    const fake = (async (url: string, init: RequestInit) => { calls.push({ url, init }); const r = new Response("{}", { status }); status = 200; return r; }) as unknown as typeof fetch;
+    await resendSender({ RESEND_API_KEY: "re_x" }, fake)(verificationEmail("a@example.com", "A <b>", "https://www.ninjatype.com/api/auth/verify-email?token=t&callbackURL=%2F"));
+    expect(calls).toHaveLength(2);
+    expect(calls[0]!.url).toBe("https://api.resend.com/emails");
+    const headers = calls[0]!.init.headers as Record<string, string>;
+    expect(headers.Authorization).toBe("Bearer re_x");
+    expect(headers["Idempotency-Key"]).toBe((calls[1]!.init.headers as Record<string, string>)["Idempotency-Key"]);
+    const body = JSON.parse(calls[0]!.init.body as string);
+    expect(body).toMatchObject({ from: "NinjaType <account@ninjatype.com>", to: ["a@example.com"], subject: "Confirm your NinjaType email" });
+    expect(body.html).toContain("A &lt;b&gt;");
+    expect(body.html).toContain("token=t&amp;callbackURL=%2F");
+    status = 422;
+    await expect(resendSender({ RESEND_API_KEY: "re_x" }, fake)(resetPasswordEmail("a@example.com", "A", "https://x/"))).rejects.toThrow(/422/);
 });

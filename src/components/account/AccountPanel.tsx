@@ -13,8 +13,9 @@ import AvatarPreview from "@/components/share/AvatarPreview";
 import TextLink from "@/components/ui/TextLink";
 import { loadProfileAvatar, nextVariant, saveProfileAvatar, DEFAULT_PROFILE_AVATAR, type ProfileAvatar as AvatarChoice } from "@/lib/profileAvatar";
 import { SHARE_AVATAR_LABELS, SHARE_AVATAR_STYLES, isShareAvatarStyle } from "@/lib/shareAvatar";
-import SignupCaptcha, { useSignupCaptchaKey } from "./SignupCaptcha";
-import { deleteAccount, MIN_PASSWORD, signIn, signOut, signUp, validateCredentials } from "@/lib/accountApi";
+import { useAuthConfig, useCaptcha } from "./SignupCaptcha";
+import { CheckInbox, ForgotPassword, ResetPasswordForm } from "./EmailFlows";
+import { deleteAccount, EmailNotVerifiedError, MIN_PASSWORD, signIn, signOut, signUp, validateCredentials, verifiedCallback } from "@/lib/accountApi";
 import { nextLabel, safeNext } from "@/lib/accountNext";
 import "@/styles/ui.css";
 import "@/styles/account.css";
@@ -32,14 +33,44 @@ function ErrorAlert({ message }: { message: string }) {
 
 type Mode = "signIn" | "signUp";
 
-/** Query params: `?next=/pro/` (where to go after signing in) and `?mode=signup`. Read after mount so server and client markup match. */
+interface Params { next: string | null; mode: Mode; resetToken: string | null; verified: boolean; linkError: string | null; resetLink: boolean }
+
+/**
+ * Query params: `?next=/pro/` (where to go after signing in), `?mode=signup`, and the email-link returns:
+ * `?verified=1[&error=…]` (confirmation link) and `?mode=reset&token=…|error=…` (password reset link).
+ * Read after mount so server and client markup match; one-time tokens are removed from the address bar immediately.
+ */
 function useParams() {
-    const [params, setParams] = useState<{ next: string | null; mode: Mode }>({ next: null, mode: "signIn" });
+    const [params, setParams] = useState<Params>({ next: null, mode: "signIn", resetToken: null, verified: false, linkError: null, resetLink: false });
     useEffect(() => {
         const q = new URLSearchParams(window.location.search);
-        setParams({ next: safeNext(q.get("next")), mode: q.get("mode") === "signup" ? "signUp" : "signIn" });
+        const resetLink = q.get("mode") === "reset";
+        const verified = q.get("verified") === "1";
+        setParams({ next: safeNext(q.get("next")), mode: q.get("mode") === "signup" ? "signUp" : "signIn", resetToken: resetLink ? q.get("token") : null, verified, linkError: q.get("error"), resetLink });
+        if (resetLink || verified) {
+            for (const k of ["mode", "token", "verified", "error"]) q.delete(k);
+            const rest = q.toString();
+            history.replaceState(null, "", `${window.location.pathname}${rest ? `?${rest}` : ""}`);
+        }
     }, []);
     return params;
+}
+
+const LINK_ERRORS: Record<string, string> = {
+    TOKEN_EXPIRED: "This link has expired.",
+    INVALID_TOKEN: "This link is invalid or was already used.",
+    USER_NOT_FOUND: "This account no longer exists.",
+};
+
+/** Result banner after following a confirmation or reset link. */
+function LinkNotice({ verified, resetLink, linkError }: Pick<Params, "verified" | "resetLink" | "linkError">) {
+    if (!verified && !resetLink) return null;
+    if (linkError) {
+        const what = resetLink ? "Request a new reset link from “Forgot password?”." : "Sign in to send a new confirmation link.";
+        return <Alert status="danger" role="alert"><Alert.Indicator /><Alert.Content><Alert.Title>{LINK_ERRORS[linkError] ?? "This link did not work."}</Alert.Title><Alert.Description>{what}</Alert.Description></Alert.Content></Alert>;
+    }
+    if (verified) return <Alert status="success" role="status"><Alert.Indicator /><Alert.Content><Alert.Title>Email confirmed</Alert.Title><Alert.Description>Your account is active.</Alert.Description></Alert.Content></Alert>;
+    return null;
 }
 
 function PasswordField({ label, value, onChange, autoComplete, placeholder, hint }: { label: string; value: string; onChange: (v: string) => void; autoComplete: string; placeholder?: string; hint?: string }) {
@@ -58,17 +89,24 @@ function PasswordField({ label, value, onChange, autoComplete, placeholder, hint
     );
 }
 
-function AuthForm({ initialMode, next }: { initialMode: Mode; next: string | null }) {
-    const [mode, setMode] = useState<Mode>(initialMode);
+type View = Mode | "forgot" | "reset" | "inbox" | "unverified";
+
+function AuthForm({ initialMode, next, resetToken, resetLink }: { initialMode: Mode; next: string | null; resetToken: string | null; resetLink: boolean }) {
+    const [view, setView] = useState<View>(resetToken ? "reset" : resetLink ? "forgot" : initialMode);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [name, setName] = useState("");
     const [error, setError] = useState<string | null>(null);
+    const [info, setInfo] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
-    const captchaKey = useSignupCaptchaKey();
-    const [captchaToken, setCaptchaToken] = useState("");
-    const [captchaAttempt, setCaptchaAttempt] = useState(0);
-    useEffect(() => setMode(initialMode), [initialMode]);
+    const config = useAuthConfig();
+    const emailOn = !!config?.emailVerification;
+    const mode: Mode = view === "signUp" ? "signUp" : "signIn";
+    const captcha = useCaptcha("signup", view === "signUp");
+    useEffect(() => setView(resetToken ? "reset" : resetLink ? "forgot" : initialMode), [initialMode, resetToken, resetLink]);
+    const go = (v: View) => { setView(v); setError(null); setInfo(null); };
+    // The confirmation link returns here (or to `next`); Better Auth signs the user in when it is opened.
+    const callbackURL = verifiedCallback(next ? `/account/?next=${encodeURIComponent(next)}` : "/account/");
 
     const submit = async (event: SyntheticEvent) => {
         event.preventDefault();
@@ -76,31 +114,50 @@ function AuthForm({ initialMode, next }: { initialMode: Mode; next: string | nul
         if (problem) return setError(problem);
         setBusy(true);
         setError(null);
+        setInfo(null);
         try {
-            await (mode === "signUp" ? signUp(email, password, name, captchaToken) : signIn(email, password));
-            setPassword("");
+            if (mode === "signUp") {
+                const { verify } = await signUp(email, password, name, captcha.token, callbackURL);
+                setPassword("");
+                if (verify) { setView("inbox"); return; }
+            } else {
+                await signIn(email, password);
+                setPassword("");
+            }
             if (next) { window.location.assign(next); return; }
             await refreshAccount();
         } catch (e) {
+            if (e instanceof EmailNotVerifiedError) { setPassword(""); setView("unverified"); return; }
             setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
-            if (mode === "signUp") setCaptchaAttempt(n => n + 1); // tokens are single-use
         } finally {
+            if (mode === "signUp") captcha.consumed(); // tokens are single-use
             setBusy(false);
         }
     };
+
+    if (view === "reset" && resetToken) return <Card className="acct-card"><ResetPasswordForm token={resetToken} onRestart={() => go("forgot")} onDone={() => { go("signIn"); setInfo("Password updated. Sign in with your new password."); }} /></Card>;
+    if (view === "forgot") return <Card className="acct-card"><ForgotPassword initialEmail={email} onBack={() => go("signIn")} /></Card>;
+    if (view === "inbox" || view === "unverified") return (
+        <Card className="acct-card">
+            <h2>{view === "inbox" ? "Confirm your email" : "One more step"}</h2>
+            <CheckInbox email={email.trim()} callbackURL={callbackURL} sent={view === "inbox"} />
+            <div className="acct-actions"><KeyButton size="sm" variant="ghost" onPress={() => go("signIn")}>Back to sign in</KeyButton></div>
+        </Card>
+    );
 
     const signUpMode = mode === "signUp";
     return (
         <Card className="acct-card">
             <ToggleButtonGroup className="key-group acct-switch" selectionMode="single" disallowEmptySelection aria-label="Sign in or create an account"
-                selectedKeys={new Set([mode])} onSelectionChange={keys => { const key = [...keys][0] as Mode | undefined; if (key) { setMode(key); setError(null); } }}>
+                selectedKeys={new Set([mode])} onSelectionChange={keys => { const key = [...keys][0] as Mode | undefined; if (key) go(key); }}>
                 <ToggleButton id="signIn" className="key-btn key-btn--ghost">Sign in</ToggleButton>
                 <ToggleButton id="signUp" className="key-btn key-btn--ghost">Create account</ToggleButton>
             </ToggleButtonGroup>
             <div>
                 <h2>{signUpMode ? "Create your free account" : "Welcome back"}</h2>
-                <p className="acct-note">{signUpMode ? "Takes a few seconds. No card needed." : "Sign in to sync your history and manage Pro."}</p>
+                <p className="acct-note">{signUpMode ? (emailOn ? "Takes a few seconds. No card needed. We'll email you a link to confirm your address." : "Takes a few seconds. No card needed.") : "Sign in to sync your history and manage Pro."}</p>
             </div>
+            {info && <Alert status="success" role="status"><Alert.Indicator /><Alert.Content><Alert.Title>{info}</Alert.Title></Alert.Content></Alert>}
             <form className="acct-form" onSubmit={submit} noValidate>
                 {signUpMode && (
                     <TextField name="name" autoComplete="nickname" value={name} onChange={setName} isRequired>
@@ -113,13 +170,14 @@ function AuthForm({ initialMode, next }: { initialMode: Mode; next: string | nul
                     <Input placeholder="you@example.com" />
                 </TextField>
                 <PasswordField label="Password" value={password} onChange={setPassword} autoComplete={signUpMode ? "new-password" : "current-password"}
-                    placeholder={`At least ${MIN_PASSWORD} characters`} hint={signUpMode ? `Use ${MIN_PASSWORD}+ characters. There is no password reset yet, so keep it somewhere safe.` : undefined} />
-                {signUpMode && captchaKey && <SignupCaptcha siteKey={captchaKey} attempt={captchaAttempt} onToken={setCaptchaToken} />}
+                    placeholder={`At least ${MIN_PASSWORD} characters`} hint={signUpMode ? (emailOn ? `Use ${MIN_PASSWORD}+ characters.` : `Use ${MIN_PASSWORD}+ characters. There is no password reset yet, so keep it somewhere safe.`) : undefined} />
+                {signUpMode && captcha.widget}
                 {error && <ErrorAlert message={error} />}
-                <KeyButton type="submit" variant="primary" className="acct-submit" isDisabled={busy || (signUpMode && (captchaKey === undefined || (!!captchaKey && !captchaToken)))}>
+                <KeyButton type="submit" variant="primary" className="acct-submit" isDisabled={busy || !captcha.ready}>
                     {busy ? "Please wait…" : signUpMode ? "Create account" : "Sign in"}
                 </KeyButton>
             </form>
+            {!signUpMode && emailOn && <div className="acct-actions"><KeyButton size="sm" variant="ghost" onPress={() => go("forgot")}>Forgot password?</KeyButton></div>}
             {signUpMode && <p className="acct-note">By creating an account you agree to the <TextLink variant="underline" size="sm" href="/terms-of-service/">Terms of Service</TextLink> and <TextLink variant="underline" size="sm" href="/privacy-policy/">Privacy Policy</TextLink>.</p>}
             {next && <p className="acct-note">You'll go back to {nextLabel(next)} afterwards.</p>}
         </Card>
@@ -229,11 +287,18 @@ function Signed({ id, name, email, pro, advertiser, next }: { id: string; name: 
 
 export default function AccountPanel() {
     const account = useStore($account);
-    const { next, mode } = useParams();
+    const { next, mode, resetToken: linkToken, resetLink, verified, linkError } = useParams();
+    const [resetUsed, setResetUsed] = useState(false);
+    const resetToken = resetUsed ? null : linkToken;
     useEffect(() => { void refreshAccount(); }, []);
 
     if (account.status === "loading") return <p className="acct-note" aria-live="polite">Loading your account…</p>;
     if (account.status === "error") return <ErrorAlert message={account.message} />;
-    if (account.status === "out") return <div className="acct-grid acct-grid--auth"><AuthForm initialMode={mode} next={next} /><WhyAccount /></div>;
-    return <Signed id={account.user.id} name={account.user.name} email={account.user.email} pro={account.pro} advertiser={!!account.advertiser} next={next} />;
+    const notice = resetUsed
+        ? <Alert status="success" role="status"><Alert.Indicator /><Alert.Content><Alert.Title>Password updated. Sign in with your new password.</Alert.Title></Alert.Content></Alert>
+        : <LinkNotice verified={verified} resetLink={resetLink && !linkToken} linkError={linkError} />;
+    if (account.status === "out") return <div className="acct-stack">{notice}<div className="acct-grid acct-grid--auth"><AuthForm initialMode={mode} next={next} resetToken={resetToken} resetLink={resetLink} /><WhyAccount /></div></div>;
+    // A reset link opened while signed in still works; saving it signs out every session, including this one.
+    const reset = resetToken ? <Card className="acct-card"><ResetPasswordForm token={resetToken} onRestart={() => window.location.assign("/account/")} onDone={() => { setResetUsed(true); void refreshAccount(); }} /></Card> : null;
+    return <div className="acct-stack">{notice}{reset}<Signed id={account.user.id} name={account.user.name} email={account.user.email} pro={account.pro} advertiser={!!account.advertiser} next={next} /></div>;
 }

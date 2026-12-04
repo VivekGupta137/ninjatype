@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import { fetchSignupCaptchaKey } from "@/lib/accountApi";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { fetchAuthConfig, type AuthConfig } from "@/lib/accountApi";
+
+/** Turnstile action per form; must match `CAPTCHA_ACTIONS` in `src/server/account/auth.ts`. */
+export type CaptchaAction = "signup" | "reset" | "verify";
 
 interface TurnstileAPI {
     render(container: HTMLElement, options: Record<string, unknown>): string;
@@ -25,18 +28,40 @@ function loadScript(): Promise<void> {
     return loading;
 }
 
-/** Whether sign-up needs a Turnstile token. `null` while the config loads (treat as "not ready"). */
+/** Public auth settings; `undefined` while loading (treat as "not ready"). */
+export function useAuthConfig(): AuthConfig | undefined {
+    const [config, setConfig] = useState<AuthConfig | undefined>(undefined);
+    useEffect(() => { let live = true; void fetchAuthConfig().then(c => { if (live) setConfig(c); }); return () => { live = false; }; }, []);
+    return config;
+}
+
+/** Turnstile site key: `null` = bot protection off, `undefined` = still loading. */
 export function useSignupCaptchaKey(): string | null | undefined {
-    const [key, setKey] = useState<string | null | undefined>(undefined);
-    useEffect(() => { let live = true; void fetchSignupCaptchaKey().then(k => { if (live) setKey(k); }); return () => { live = false; }; }, []);
-    return key;
+    return useAuthConfig()?.signupCaptchaSiteKey;
 }
 
 /**
- * Cloudflare Turnstile for account creation. Calls `onToken("")` whenever the token is missing, expired or consumed.
+ * State for one captcha-protected form. `ready` is false until a token is available (or protection is off);
+ * call `consumed()` after every submit, because a token works once.
+ */
+export function useCaptcha(action: CaptchaAction, enabled = true): { token: string; ready: boolean; consumed: () => void; widget: ReactNode } {
+    const key = useSignupCaptchaKey();
+    const [token, setToken] = useState("");
+    const [attempt, setAttempt] = useState(0);
+    const on = enabled && !!key;
+    return {
+        token,
+        ready: !enabled || key === null || (key !== undefined && !!token),
+        consumed: () => setAttempt(n => n + 1),
+        widget: on ? <SignupCaptcha siteKey={key} attempt={attempt} onToken={setToken} action={action} /> : null,
+    };
+}
+
+/**
+ * Cloudflare Turnstile for account creation and email-sending forms. Calls `onToken("")` whenever the token is missing, expired or consumed.
  * Bump `attempt` after each submit: a token is single-use, so the widget resets for a fresh check.
  */
-export default function SignupCaptcha({ siteKey, attempt, onToken, action = "signup" }: { siteKey: string; attempt: number; onToken: (token: string) => void; action?: "signup" }) {
+export default function SignupCaptcha({ siteKey, attempt, onToken, action = "signup" }: { siteKey: string; attempt: number; onToken: (token: string) => void; action?: CaptchaAction }) {
     const box = useRef<HTMLDivElement>(null);
     const widget = useRef<string | null>(null);
     const cb = useRef(onToken); cb.current = onToken;

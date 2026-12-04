@@ -1,6 +1,6 @@
 ---
 title: "Terms of Service"
-updatedDate: "2026-12-01"
+updatedDate: "2026-12-03"
 ---
 
 These Terms of Service, also referred to as Terms and Conditions, cover your use of NinjaType's website, typing tools, multiplayer features, optional accounts, the NinjaType Pro subscription, guides, and Web Stories. NinjaType is maintained by Vivek Gupta. Questions about these terms can be sent to [vivekgupta@ninjatype.com](mailto:vivekgupta@ninjatype.com).
@@ -21,7 +21,7 @@ Use the service in a way that is lawful, respectful, and consistent with the pur
 
 An account is optional and is needed only to subscribe to Pro and to use features tied to it, such as history sync. To create one you provide an email address, a display name, and a password. Give an email address you control and information that is accurate.
 
-You are responsible for keeping your password confidential and for activity under your account. Use a password you do not use elsewhere. NinjaType does not currently send verification or password-reset emails, so keep your password somewhere safe; if you lose it, contact the maintainer, who will need reasonable proof that the account is yours. One account is for one person. Do not share it, sell it, or create accounts by automated means.
+You are responsible for keeping your password confidential and for activity under your account. Use a password you do not use elsewhere. You must confirm your email address before you can sign in. If you forget your password, use “Forgot password?” on the account page to get a reset link sent to that address. One account is for one person. Do not share it, sell it, or create accounts by automated means.
 
 You can delete your account at any time from the [account page](/account/). Deletion removes the account and the practice history synced to it and cannot be undone. It does not remove practice stored in your browser, and it does not cancel a Pro subscription; cancel the subscription first as described below.
 

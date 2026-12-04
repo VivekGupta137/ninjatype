@@ -3,11 +3,12 @@ import { useStore } from "@nanostores/react";
 import { Alert, Chip, Description, FieldError, Input, Label, Modal, Switch, TextField, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { ArrowLeft, ArrowRight, Check, CircleCheck, Eye, EyeOff, Hourglass, Link as LinkIcon, LoaderCircle, Lock, LogOut, ShieldCheck } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
-import SignupCaptcha, { useSignupCaptchaKey } from "@/components/account/SignupCaptcha";
+import { useAuthConfig, useCaptcha } from "@/components/account/SignupCaptcha";
+import { CheckInbox } from "@/components/account/EmailFlows";
 import TextLink from "@/components/ui/TextLink";
 import { formatAdPrice, termById, type OrderKind, type TermId } from "@/lib/adPlans";
 import { EMPTY_DETAILS, MAX_BRAND, MAX_DESCRIPTION, httpsUrl, validateDetails, type AdvertiserDetails, type DetailsErrors } from "@/lib/advertiserForm";
-import { FieldError as ServerFieldError, MIN_PASSWORD, orderCheckoutUrl, confirmOrderPayment, enableAdvertiserFeatures, fetchOrders, saveOrder, submitOrder, signIn, signOut, signUp, validateCredentials, type AdvertiserRecord } from "@/lib/accountApi";
+import { FieldError as ServerFieldError, MIN_PASSWORD, orderCheckoutUrl, confirmOrderPayment, enableAdvertiserFeatures, EmailNotVerifiedError, fetchOrders, saveOrder, submitOrder, signIn, signOut, signUp, validateCredentials, type AdvertiserRecord } from "@/lib/accountApi";
 import { $account, refreshAccount } from "@/store/account";
 import "@/styles/ui.css";
 import "@/styles/advertise.css";
@@ -100,10 +101,11 @@ function AccountStep({ signedInEmail }: { signedInEmail?: string }) {
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const up = mode === "signUp";
-    const captchaKey = useSignupCaptchaKey();
-    const [captchaToken, setCaptchaToken] = useState("");
-    const [captchaAttempt, setCaptchaAttempt] = useState(0);
     const needsCaptcha = !signedInEmail && up;
+    const captcha = useCaptcha("signup", needsCaptcha);
+    const emailOn = !!useAuthConfig()?.emailVerification;
+    /** Set when the address must be confirmed before continuing ("sent" after sign-up, "unsent" after signing in unconfirmed). */
+    const [verify, setVerify] = useState<"sent" | "unsent" | null>(null);
 
     const submit = async (event: SyntheticEvent) => {
         event.preventDefault();
@@ -118,20 +120,32 @@ function AccountStep({ signedInEmail }: { signedInEmail?: string }) {
         let authenticated = !!signedInEmail;
         try {
             if (!authenticated) {
-                await (up ? signUp(email, password, name, captchaToken) : signIn(email, password));
+                if (up) {
+                    // The confirmation link signs the user in and returns here, where they accept advertiser access.
+                    const { verify } = await signUp(email, password, name, captcha.token, "/advertise/");
+                    setPassword("");
+                    if (verify) { setVerify("sent"); return; }
+                } else await signIn(email, password);
                 authenticated = true;
                 setPassword("");
             }
             await enableAdvertiserFeatures();
         } catch (e) {
+            if (e instanceof EmailNotVerifiedError) { setPassword(""); setVerify("unsent"); return; }
             setError(e instanceof Error ? e.message : "Could not continue. Try again.");
-            if (needsCaptcha) setCaptchaAttempt(n => n + 1); // tokens are single-use
         } finally {
+            if (needsCaptcha) captcha.consumed(); // tokens are single-use
             // If opt-in failed after sign-in, retain the session and retry only opt-in.
             if (authenticated) await refreshAccount();
             setBusy(false);
         }
     };
+
+    if (verify) return <div className="acct-form adv-wiz-form">
+        <h3 className="adv-wiz-title">Confirm your email to continue</h3>
+        <CheckInbox email={email.trim()} callbackURL="/advertise/" sent={verify === "sent"} />
+        <div className="adv-wiz-actions"><KeyButton size="sm" variant="ghost" onPress={() => { setVerify(null); setError(null); }}>Back</KeyButton></div>
+    </div>;
 
     return <form className="acct-form adv-wiz-form" onSubmit={submit} noValidate>
         <div>
@@ -148,16 +162,17 @@ function AccountStep({ signedInEmail }: { signedInEmail?: string }) {
                 <Label>Email</Label>
                 <Input placeholder="you@company.com" spellCheck={false} />
             </TextField>
-            <PasswordInput value={password} onChange={setPassword} autoComplete={up ? "new-password" : "current-password"} hint={up ? `Use ${MIN_PASSWORD}+ characters. There is no password reset yet, so keep it somewhere safe.` : undefined} />
+            <PasswordInput value={password} onChange={setPassword} autoComplete={up ? "new-password" : "current-password"} hint={up ? (emailOn ? `Use ${MIN_PASSWORD}+ characters. We'll email you a link to confirm your address.` : `Use ${MIN_PASSWORD}+ characters. There is no password reset yet, so keep it somewhere safe.`) : undefined} />
+            {!up && emailOn && <p className="acct-note"><TextLink variant="muted" size="sm" href="/account/?mode=reset">Forgot password?</TextLink></p>}
         </>}
         <label className="adv-wiz-consent">
             <input type="checkbox" name="advertiserAccess" checked={accepted} onChange={event => setAccepted(event.currentTarget.checked)} required disabled={busy} />
             <span>I agree to enable advertiser features on my NinjaType account.</span>
         </label>
-        {needsCaptcha && captchaKey && <SignupCaptcha siteKey={captchaKey} attempt={captchaAttempt} onToken={setCaptchaToken} />}
+        {captcha.widget}
         {error && <ErrorAlert message={error} />}
         <div className="adv-wiz-actions adv-wiz-actions--end">
-            <KeyButton type="submit" variant="primary" size="lg" isDisabled={!accepted || busy || (needsCaptcha && (captchaKey === undefined || (!!captchaKey && !captchaToken)))}>{busy ? "Please wait…" : <>Next<ArrowRight size={16} aria-hidden="true" /></>}</KeyButton>
+            <KeyButton type="submit" variant="primary" size="lg" isDisabled={!accepted || busy || !captcha.ready}>{busy ? "Please wait…" : <>Next<ArrowRight size={16} aria-hidden="true" /></>}</KeyButton>
         </div>
     </form>;
 }
