@@ -4,7 +4,7 @@ import LocaleLayout from '@/layouts/LocaleLayout.astro';
 import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema.astro';
 import Prose from '@/components/common/Prose.astro';
 import { LOCALE_STRINGS, BLOG_CONFIG, type LocaleCode } from '@/i18n';
-import { practiceHrefFor } from '@/lib/learnLocale';
+import { practiceHrefFor } from '@/lib/appLocale';
 import '../../../styles/blog.css';
 
 export async function getStaticPaths() {

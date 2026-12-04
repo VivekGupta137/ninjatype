@@ -729,7 +729,6 @@
 .multiplayer-learn-more .multiplayer-guide-link a { color: var(--main-color); text-decoration: underline; text-underline-offset: 3px; }
 .multiplayer-learn-more .training-guides { margin: 0; }
 .multiplayer-learn-more .accordion__trigger { color: var(--text-color); }
-.multiplayer-learn-more .faq-block { border: 0; padding: 0; }
 .multiplayer-learn-more .faq-block .accordion__body { color: var(--sub-text-color); font-size: .9rem; line-height: 1.7; }
 
 /* Page title matches /training/: accent h1, quiet lede. Compact in-room heading is unchanged. */

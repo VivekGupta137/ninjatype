@@ -23,6 +23,15 @@ test("Pro themes have complete CSS, readable colors, and require entitlement", (
     expect(availableTheme("gruvbox", false)).toBe("gruvbox");
 });
 
+test("Violet Dusk passes contrast checks even before the theme rollout", () => {
+    const preset = THEME.violetDusk;
+    const css = readFileSync(`public${preset.path}`, "utf8");
+    const colors = Object.fromEntries(CUSTOM_COLOR_FIELDS.map(field => [field.key, css.match(new RegExp(`${field.cssVar}:\\s*(#[0-9a-f]{6})`, "i"))?.[1]]));
+    const validated = validateTheme({ id: "ct-preset", name: preset.label, colors });
+    expect(validated).not.toBeNull();
+    expect(contrastWarnings(validated!.colors)).toEqual([]);
+});
+
 test("normalizeHex accepts #rgb and #rrggbb only", () => {
     expect(normalizeHex("#ABC")).toBe("#aabbcc");
     expect(normalizeHex(" #A1B2C3 ")).toBe("#a1b2c3");

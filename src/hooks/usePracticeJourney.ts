@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useStore } from "@nanostores/react";
+import { $account } from "@/store/account";
+import { cachedPro } from "@/store/customThemes";
+import { entitlementFor } from "@/lib/entitlements";
 import { $config } from "@/store/config";
 import { dismissCelebration } from "@/store/celebrations";
 import { $history, type TypingSession } from "@/store/history";
@@ -7,7 +10,7 @@ import { $kbTypedText, $kbTypingState } from "@/store/keyboard";
 import { $keypressEvents } from "@/store/analytics";
 import { KBTYPINGSTATE } from "@/constants/keyboardState";
 import { aggregateKeyStats } from "@/lib/keypressStats";
-import type { LearnLocale } from "@/lib/learnLocale";
+import type { LearnLocale } from "@/lib/appLocale";
 import {
     capturePracticeSettings,
     latestPracticeSession, practiceComparison, readPracticeSettings,
@@ -19,7 +22,14 @@ export function startPractice(settings?: PracticeSettings) {
     dismissCelebration();
     $kbTypingState.set(KBTYPINGSTATE.IDLE);
     $kbTypedText.set("");
-    $config.set({ ...$config.get(), ...settings });
+    const { enabled, pro } = entitlementFor("strictModes", $account.get(), cachedPro());
+    const { customWords, customSeconds, ...preset } = {
+        customWords: undefined, customSeconds: undefined, ...settings,
+    };
+    $config.set({ ...$config.get(), ...preset,
+        ...(enabled && pro && settings?.mode === "time" ? { customSeconds: customSeconds ?? "" } : {}),
+        ...(enabled && pro && settings?.mode === "words" ? { customWords: customWords ?? "" } : {}),
+    });
     requestAnimationFrame(() => {
         document.getElementById("kb-hidden-input")?.focus({ preventScroll: true });
         window.scrollTo({ top: 0, behavior: "instant" });

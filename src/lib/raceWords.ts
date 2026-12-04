@@ -8,7 +8,7 @@ import wordsDa1k from "@/data/words-da-1k.json";
 import wordsSv1k from "@/data/words-sv-1k.json";
 import wordsJa1k from "@/data/words-ja-1k.json";
 import wordsAr1k from "@/data/words-ar-1k.json";
-import { clientLocale, type LearnLocale } from "@/lib/learnLocale";
+import { clientLocale, type LearnLocale } from "@/lib/appLocale";
 
 /**
  * Word pools for self-contained (solo) game modes, e.g. Ghost Race.

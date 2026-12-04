@@ -40,7 +40,9 @@ const schemaMarkup = createSchemaGraph(
     <div id="body-container" class="analytics-page history-page">
         <Header />
         <main id="main-content">
-            <PerformanceHistoryTable client:only="react" />
+            <PerformanceHistoryTable client:only="react">
+                <div slot="fallback" class="history-island-fallback" aria-hidden="true"></div>
+            </PerformanceHistoryTable>
             <TrainingGuides app="practice" />
         </main>
         <Footer />

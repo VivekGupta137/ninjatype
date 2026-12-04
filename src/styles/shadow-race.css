@@ -194,7 +194,6 @@
 
 /* FAQ follows the shared kit (/components): no extra frame, full-contrast questions. */
 .shadow-faq.shadow-faq { border: 0; padding-top: 0; }
-.shadow-faq .faq-block { border: 0; padding: 0; }
 .shadow-faq .accordion__trigger { color: var(--text-color); }
 .shadow-faq .faq-block .accordion__body { color: var(--sub-text-color); font-size: .9rem; line-height: 1.7; }
 

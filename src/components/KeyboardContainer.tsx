@@ -5,7 +5,7 @@ import { KBSTATE } from "@/constants/keyboardState";
 import KeyboardToolbar from "./keyboard/KeyboardToolbar";
 import Keyboard from "./keyboard/Keyboard";
 import { Button } from "@heroui/react";
-import type { LearnLocale } from "@/lib/learnLocale";
+import type { LearnLocale } from "@/lib/appLocale";
 
 const KeyboardContainer = ({ locale = "en" }: { locale?: LearnLocale }) => {
     const keyboardRef = useRef<HTMLDivElement>(null);

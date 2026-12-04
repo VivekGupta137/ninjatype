@@ -6,12 +6,26 @@ import ProPanel from "@/components/account/ProPanel";
 import ProFeatures from "@/components/account/ProFeatures";
 import { FaqList } from "@/components/ui/Faq";
 import { Chip } from "@heroui/react";
+import { FEATURES } from "@/lib/entitlements";
 import "../styles/pro.css";
 
 const canonicalURL = new URL("/pro/", Astro.site || Astro.url.origin).href;
+const comparison = [
+    ["Typing tests, Quick Race and Ghost Race", "Included", "Included"],
+    ["Practice history and synced attempts", "Last 4 weeks with an account", "Full retained history"],
+    ["Lesson coaching, adaptive training and weekly review", "Not included", "Included"],
+    ["Custom colour themes", "Not included", "Included"],
+    ...(FEATURES.advancedStats.enabled ? [["Key analysis", "Basic key stats", "Heatmap, finger and hand stats, and key-pair timings"]] : []),
+    ...(FEATURES.materialLibrary.enabled ? [["Organise saved texts", "Basic list", "Search, tags, favourites and sorting"]] : []),
+    ...(FEATURES.strictModes.enabled ? [["Test settings", "Standard presets", "Strict rules and custom test lengths"]] : []),
+    ...(FEATURES.themes.enabled ? [["Built-in themes", "AMOLED, One Dark and GitHub Dark", "All built-in themes"]] : []),
+    ...(FEATURES.resultCard.enabled ? [["Result cards", "Basic landscape card", "More layouts, colours and avatars"]] : []),
+    ...(FEATURES.historyExport.enabled ? [["Download history and key stats", "Not included", "CSV and JSON"]] : []),
+    ...(FEATURES.materialCapacity.enabled ? [["Saved practice texts", String(FEATURES.materialCapacity.free), `Up to ${FEATURES.materialCapacity.pro}, as browser storage allows`]] : []),
+];
 const faqs = [
-    { question: "What stays free?", answer: "Typing tests, lessons, races and your practice history on this device stay free. Pro adds sync, lesson coaching, custom themes and adaptive training. Every finger lesson, including Words mode, stays free." },
-    { question: "What happens if I cancel?", answer: "You keep Pro until the end of the period you paid for. After that your account goes back to the free plan and your history stays on each device where you practised." },
+    { question: "What stays free?", answer: "Typing tests, finger lessons and races stay free. A free account unlocks later lessons and the last four weeks of practice history. With a verified email, you can also turn on sync. Pro opens the full retained history and adds coaching, custom themes and adaptive training." },
+    { question: "What happens if I cancel?", answer: "You keep Pro until the end of the period you paid for. After that your account goes back to the free plan. Your saved results stay on your devices, and previously backed-up Pro results stay in the cloud. The free history view shows the last four weeks." },
     { question: "Can I get a refund?", answer: "Yes. A first payment, or a yearly renewal, is refunded in full if you email us within 7 days of the charge. Monthly renewals are not refunded. The refund policy linked below the plans has the details." },
     { question: "How do I cancel or change my card?", answer: "Open this page while signed in and choose Manage billing. It opens a secure portal from our payment provider, Dodo Payments." },
     { question: "Is my card stored by NinjaType?", answer: "No. Dodo Payments handles checkout and billing as the merchant of record. NinjaType only learns whether your subscription is active." },
@@ -19,8 +33,8 @@ const faqs = [
 ---
 
 <BaseLayout
-    title="NinjaType Pro - Sync, Custom Themes and Adaptive Training"
-    description="NinjaType Pro adds history sync across devices, custom themes, adaptive training and a weekly review. Typing tests, lessons and races stay free for everyone."
+    title="NinjaType Pro - Full History, Custom Themes and Training"
+    description="NinjaType Pro adds full practice history, custom themes, adaptive training and a weekly review. Typing tests, lessons and races stay free."
     canonical={canonicalURL}
     noindex
 >
@@ -36,6 +50,19 @@ const faqs = [
             <ProPanel client:only="react" />
 
             <ProFeatures />
+
+            <section aria-labelledby="pro-compare">
+                <h2 id="pro-compare">Compare Free and Pro</h2>
+                <table class="pro-comparison" aria-labelledby="pro-compare">
+                    <thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
+                    <tbody>
+                        {comparison.map(([feature, free, pro]) => (
+                            <tr><th scope="row">{feature}</th><td>{free}</td><td>{pro}</td></tr>
+                        ))}
+                    </tbody>
+                </table>
+                <p class="pro-lede">Sync is optional on each device and requires a verified email on either plan.</p>
+            </section>
 
             <section aria-labelledby="pro-faq">
                 <div class="pro-intro">

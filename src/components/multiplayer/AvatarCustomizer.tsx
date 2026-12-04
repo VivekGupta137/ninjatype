@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
 import { Check, RefreshCw, X } from 'lucide-react';
 import { AVATAR_BACKGROUNDS, AVATAR_STYLES, type AvatarSettings } from '@/lib/multiplayer/protocol';
 import Avatar from './Avatar';
-import { tr, type LearnLocale } from '@/lib/learnLocale';
+import { tr, type LearnLocale } from '@/lib/appLocale';
 const labels = { moods: 'Faces', 'fun-emoji': 'Emoji', bottts: 'Robots', 'pixel-art': 'Pixel art' };
 const colors = ['Automatic', 'Sky', 'Lavender', 'Rose', 'Mint', 'Peach', 'Sunshine'];
 export default function AvatarCustomizer({ open, username, settings, onChange, onUseProfile, onClose, locale = 'en' }: { open: boolean; username: string; settings: AvatarSettings; onChange: (settings: AvatarSettings) => void; onUseProfile?: () => void; onClose: () => void; locale?: LearnLocale }) {

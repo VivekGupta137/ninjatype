@@ -19,7 +19,7 @@ const HistoryProgressChart = ({ sessions, mode }: Props) => {
     const [metric, setMetric] = useState<"wpm" | "accuracy">("wpm");
     const recent = useMemo(
         () =>
-            [...sessions].sort((a, b) => a.timestamp - b.timestamp).slice(-50),
+            sessions.filter(session => !session.strictFailure).sort((a, b) => a.timestamp - b.timestamp).slice(-50),
         [sessions],
     );
     const isSpeed = metric === "wpm";

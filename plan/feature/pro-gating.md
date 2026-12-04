@@ -1,6 +1,11 @@
 # Pro gating: more reasons to upgrade
 
-Status: Proposed. Not started.
+Status: Implemented in 5.1.0; staged, not deployed. The new gates remain off by default in `src/lib/entitlements.ts`. Existing Free history and account rules are unchanged.
+
+- Implemented: sample-only locked analytics; history ranges and CSV/JSON exports; grandfathered material capacity and library tools; strict rules and custom lengths; three Free themes plus Violet Dusk for Pro; result-card style controls; and per-feature conversion events and dismissible nudges.
+- Apply `bun run db:account 0014` before deploying the updated account sync service. Keep verified sync opt-in per device. The account archive stays separate from a downgraded account’s rolling Free upload pool.
+- Existing links continue to render their encoded styles. New basic cards are landscape; Pro adds layout, palette and avatar controls. URL editing can still select cosmetic styles; the server grants no account access or Pro status based on a share URL. Every card retains `ninjatype.com` attribution.
+- No free trial or one-time theme migration notice. The settings remain saved on downgrade. Newly added shared challenge copy follows the existing English/German strings; full translation to other locale UIs is separate.
 **Prerequisite:** `plan/feature/free-account-gating.md` ships first. It creates `src/lib/entitlements.ts` (with `requires: "account"`) and `RequireAccount`; this plan extends them with `requires: "pro"`.
 Supersedes the "Free stays free" list in `plan/pro-monetization.md` for the items below. That file, `src/components/account/proContent.ts`, the `/pro/` FAQ and the terms must be updated in the same release (see Phase 0).
 
@@ -74,12 +79,12 @@ Add tangible Pro value without gating anything that ranks or that is the core ty
 - Existing users on a newly gated theme: no grandfathering and no migration notice (edge case). Their saved value stays in storage; `availableTheme()` shows the fallback (`amoled`) until they pick a free theme or upgrade, and non-Pro users can only select free ones (already enforced in `Themes.tsx`).
 - Today: 11 of 17 selectable themes are already Pro; 6 are free (`amoled`, `oneDark`, `githubDark`, `gruvbox`, `material`, `rosePine`); `solarized` is retired (`PRO_THEME_KEYS` in `src/constants/themes.ts`), free fallback is `amoled`.
 - Change: reduce free selection to a small set (`amoled`, `oneDark`, `githubDark`, final) and move the rest to `PRO_THEME_KEYS`. Add new exclusive Pro themes as `public/themes/<name>.css` plus `THEME` entries (theme-only colours; contrast-check each).
-- Because `availableTheme` falls back to `amoled`, existing users on a newly gated theme keep their saved choice but see the fallback. Add a one-time notice in `Themes.tsx` / `ThemeSwatchPicker.tsx` ("Your theme X is now part of Pro"). Decide whether to grandfather currently selected themes (see Open questions).
+- `availableTheme` falls back to `amoled` without overwriting the saved theme. No one-time theme migration notice or grandfathering, per the decision above.
 - Update theme preview copy and `ComponentsShowcase`.
 
 ### 7. Result-card styling
 - Free: basic landscape card with the `ninjatype.com` mark (`ResultCard.tsx`, lines ~78 and ~94).
-- Pro: themed card palettes (`lib/shareThemes.ts`, `shareThemePalettes.server.ts`), avatars (`CardAvatar`, `lib/shareAvatar.ts`), story/portrait formats, and watermark removal.
+- Pro: themed card palettes (`lib/shareThemes.ts`, `shareThemePalettes.server.ts`), avatars (`CardAvatar`, `lib/shareAvatar.ts`), and story/portrait formats. Attribution is not removable.
 - Attribution: the only brand mark on the card is the plain `ninjatype.com` text (header right in landscape/portrait, footer in the story format). **Decided: option A.** The mark stays on every card for free and Pro (shared cards are a free acquisition channel); Pro only adds styling. Options B (hide for Pro) and C (bigger free badge) were rejected; revisit B only if data shows Pro users share less.
 - Share links (`/share`, `functions/share.ts`, `shareImageRequest.ts`): a Pro flag must not be trusted from the URL for server-rendered images. Either sign the style params or verify the sharer's entitlement server-side; otherwise free users can request Pro styles by editing the URL. Treat that as acceptable only for cosmetic params and document it.
 
@@ -87,13 +92,13 @@ Add tangible Pro value without gating anything that ranks or that is the core ty
 - Locked-state prompts use `proNudge` (max one per session, dismissible).
 - History banner when older sessions are hidden.
 - Result screen: one line on the locked finger/bigram section.
-- Funnel: sign up, trial, checkout. Measure per-feature lock click-through to decide what to expand.
+- Funnel: sign up and checkout. Measure per-feature lock click-through to decide what to expand; trial is deferred.
 
 ## Migration and risk
 
 | Risk | Mitigation |
 | --- | --- |
-| Existing users lose features they use | Do not delete data; gate display and new creation only; grandfather existing materials; announce in `/pro/` and a one-time in-app notice |
+| Existing users lose features they use | Do not delete data; gate display and new creation only; grandfather existing materials; announce in `/pro/` (no in-app migration notice, per decision 1) |
 | Paying users see locks while the account loads | `loading` and `error` treated as unlocked; seed from cached pro flag |
 | Client-only gating is bypassable | Acceptable for cosmetic and own-data features; sync stays server-enforced |
 | Churn from gating themes that were free | Keep a decent free set; grandfather decision below |
@@ -111,11 +116,13 @@ Add tangible Pro value without gating anything that ranks or that is the core ty
 5. Items 6 and 7 (themes, result card).
 6. Phase 2 and trial.
 
-Release each item behind a flag in `entitlements.ts` (`enabled: false`) so they can ship and be switched on together or one at a time.
+Release each item behind a flag in `entitlements.ts` (`enabled: false`) so they can ship and be switched on together or one at a time. To check gates locally, run `astro dev` and use the draggable "Dev tier" panel (Real / Guest / Free / Pro) or open a page with `?tier=guest|free|pro` (`src/lib/devTier.ts`): it fakes the account and turns every flag on in the browser only; `?tier=off` resets. Production builds compile it out.
 
 ## Validation (per AGENTS.md)
 
 `bun run build`, `bun run check`, `bun test src`, `bun run check:seo`; screenshot locked and unlocked states at 1280px and 390px from the production preview. Unit tests for `entitlements`, `historyExport`, history windowing, material limit and grandfathering, config revert for non-Pro, and `ProLock` rendering. Update `README.md`, mark this plan, bump minor version (`bun run version:minor`).
+
+Verification: build and SEO checks passed (273 pages), Astro check reported zero errors, and 532 unit tests passed. A separate flags-on preview verified Free/Pro at 390px and 1280px, old result links, and strict input on English, German, Japanese and Arabic routes. Lighthouse on `/history/` (mobile): 38 before the review fixes. Fixes: lazy-loaded progress chart, reserved island height, streak date and cached Pro flag applied before paint, `tr()` split into `src/lib/appLocale.ts` with per-page string tables (no other-locale strings on English pages), share dialog and header avatar loaded on demand (history JS 492 → 220 KB). Result over HTTP/2 + brotli (as on Cloudflare Pages): 0.93–0.95 performance, LCP 2.9–3.2 s, CLS 0, accessibility 95. `astro preview` (HTTP/1.1, ~130 script requests) still reports ~0.74 because of per-connection limits; judge performance on HTTP/2.
 
 ## Decisions
 
@@ -125,7 +132,18 @@ Release each item behind a flag in `entitlements.ts` (`enabled: false`) so they 
 4. Themes free: 3.
 5. Trial: follow-up, not this release.
 
+6. Sync caps: Free backup remains explicitly opt-in per account and device. The active caps are 1,000 Free uploads and 10,000 Pro sessions. A downgraded account can temporarily retain up to 11,000 cloud sessions: up to 10,000 protected Pro sessions plus 1,000 rolling Free uploads. Free pushes never prune the archive. A later Pro push merges the two pools, applies the normal Pro cap to the combined history, and marks the retained rows protected.
+7. Migration `0014_history_archive.sql` marks every user with an `entitlement` row (including lapsed subscriptions) or more than 1,000 synced sessions as `pro_archive`, so anyone who was ever Pro keeps their backed-up archive.
+
+## Review fixes (post-implementation)
+
+- Composition buffering in `useTypedText` applies only to strict runs; normal runs keep per-character input (Android keyboards compose Latin words).
+- The accuracy minimum applies after the first 20 keystrokes (`ACCURACY_SAMPLE`); the challenge form validates its numbers inline.
+- Failed challenges stay in history (labelled "Challenge ended", not shareable) but are excluded from averages, best WPM and the progress chart; exports add `strict` and `strict_failure` columns.
+- Pro material copy says "as browser storage allows" (localStorage is ~5 MB; each text can be 50,000 characters).
+- Lock, nudge and challenge strings are localized through `tr()` for all app locales.
+- Share cards read the entitlement at click time; material limits are hidden while the account resolves; the share page shows its style controls (disabled) while the account resolves, so Pro users never wait for them.
+
 ## Open questions
 
-
-2. Free backup upload: default on or opt-in? Per-user row cap value?
+None.

@@ -69,6 +69,9 @@
 
 .share-tools { padding: 24px; border: 1px solid var(--sub-alt-text-color); border-radius: 18px; background: color-mix(in srgb, var(--alt-bg-color) 55%, var(--bg-color)); }
 .share-customization { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--sub-alt-text-color); }
+/* Wraps the Pro style controls without changing layout; disabled while the account resolves. */
+.share-pro-controls { display: contents; }
+.share-pro-controls:disabled { cursor: progress; }
 .share-customization h2 { margin: 0 0 24px; font-size: 22px; }
 .share-control-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--text-color); }
 .share-control-heading > span:last-child { color: var(--sub-text-color); font-size: 11px; }

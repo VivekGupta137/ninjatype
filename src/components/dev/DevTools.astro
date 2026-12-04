@@ -1,0 +1,5 @@
+---
+// Dev-only tools. BaseLayout imports this file only under `astro dev`, so nothing here reaches production builds.
+import DevTierSwitch from "./DevTierSwitch";
+---
+<DevTierSwitch client:only="react" transition:persist="dev-tier-switch" />

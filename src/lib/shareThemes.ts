@@ -1,7 +1,7 @@
 import { THEME } from '@/constants/themes';
 
 // Stable wire IDs: never reorder; append new themes to preserve existing links.
-export const SHARE_THEME_IDS = ['amoled', 'monokaiClassic', 'dracula', 'nord', 'solarized', 'oneDark', 'githubDark', 'gruvbox', 'tokyoNight', 'catppuccin', 'material', 'rosePine'] as const;
+export const SHARE_THEME_IDS = ['amoled', 'monokaiClassic', 'dracula', 'nord', 'solarized', 'oneDark', 'githubDark', 'gruvbox', 'tokyoNight', 'catppuccin', 'material', 'rosePine', 'violetDusk'] as const;
 export type ShareTheme = typeof SHARE_THEME_IDS[number];
 export type CardPalette = { bg: string; surface: string; text: string; main: string; muted: string; border: string };
 export type CardPalettes = Record<ShareTheme, CardPalette>;

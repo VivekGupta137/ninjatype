@@ -11,10 +11,10 @@ import {
     calculateTotalTime,
     getBestWpm,
     getTodaySessions,
-    TIME_RANGE_DAYS,
     type TypingSession,
     type TimeRange,
 } from "@/store/history";
+import { TIME_RANGES } from "@/constants/history";
 import { useMemo } from "react";
 import { $account } from "@/store/account";
 import { historyTierFor, visibleWindow, type HistoryTier } from "@/lib/learn/historyWindow";
@@ -80,9 +80,9 @@ export const useHistory = (timeRange: TimeRange = "all", mode = "all", injectedS
      * Memoized filtered sessions based on selected time range
      */
     const filteredSessions = useMemo(() => {
-        const days = TIME_RANGE_DAYS[timeRange];
+        const days = TIME_RANGES[timeRange].days;
         return getSessionsByDateRange(allSessions, days).filter(
-            (session) => mode === "all" || session.mode === mode,
+            (session) => mode === "all" || (mode === "strict" ? session.strictMode === true : session.mode === mode),
         );
     }, [allSessions, timeRange, mode]);
 

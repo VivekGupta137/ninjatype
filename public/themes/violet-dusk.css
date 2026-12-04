@@ -1,0 +1,21 @@
+:root {
+  --bg-color: #1b1428;
+  --alt-bg-color: #30223f;
+  --main-color: #d4a9ff;
+  --pipe-color: #d4a9ff;
+  --text-color: #f4ecff;
+  --doc-text-color: #f4ecff;
+  --sub-text-color: #bdadd1;
+  --sub-alt-text-color: #79648f;
+  --error-color: #ffa6bc;
+  --error-extra-color: #ffa6bc;
+  --colorful-error-color: #ffa6bc;
+  --colorful-error-extra-color: #ffa6bc;
+  --success-color: #9be7c4;
+  --success-extra-color: #9be7c4;
+  --star-white: #ffffff;
+  --star-green: #9be7c4;
+  --star-yellow: #ffdf9a;
+  --star-orange: #ffb58c;
+  --star-red: #ffa6bc;
+}

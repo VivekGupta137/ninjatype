@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { $history, addSession, clearHistory, recordPracticeDay, type TypingSession } from "./history";
+import { $history, addSession, calculateAvgAccuracy, calculateAvgWpm, clearHistory, getBestWpm, recordPracticeDay, type TypingSession } from "./history";
 import { $keypressAnalytics } from "./keypressAnalytics";
 import { collectPracticeDays, dailyStreak } from "@/lib/practiceJourney";
 import { MAX_HISTORY_SESSIONS } from "@/constants/history";
@@ -51,4 +51,12 @@ test("completed lessons credit the practice ledger without mixing scores into hi
     recordPracticeDay(new Date(NaN));
     expect($history.get().sessions).toEqual([practice]);
     expect($history.get().dailyCompletionDays).toEqual(["2026-11-03", "2026-11-04"]);
+});
+
+test("failed strict challenges stay in history but do not lower scored averages", () => {
+    const failed: TypingSession = { ...practice, id: "failed", wpm: 0, cpm: 0, accuracy: 40, correctWpm: 0, strictMode: true, strictFailure: "accuracy" };
+    const sessions = [practice, { ...practice, id: "second", wpm: 50, accuracy: 90 }, failed];
+    expect(calculateAvgWpm(sessions)).toBe(40);
+    expect(calculateAvgAccuracy(sessions)).toBe(94);
+    expect(getBestWpm([failed])).toBe(0);
 });

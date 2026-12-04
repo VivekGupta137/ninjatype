@@ -122,6 +122,7 @@ const HistoryTable = ({ sessions, onResetFilters, hideShare = false }: HistoryTa
                 header: "WPM",
                 cell: (info) => {
                     const wpm = info.getValue();
+                    if (info.row.original.strictFailure) return <Chip size="sm" variant="soft" color="warning"><Chip.Label>Challenge ended</Chip.Label></Chip>;
                     const isBest = wpm === bestWpm && bestWpm > 0;
                     return (
                         <span
@@ -191,7 +192,7 @@ const HistoryTable = ({ sessions, onResetFilters, hideShare = false }: HistoryTa
                 id: "share",
                 header: "Share",
                 enableSorting: false,
-                cell: ({ row }) => <ShareResultButton
+                cell: ({ row }) => row.original.strictFailure ? null : <ShareResultButton
                     result={practiceShareSnapshot(row.original)}
                     label={compact ? "Share attempt" : undefined}
                     accessibleLabel={`Share attempt: ${row.original.wpm} WPM from ${formatDate(row.original.timestamp)}`}

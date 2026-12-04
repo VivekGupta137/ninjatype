@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import "@/lib/appStringsServer";
 import {
     LEARN_LOCALES,
     dictionaryFor,

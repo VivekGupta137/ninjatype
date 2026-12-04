@@ -21,24 +21,42 @@
 .key-btn.key-btn:disabled,
 .key-btn.key-btn[data-disabled="true"] { opacity: .45; pointer-events: none; }
 
+/* --key-tone colours the active fill (and the hover fill of toned keys). Accent unless a status tone is set. */
+.key-btn.key-btn { --key-tone: var(--main-color); }
+
 /* primary: accent keycap, fills on hover */
 .key-btn--primary.key-btn { --key-border: color-mix(in srgb, var(--main-color) 55%, transparent); color: var(--main-color); }
 .key-btn--primary.key-btn:hover { background: var(--main-color); color: var(--bg-color); }
 
-/* danger: destructive keycap */
-.key-btn--danger.key-btn { --key-border: color-mix(in srgb, var(--error-color) 55%, transparent); color: var(--error-color); }
-.key-btn--danger.key-btn:hover { background: var(--error-color); border-color: var(--error-color); color: var(--bg-color); }
+/* status keycaps: success (done / save), warning (needs attention), danger (failed / destructive).
+   The tone classes also colour ghost keys: <KeyButton variant="ghost" tone="success">. */
+.key-btn--success.key-btn, .key-tone--success.key-btn { --key-tone: var(--success-color); }
+.key-btn--warning.key-btn, .key-tone--warning.key-btn { --key-tone: var(--warning); }
+.key-btn--danger.key-btn, .key-tone--danger.key-btn { --key-tone: var(--error-color); }
+.key-btn--success.key-btn, .key-btn--warning.key-btn, .key-btn--danger.key-btn { --key-border: color-mix(in srgb, var(--key-tone) 55%, transparent); color: var(--key-tone); }
+.key-btn--success.key-btn:hover, .key-btn--warning.key-btn:hover, .key-btn--danger.key-btn:hover { background: var(--key-tone); border-color: var(--key-tone); color: var(--bg-color); }
 
 /* ghost: no keycap chrome until hovered */
 .key-btn--ghost.key-btn { background: transparent; border-color: transparent; border-bottom-width: 1px; color: var(--sub-text-color); }
-.key-btn--ghost.key-btn:not(.key-btn--active):not([data-selected="true"]):hover { background: var(--alt-bg-color); border-color: transparent; color: var(--main-color); }
+.key-btn--ghost.key-btn:not(.key-btn--active):not([data-selected="true"]):hover { background: var(--alt-bg-color); border-color: transparent; color: var(--key-tone); }
+.key-btn--ghost.key-btn[class*="key-tone--"] { color: var(--key-tone); }
+.key-btn--ghost.key-btn[class*="key-tone--"]:not(.key-btn--active):not([data-selected="true"]):hover { background: color-mix(in srgb, var(--key-tone) 12%, transparent); }
 
-/* active: the selected / current keycap (also for ghost + active). Declared last so it
+/* active: the selected / current keycap (also for ghost + active), filled with its tone. Declared last so it
    wins over variant styles, and keeps its fill on hover instead of darkening. */
 .key-btn.key-btn.key-btn--active,
-.key-btn.key-btn[data-selected="true"] { background: var(--main-color); color: var(--bg-color); border-color: var(--main-color); border-bottom-width: 3px; }
+.key-btn.key-btn[data-selected="true"] { background: var(--key-tone); color: var(--bg-color); border-color: var(--key-tone); border-bottom-width: 3px; }
 .key-btn.key-btn.key-btn--active:hover,
-.key-btn.key-btn[data-selected="true"]:hover { background: var(--main-color); color: var(--bg-color); border-color: var(--main-color); filter: brightness(1.08); }
+.key-btn.key-btn[data-selected="true"]:hover { background: var(--key-tone); color: var(--bg-color); border-color: var(--key-tone); filter: brightness(1.08); }
+
+/* AsyncButton: spinner while pending, then a short result colour + result tooltip. */
+.async-btn.key-btn[data-pending="true"] { cursor: progress; opacity: .85; }
+.async-btn.key-btn .spinner { flex: none; }
+.async-btn.key-btn[data-status="success"]:not(.key-btn--active) { --key-border: var(--success-color); border-color: var(--success-color); color: var(--success-color); }
+.async-btn.key-btn[data-status="error"]:not(.key-btn--active) { --key-border: var(--error-color); border-color: var(--error-color); color: var(--error-color); }
+.async-tip.tooltip { --async-tone: var(--success-color); display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .6rem; border: 1px solid color-mix(in srgb, var(--async-tone) 55%, transparent); border-radius: .5rem; background: color-mix(in srgb, var(--async-tone) 14%, var(--bg-color)); color: var(--text-color); font-size: .75rem; font-weight: 500; word-break: normal; white-space: nowrap; }
+.async-tip--error.tooltip { --async-tone: var(--error-color); }
+.async-tip.tooltip > svg { flex: none; color: var(--async-tone); }
 
 /* icon only: square keycap */
 .key-btn--icon.key-btn { min-width: 2.5rem; width: 2.5rem; height: 2.5rem; padding: 0; justify-content: center; }
@@ -47,8 +65,60 @@
 .info-tip-trigger { display: inline-flex; align-items: center; gap: .35rem; background: none; border: 0; padding: .15rem 0; font: inherit; font-size: .8rem; color: var(--sub-text-color); cursor: pointer; text-underline-offset: 3px; }
 .info-tip-trigger:hover { color: var(--main-color); text-decoration: underline; }
 .info-tip-trigger:focus-visible { outline: 2px solid var(--main-color); outline-offset: 3px; border-radius: 4px; }
-.info-tip-popover { max-width: 300px; padding: 0; }
+.info-tip-popover.ov { max-width: min(300px, calc(100vw - 2rem)); padding: 0; }
 .info-tip-popover [data-slot="alert-description"] { font-size: .8rem; line-height: 1.55; }
+.info-tip-popover .alert:not(.ov) { background: transparent; box-shadow: none; padding: .8rem .9rem; gap: .6rem; }
+.info-tip-popover.ov .info-tip-link { color: var(--ov-strong); }
+
+/* ── Overlay & message variants: Hint, PopoverCard, InfoTip, Notice ─────────
+ * tone = meaning (--ov-tone), variant = surface strength. Variants differ in fill AND border,
+ * so they keep contrast on every card surface and in mono themes where colours are close. */
+.ov { --ov-tone: var(--text-color); }
+.ov--tone-accent { --ov-tone: var(--main-color); }
+.ov--tone-success { --ov-tone: var(--success-color); }
+.ov--tone-warning { --ov-tone: var(--warning); }
+.ov--tone-danger { --ov-tone: var(--error-color); }
+/* secondary (default): tinted surface + tone border */
+.ov--secondary { --ov-bg: color-mix(in srgb, var(--ov-tone) 8%, var(--bg-color)); --ov-border: color-mix(in srgb, var(--ov-tone) 40%, transparent); --ov-fg: var(--text-color); --ov-strong: var(--ov-tone); --ov-muted: var(--sub-text-color); }
+.ov--secondary.ov--tone-neutral { --ov-bg: var(--alt-bg-color); --ov-border: var(--border); }
+/* primary: solid tone fill, inverted text */
+.ov--primary { --ov-bg: var(--ov-tone); --ov-border: var(--ov-tone); --ov-fg: var(--bg-color); --ov-strong: var(--bg-color); --ov-muted: color-mix(in srgb, var(--bg-color) 80%, var(--ov-tone)); }
+/* outline: page background, strong tone border */
+.ov--outline { --ov-bg: var(--bg-color); --ov-border: color-mix(in srgb, var(--ov-tone) 75%, transparent); --ov-fg: var(--text-color); --ov-strong: var(--ov-tone); --ov-muted: var(--sub-text-color); }
+/* ghost: tint only, no border */
+.ov--ghost { --ov-bg: color-mix(in srgb, var(--ov-tone) 16%, var(--bg-color)); --ov-border: transparent; --ov-fg: var(--text-color); --ov-strong: var(--ov-tone); --ov-muted: color-mix(in srgb, var(--text-color) 72%, var(--ov-tone)); }
+
+.ov.ov { --overlay: var(--ov-bg); background: var(--ov-bg); color: var(--ov-fg); border: 1px solid var(--ov-border); }
+.ov .ov__icon { display: inline-flex; flex: none; color: var(--ov-strong); }
+.ov [data-slot="overlay-arrow"], .ov [data-slot="popover-overlay-arrow"] { fill: var(--ov-bg); stroke: var(--ov-border); }
+.ov.ov .alert__title, .ov.ov .alert__indicator { color: var(--ov-strong); }
+.ov.ov .alert__description { color: var(--ov-muted); }
+
+/* Tooltip (Hint) */
+.hint.tooltip { display: inline-flex; align-items: center; gap: .4rem; max-width: min(280px, calc(100vw - 2rem)); padding: .35rem .6rem; border-radius: .5rem; font-size: .75rem; font-weight: 500; line-height: 1.4; word-break: normal; }
+.hint__kbd { display: inline-flex; align-items: center; min-width: 1.25rem; height: 1.15rem; padding: 0 .3rem; border: 1px solid var(--ov-border); border-bottom-width: 2px; border-radius: 4px; color: var(--ov-muted); font: 500 .65rem/1 "JetBrains Mono", monospace; }
+.ov--secondary.ov--tone-neutral .hint__kbd, .ov--ghost .hint__kbd { border-color: color-mix(in srgb, var(--ov-fg) 25%, transparent); }
+
+/* Popover card */
+.popover-card.popover { width: min(300px, calc(100vw - 2rem)); border-radius: .75rem; }
+.popover-card .popover__dialog { padding: .9rem 1rem; }
+.popover-card .popover-card__heading { display: flex; align-items: center; gap: .45rem; margin: 0; color: var(--ov-strong); font-size: .85rem; font-weight: 600; }
+.popover-card .popover-card__body { margin-top: .35rem; color: var(--ov-muted); font-size: .8rem; line-height: 1.55; }
+.popover-card .popover-card__footer { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+
+/* Notice (inline alert): sits on cards, so fills are translucent; even 1px border all round (no side stripe) */
+.notice.alert { gap: .7rem; padding: .7rem .9rem; border-radius: .6rem; box-shadow: none; }
+.notice.ov--secondary { background: color-mix(in srgb, var(--ov-tone) 10%, transparent); }
+.notice.ov--secondary.ov--tone-neutral { background: color-mix(in srgb, var(--text-color) 5%, transparent); }
+.notice.ov--outline { background: transparent; }
+.notice.ov--ghost { background: color-mix(in srgb, var(--ov-tone) 13%, transparent); }
+.notice .alert__indicator { padding: .2rem 0 0; }
+.notice .alert__title { font-size: .85rem; line-height: 1.5; }
+.notice .alert__description { font-size: .8rem; line-height: 1.55; }
+.notice .notice__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.notice .notice__close { flex: none; margin-inline-start: auto; color: var(--ov-muted); }
+.notice .notice__close:hover { color: var(--ov-strong); }
+.notice .notice__close:focus-visible { outline: 2px solid var(--ov-strong); outline-offset: 2px; }
 .info-tip-body { font-size: .8rem; line-height: 1.6; }
 .info-tip-body p { margin: 0 0 .5rem; }
 .info-tip-body p:last-child { margin-bottom: 0; }
@@ -57,9 +127,33 @@
 .info-tip-link { display: inline-block; margin-top: .4rem; color: var(--main-color); font-size: .8rem; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── FAQ section / help trigger ───────────────────────────────────────── */
-.faq-block { border: 1px solid var(--border); border-radius: .8rem; padding: 1.25rem; }
-.faq-block-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
-.faq-block-head h3 { color: var(--text-color); font-size: 1.15rem; font-weight: 600; margin: 0 0 .3rem; }
+.faq-block { min-width: 0; }
+.faq-block-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.faq-block-head h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: var(--text-color); font-size: 1.15rem; font-weight: 600; margin: 0 0 .3rem; }
+.faq-block-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; flex: none; }
+.faq-block-count.chip { font-weight: 500; }
+
+/* FAQ list (HeroUI Accordion) — variants: primary, secondary (default), outline, ghost */
+.faq-list .accordion__trigger.accordion__trigger { gap: .75rem; min-height: 3rem; color: var(--text-color); font-size: .9rem; line-height: 1.45; }
+.faq-list .accordion__trigger:hover .faq-list__q { color: var(--main-color); }
+.faq-list .accordion__trigger[aria-expanded="true"] .faq-list__q { color: var(--main-color); }
+.faq-list .accordion__trigger.accordion__trigger:focus-visible { outline: 2px solid var(--main-color); outline-offset: -2px; }
+.faq-list .faq-list__q { flex: 1; min-width: 0; transition: color .15s; }
+.faq-list .faq-list__num { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 1.9rem; height: 1.6rem; padding: 0 .3rem; border: 1px solid var(--border); border-bottom-width: 3px; border-radius: 6px; color: var(--sub-text-color); font: 500 .7rem/1 "JetBrains Mono", monospace; }
+.faq-list .accordion__trigger[aria-expanded="true"] .faq-list__num { border-color: var(--main-color); color: var(--main-color); }
+.faq-list .accordion__body-inner { color: var(--sub-text-color); font-size: .875rem; line-height: 1.7; }
+.faq-list--secondary.accordion--surface, .faq-list--primary.accordion--surface { border-radius: .75rem; overflow: hidden; }
+/* primary: the open answer gets an accent-tinted panel */
+.faq-list--primary .accordion__item[data-expanded="true"] { background: color-mix(in srgb, var(--main-color) 8%, transparent); }
+.faq-list--primary .accordion__item[data-expanded="true"] .accordion__indicator { color: var(--main-color); }
+/* outline: one bordered keycap row per question */
+.faq-list--outline { display: grid; gap: .5rem; }
+.faq-list--outline .accordion__item { border: 1px solid var(--border); border-bottom-width: 3px; border-radius: .6rem; transition: border-color .15s; }
+.faq-list--outline .accordion__item:hover, .faq-list--outline .accordion__item[data-expanded="true"] { border-color: color-mix(in srgb, var(--main-color) 60%, var(--border)); }
+.faq-list--outline .accordion__trigger { border-radius: .6rem; }
+/* ghost: dividers only */
+.faq-list--ghost .accordion__trigger.accordion__trigger, .faq-list--ghost .accordion__body-inner { padding-inline: 0; }
+.faq-list--ghost .accordion__trigger.accordion__trigger:hover { background: transparent; }
 .faq-block-head p { color: var(--sub-text-color); font-size: .9rem; margin: 0; line-height: 1.7; }
 .help-trigger--floating { position: fixed; bottom: 2rem; right: 2rem; z-index: 40; }
 body[data-kb-typing-state="1"] .help-trigger--floating { visibility: hidden; }
@@ -69,18 +163,21 @@ body[data-kb-typing-state="1"] .help-trigger--floating { visibility: hidden; }
 .text-link.text-link { display: inline-flex; align-items: center; gap: .35rem; font-weight: 400; text-decoration: none; text-underline-offset: 3px; border-radius: 4px; width: auto; }
 .text-link--md.text-link { font-size: .9rem; }
 .text-link--sm.text-link { font-size: .75rem; }
-.text-link .text-link__icon { display: inline-flex; flex: none; }
-.text-link .text-link__external { flex: none; opacity: .7; }
+/* HeroUI Link.Icon slots: leading icon keeps its own size; the trailing ↗ stays small and sits slightly raised. */
+.text-link .text-link__icon.text-link__icon { display: inline-flex; flex: none; width: auto; height: auto; opacity: 1; }
+.text-link .text-link__external.text-link__external { flex: none; width: auto; height: auto; margin: 0 0 0 -.15rem; padding: 0 0 .35em; opacity: .7; }
+.text-link:hover .text-link__external, .text-link:focus-visible .text-link__external { opacity: 1; }
 .text-link.text-link:focus-visible { outline: 2px solid var(--main-color); outline-offset: 3px; }
 
-.text-link--accent.text-link { color: var(--main-color); }
-.text-link--accent.text-link:hover { text-decoration: underline; }
+/* Variants differ in shape (weight, underline style), not only colour: in mono themes --main-color ≈ --text-color. */
+.text-link--accent.text-link { color: var(--main-color); font-weight: 600; }
+.text-link--accent.text-link:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 
 .text-link--muted.text-link { color: var(--sub-text-color); min-height: 2rem; transition: color .15s; }
 .text-link--muted.text-link:hover { color: var(--main-color); }
 
-.text-link--text.text-link { color: var(--text-color); }
-.text-link--text.text-link:hover { color: var(--main-color); text-decoration: underline; }
+.text-link--text.text-link { color: var(--text-color); text-decoration: underline dotted; text-decoration-color: var(--sub-text-color); }
+.text-link--text.text-link:hover { color: var(--main-color); text-decoration-style: solid; text-decoration-color: currentColor; }
 
 .text-link--underline.text-link { color: var(--main-color); text-decoration: underline; }
 .text-link--underline.text-link:hover { text-decoration-thickness: 2px; }
@@ -212,22 +309,43 @@ body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { op
 .yt-embed-poster:focus-visible { outline: 2px solid var(--main-color); outline-offset: -4px; }
 .yt-embed-title { position: absolute; left: .6rem; bottom: .5rem; padding: .15rem .45rem; border-radius: .35rem; background: color-mix(in srgb, var(--bg-color) 80%, transparent); font-size: .68rem; }
 
-/* Sponsor carousel, styled like a HeroUI alert: [logo] title / description [↗]. Sponsors stack in one grid cell (no layout shift). */
-.spc { position: relative; display: grid; min-width: 0; overflow: hidden; border-radius: 1rem; background: var(--surface); }
+/* Sponsor carousel: each slide is the kit's link card (<a class="card-link"><Card>), laid out as a row:
+ * [product image | logo | keycap initial] label / title / description [↗]. Slides stack in one grid cell (no layout shift).
+ * Dots (bottom-right) mark the active sponsor; a bottom progress line shows the time left on the slot. */
+.spc { --spc-progress: var(--main-color); position: relative; display: grid; min-width: 0; border-radius: 1rem; }
 .spc-stage { display: grid; border-radius: inherit; }
-.spc-card { position: relative; grid-area: 1 / 1; display: flex; align-items: center; gap: 1rem; min-height: 4.25rem; padding: .85rem 1.25rem; min-width: 0; border-radius: inherit; color: var(--text-color); text-decoration: none; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s, background-color .15s ease; }
-.spc-card[data-active="true"] { opacity: 1; visibility: visible; transition: opacity .5s ease, background-color .15s ease; }
-.spc-card:hover { background: color-mix(in srgb, var(--main-color) 6%, transparent); }
-.spc-card:focus-visible { outline: 2px solid var(--main-color); outline-offset: -2px; }
-.spc-logo { width: 32px; height: 32px; flex: none; object-fit: contain; border-radius: .5rem; }
-.spc-mono { display: grid; place-items: center; border: 1px solid var(--border); color: var(--sub-text-color); font-family: monospace; font-size: .9rem; }
-.spc-copy { display: grid; gap: .1rem; min-width: 0; flex: 1; }
-.spc-copy strong { font-size: .95rem; font-weight: 500; overflow-wrap: anywhere; }
-.spc-copy span { color: var(--sub-text-color); font-size: .85rem; line-height: 1.45; overflow-wrap: anywhere; }
-.spc-cta { flex: none; align-self: flex-end; color: var(--sub-text-color); font-family: monospace; }
-.spc-card:hover .spc-cta { color: var(--main-color); }
-.spc-label { position: absolute; top: .45rem; inset-inline-end: 1rem; font-style: normal; color: var(--sub-text-color); font-size: .55rem; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
-@media (prefers-reduced-motion: reduce) { .spc-card, .spc-card[data-active="true"] { transition: none; } }
+.spc-card { position: relative; grid-area: 1 / 1; min-width: 0; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s; }
+.spc-card[data-active="true"] { opacity: 1; visibility: visible; transition: opacity .5s ease; }
+.spc-card > .spc-surface { flex-direction: row; align-items: center; gap: 1rem; height: 100%; min-height: 5rem; padding: .9rem 1.1rem 1.3rem; border-radius: 1rem; }
+.spc--primary .spc-surface { background: color-mix(in srgb, var(--main-color) 12%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--main-color) 45%, transparent); }
+.spc--outline .spc-surface { box-shadow: inset 0 0 0 1px var(--border); }
+.spc--ghost .spc-surface { padding-inline: .25rem; }
+.spc-card:hover > .spc-surface { box-shadow: 0 0 0 1px var(--main-color); }
+.spc-head { flex: 1; min-width: 0; gap: .1rem; }
+.spc-label { color: var(--sub-text-color); font-size: .6rem; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+.spc-title { display: inline-flex; align-items: center; gap: .4rem; font-size: .95rem; overflow-wrap: anywhere; }
+.spc-head .card__description { font-size: .85rem; line-height: 1.45; overflow-wrap: anywhere; }
+.spc-arrow { align-self: flex-start; }
+.spc-card:hover .card-link-arrow, .spc-card:focus-visible .card-link-arrow { transform: translate(2px, -2px); }
+.spc-media { flex: none; width: 96px; height: 72px; object-fit: cover; border-radius: .6rem; background: var(--alt-bg-color); }
+.spc-logo { width: 36px; height: 36px; flex: none; object-fit: contain; border-radius: .5rem; }
+.spc-logo.spc-logo--inline { width: 18px; height: 18px; border-radius: 4px; }
+.spc-mono { display: grid; place-items: center; border: 1px solid var(--border); border-bottom-width: 3px; border-radius: 6px; color: var(--sub-text-color); font-family: "JetBrains Mono", monospace; font-size: .9rem; }
+.spc--primary .spc-mono { border-color: color-mix(in srgb, var(--main-color) 55%, transparent); color: var(--main-color); }
+@media (max-width: 420px) { .spc-media { width: 72px; height: 54px; } .spc-card > .spc-surface { gap: .75rem; } }
+/* position dots: active one stretches into a pill */
+.spc-dots { position: absolute; bottom: .55rem; inset-inline-end: 1rem; display: flex; align-items: center; gap: .3rem; pointer-events: none; }
+.spc-dot { width: .35rem; height: .35rem; border-radius: 999px; background: color-mix(in srgb, var(--text-color) 28%, transparent); transition: width .3s ease, background-color .3s ease; }
+.spc-dot[data-active="true"] { width: 1rem; background: var(--spc-progress); }
+/* time left on the slot: grows left → right along the bottom edge, synced to the wall clock; holds while paused */
+/* A rounded box with only a bottom border, so the line curves with the card's corners; clip-path reveals it left → right. */
+.spc-progress { position: absolute; inset: 0; border-radius: 1rem; border: 2px solid transparent; border-bottom-color: var(--spc-progress); clip-path: inset(0 100% 0 0); animation-name: spc-progress; animation-timing-function: linear; animation-fill-mode: forwards; pointer-events: none; }
+.spc[data-paused="true"] .spc-progress { animation-play-state: paused; }
+@keyframes spc-progress { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+[dir="rtl"] .spc-progress { animation-name: spc-progress-rtl; }
+@keyframes spc-progress-rtl { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+.spc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .spc-card, .spc-card[data-active="true"], .spc-dot { transition: none; } .spc-progress { display: none; } }
 
 /* Footer sponsor strip: ninjatype × Advertiser · tagline ↗. No border or card; sponsors stack in one grid cell and crossfade. */
 .fss { max-width: 1200px; margin: 0 auto; display: grid; min-width: 0; }
@@ -241,7 +359,8 @@ body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { op
 .fss-link svg { flex: none; color: var(--main-color); }
 .fss-brand { overflow-wrap: anywhere; }
 .fss-brand strong { color: var(--text-color); font-weight: 600; }
-.fss-ext { color: var(--main-color); font-family: monospace; }
+.fss-ext { flex: none; color: var(--main-color); opacity: .8; transition: opacity .15s ease, transform .15s ease; }
+.fss-link:hover .fss-ext, .fss-link:focus-visible .fss-ext { opacity: 1; transform: translate(1px, -1px); }
 .fss-link:hover .fss-brand, .fss-link:focus-visible .fss-brand { color: var(--text-color); }
 .fss-link:focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; border-radius: .25rem; }
 
@@ -256,8 +375,21 @@ body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { op
 .fss-card-label { color: var(--sub-text-color); font-size: .6rem; letter-spacing: .08em; text-transform: uppercase; }
 .fss-card-body strong { font-size: .92rem; }
 .fss-card-text { color: var(--sub-text-color); font-size: .8rem; line-height: 1.5; text-wrap: pretty; }
-.fss-card-go { flex: none; align-self: center; margin-inline-start: .25rem; color: var(--main-color); font-family: monospace; }
+.fss-card-go { flex: none; align-self: center; margin-inline-start: .25rem; color: var(--main-color); }
+/* Strip variants (host class fss--<variant>): secondary = rule lines either side (default),
+ * primary = accent-tinted keycap between the lines, outline = bordered keycap between the lines, ghost = text only, no lines. */
+.fss--primary .fss-link, .fss--outline .fss-link { padding: .2rem .75rem; border: 1px solid var(--border); border-bottom-width: 3px; border-radius: 6px; transition: border-color .15s ease, background-color .15s ease, transform .1s ease; }
+.fss--primary .fss-link { border-color: color-mix(in srgb, var(--main-color) 55%, transparent); background: color-mix(in srgb, var(--main-color) 12%, var(--bg-color)); }
+.fss--primary .fss-brand { color: var(--text-color); }
+.fss--outline .fss-link:hover, .fss--outline .fss-link:focus-visible { border-color: color-mix(in srgb, var(--main-color) 60%, var(--border)); }
+.fss--primary .fss-link:hover, .fss--primary .fss-link:focus-visible { border-color: var(--main-color); background: color-mix(in srgb, var(--main-color) 18%, var(--bg-color)); }
+.fss--primary .fss-link:active, .fss--outline .fss-link:active { transform: translateY(2px); border-bottom-width: 1px; }
+.fss--primary .fss-card { border: 1px solid color-mix(in srgb, var(--main-color) 45%, transparent); background: color-mix(in srgb, var(--main-color) 12%, var(--surface)); }
+.fss--outline .fss-card { border: 1px solid var(--border); }
+.fss--ghost .fss-item { justify-content: center; }
+.fss--ghost .fss-item::before, .fss--ghost .fss-item::after { content: none; }
 @media (prefers-reduced-motion: reduce) { .fss-item, .fss-item[data-active="true"], .fss-tip { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fss--primary .fss-link, .fss--outline .fss-link { transition: none; } .fss--primary .fss-link:active, .fss--outline .fss-link:active { transform: none; } }
 
 /* Results screen: spacing around the sponsor alert. */
 .res-sponsor { padding: .25rem 0; }
@@ -267,6 +399,8 @@ body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { op
     .fss-item::before, .fss-item::after { content: none; }
     .fss-link { min-height: 2.5rem; }
     .fss-tip { display: none; }
+    .fss--primary, .fss--outline, .fss--ghost { border-top: 0; padding-block: .25rem; }
+    .fss--ghost .fss-item { justify-content: flex-start; }
 }
 
 /* Header "× preview only" badge, shown while ?preview= is active */
@@ -288,9 +422,56 @@ body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { op
 .preview-badge-time:hover::after, .preview-badge-time:focus-visible::after { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .preview-badge-time::after { transition: none; } }
 
+/* Link card: <a className="card-link"><Card>…</Card></a> — the whole card is one link. */
+.card-link { display: block; color: inherit; text-decoration: none; border-radius: 1rem; }
+.card-link > .card { transition: box-shadow .15s, transform .15s; }
+.card-link:hover > .card { box-shadow: 0 0 0 1px var(--main-color); }
+.card-link:focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; }
+.card-link .card-link-arrow { flex: none; color: var(--sub-text-color); transition: transform .15s, color .15s; }
+.card-link:hover .card-link-arrow, .card-link:focus-visible .card-link-arrow { color: var(--main-color); transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .card-link > .card, .card-link .card-link-arrow { transition: none; } }
+/* Progress tracks on a card surface: the default track colour matches the surface, so tint it. */
+:where(.card) .progress-bar__track { background: color-mix(in srgb, var(--text-color) 12%, transparent); }
+/* Empty state inside a card: icon, title, one line of help, one action. */
+.card-empty.card-empty { display: grid; justify-items: center; gap: .5rem; padding-block: 1rem; text-align: center; }
+.card-empty > svg { color: var(--sub-text-color); }
+.card-empty .card__description { max-width: 32ch; margin-bottom: .25rem; }
+
 /* Pro pill: "★ PRO". ProGate pins it to a control's top-end corner. */
 .pro-pill { display: inline-flex; align-items: center; gap: .2rem; padding: .1rem .4rem; border-radius: 999px; background: var(--main-color); color: var(--bg-color); font: 700 .625rem/1.2 ui-monospace, monospace; letter-spacing: .06em; white-space: nowrap; }
 .pro-gate { position: relative; display: inline-flex; }
+.pro-lock {
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: .75rem;
+    background: var(--alt-bg-color);
+}
+.pro-lock-preview, .pro-lock-message { grid-area: 1 / 1; }
+.pro-lock-preview { opacity: .36; filter: blur(3px); padding: 1rem; max-inline-size: 100%; }
+.pro-lock-message {
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    gap: .55rem;
+    margin: 1rem;
+    padding: .85rem 1rem;
+    border-radius: .5rem;
+    background: var(--bg-color);
+    color: var(--text-color);
+    text-align: center;
+}
+.pro-lock-message { border: 1px solid var(--border); box-shadow: 0 8px 24px color-mix(in srgb, var(--bg-color) 70%, transparent); }
+.pro-lock-message > strong { font-size: 1.05rem; }
+.pro-lock-caption { color: var(--sub-text-color); font: 600 .72rem ui-monospace, monospace; letter-spacing: .02em; }
+/* Upgrade key (ProUpgradeLink): an accent keycap led by a star, so the label never needs a pill inside it. */
+.pro-upgrade.key-btn { gap: .45rem; background: color-mix(in srgb, var(--main-color) 8%, transparent); border-bottom-color: var(--main-color); }
+.pro-upgrade.key-btn:hover { background: var(--main-color); color: var(--bg-color); }
+.pro-upgrade-star { flex: none; transition: transform .2s ease; }
+.pro-upgrade.key-btn:hover .pro-upgrade-star, .pro-upgrade.key-btn:focus-visible .pro-upgrade-star { transform: rotate(-12deg) scale(1.1); }
+@media (prefers-reduced-motion: reduce) { .pro-upgrade-star { transition: none; } }
 .pro-pill--corner { position: absolute; inset-block-start: -.55rem; inset-inline-end: -.4rem; z-index: 1; pointer-events: none; box-shadow: 0 0 0 2px var(--bg-color); }
 
 /* Chip labels with an icon: keep icon and text on one line (icons are display:block elsewhere). */
@@ -337,3 +518,70 @@ body[data-kb-typing-state="1"][data-kb-state="2"] #config-toolbar-container { op
 @keyframes mode-words-hop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-3px) scale(1.1); } 60% { transform: translateY(1px); } }
 @keyframes mode-quote-swing { 0% { transform: rotate(0) scale(1); } 30% { transform: rotate(-14deg) scale(1.15); } 65% { transform: rotate(8deg) scale(1.05); } 100% { transform: rotate(0) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .mode-icon, .mode-icon * { animation: none !important; } }
+
+.pro-nudge {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+    padding: .75rem; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface);
+}
+.pro-nudge > span { flex: 1 1 16rem; }
+#config-toolbar-container.config-toolbar--with-challenges {
+    flex-direction: column; align-items: center; gap: .5rem;
+}
+.challenge-settings { display: grid; justify-items: center; gap: .5rem; min-inline-size: 0; max-inline-size: 100%; }
+.challenge-fields {
+    display: grid; justify-items: start; gap: .75rem; inline-size: min(100%, 36rem); min-inline-size: 0;
+    padding: .875rem; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface);
+}
+.challenge-fields form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.challenge-fields form > p { flex-basis: 100%; }
+.challenge-fields input { max-inline-size: 12rem; }
+
+/* ── Form kit (components/ui/Form.tsx) ──────────────────────────────── */
+.kf-form { display: grid; gap: 1rem; width: 100%; min-width: 0; }
+.kf-field { display: grid; gap: .35rem; min-width: 0; }
+.kf-field > .label { font-weight: 600; font-size: .88rem; color: var(--text-color); }
+.kf-field .input.input,
+.kf-field .textarea.textarea,
+.kf-group.kf-group {
+    background: color-mix(in srgb, var(--bg-color) 80%, black);
+    border: 1px solid color-mix(in srgb, var(--text-color) 38%, transparent);
+    box-shadow: none;
+    outline: none;
+    color: var(--text-color);
+}
+.kf-group .input.input,
+.kf-group .input-group__input { background: transparent; border: 0; box-shadow: none; }
+.kf-field .input.input:hover:not(:focus),
+.kf-group.kf-group:hover:not(:focus-within) { border-color: color-mix(in srgb, var(--text-color) 60%, transparent); }
+/* One solid 2px ring: 1px border + 1px same-colour shadow. */
+.kf-field .input.input:focus-visible, .kf-field .input.input:focus,
+.kf-field .textarea.textarea:focus,
+.kf-group.kf-group:focus-within {
+    border-color: var(--main-color);
+    box-shadow: 0 0 0 1px var(--main-color);
+    outline: none;
+}
+.kf-group .input-group__input:focus, .kf-group .input-group__input:focus-visible { outline: none; box-shadow: none; }
+.kf-field ::placeholder { color: color-mix(in srgb, var(--text-color) 55%, transparent); }
+.kf-field[data-invalid] .input.input,
+.kf-field[data-invalid] .textarea.textarea,
+.kf-field[data-invalid] .kf-group.kf-group { border-color: var(--error-color); }
+.kf-field[data-invalid] .input.input:focus,
+.kf-field[data-invalid] .textarea.textarea:focus,
+.kf-field[data-invalid] .kf-group.kf-group:focus-within { box-shadow: 0 0 0 1px var(--error-color); }
+.kf-reveal.key-btn.key-btn { min-height: 1.9rem; height: 1.9rem; width: 1.9rem; min-width: 1.9rem; border-bottom-width: 1px; margin: 0; }
+/* HeroUI hides the description on invalid fields; keep the rule visible next to the error. */
+.kf-field[data-invalid] .kf-hint.kf-hint { display: block; }
+.kf-hint.kf-hint { color: var(--sub-text-color); font-size: .78rem; line-height: 1.5; margin: 0; }
+.kf-error.kf-error { color: var(--error-color); font-size: .8rem; line-height: 1.45; margin: 0; display: flex; gap: .35rem; align-items: baseline; }
+.kf-error.kf-error::before { content: "!"; flex: none; display: inline-grid; place-items: center; width: 1rem; height: 1rem; border-radius: 50%; border: 1px solid currentColor; font: 700 .65rem/1 var(--font-mono, monospace); }
+.kf-error:empty { display: none; }
+.kf-check .checkbox { align-items: flex-start; }
+.kf-check .label { font-weight: 400; font-size: .88rem; }
+.kf-check[data-invalid] .checkbox__control { border-color: var(--error-color); }
+.kf-summary__msg { margin: 0 0 .35rem; }
+.kf-summary__list { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: .2rem; }
+.kf-submit.key-btn { width: 100%; }
+.kf-submit .spinner { margin-inline-end: .4rem; }

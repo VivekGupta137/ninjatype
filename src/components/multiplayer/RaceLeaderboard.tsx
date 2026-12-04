@@ -3,7 +3,7 @@ import { Tooltip } from '@heroui/react';
 import type { CSSProperties } from 'react';
 import type { Standing } from '@/lib/multiplayer/standings';
 import Avatar from './Avatar';
-import { tr, type LearnLocale } from '@/lib/learnLocale';
+import { tr, type LearnLocale } from '@/lib/appLocale';
 
 export default function RaceLeaderboard({ players, selfId, finished, track = false, timed = false, locale = 'en' }: { players: Standing[]; selfId?: string; finished: boolean; track?: boolean; timed?: boolean; locale?: LearnLocale }) {
     const leaders = players.slice(0, 5);

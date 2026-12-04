@@ -139,7 +139,7 @@ function decodeCompact(text: string): ShareResult | null {
     const speed = fields.get('st');
     if (speed !== undefined && !['raw', 'r', 'correct', 'c'].includes(speed)) return null;
     const theme = fields.get('th');
-    if (theme !== undefined && !/^[0-9ab]$/.test(theme)) return null;
+    if (theme !== undefined && (!/^[0-9a-z]$/.test(theme) || !SHARE_THEME_IDS[parseInt(theme, 36)])) return null;
     const avatar = fields.get('av');
     if (avatar !== undefined && (!/^(?:0|[1-9a-z][0-9a-z]{0,2})$/.test(avatar) || parseInt(avatar, 36) >= SHARE_AVATAR_RADIX * (MAX_AVATAR_VARIANT + 1))) return null;
     const avatarId = avatar === undefined ? 0 : parseInt(avatar, 36);

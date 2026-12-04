@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Accordion } from "@heroui/react";
 import { ChevronDown } from "lucide-react";
-import { tr, type LearnLocale } from "@/lib/learnLocale";
+import { tr, type LearnLocale } from "@/lib/appLocale";
 
 const STEPS = [
     ["Create or join a room", "Raum erstellen oder beitreten", "Choose a nickname. Create a Words or Time race with your preferred dictionary, or enter an existing room’s exact name. Complete the security check to enter.", "Wähle einen Spitznamen. Erstelle ein Wörter- oder Zeitrennen mit deinem Wörterbuch oder gib den exakten Namen eines bestehenden Raums ein. Absolviere die Sicherheitsprüfung zum Betreten."],

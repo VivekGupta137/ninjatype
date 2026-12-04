@@ -17,10 +17,11 @@ export const HISTORY_STORAGE_KEY = "history:sessions";
  * Time range options with their corresponding day values
  */
 export const TIME_RANGES = {
-    ONE_DAY: 1,
-    SEVEN_DAYS: 7,
-    TWO_WEEKS: 14,
-    ONE_MONTH: 30,
+    "1day": { days: 1, pro: false, label: "24h" },
+    "7days": { days: 7, pro: false, label: "7 days" },
+    "2weeks": { days: 14, pro: false, label: "14 days" },
+    "1month": { days: 30, pro: true, label: "30 days" },
+    all: { days: null, pro: false, label: "All time" },
 } as const;
 
 /**

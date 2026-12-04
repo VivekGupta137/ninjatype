@@ -2,13 +2,13 @@
 
 Status: Proposed. Not started. Needs accounts and billing first.
 
-Free stays free: all tests, lessons, themes, streaks, Ghost Race, multiplayer, sharing, and local history.
+The free typing loop, lessons, streaks, races and basic sharing stay free. See [Free account gating](feature/free-account-gating.md) for account requirements and [Pro gating](feature/pro-gating.md) for history, themes, and proposed depth and capacity limits.
 
 ## Pro features (first paid release)
 
 1. **Adaptive training:** a daily routine built from your target and time budget, with weak-key drills and weekly benchmarks.
 2. **Weekly review:** a progress report comparing like-for-like tests, showing weak keys, plateaus, and next week's focus.
-3. **History sync:** sign in and sync results, settings, lessons, and training across devices (12 months of detailed history).
+3. **Full retained practice history:** verified accounts on both tiers can opt into syncing results and lesson progress. Free downloads the last four weeks of attempts; Pro downloads the full retained set. Settings and training plans are not synced.
 4. **Pro themes:** new Pro-only themes, a Pro badge, and a custom theme builder. Existing themes stay free.
    - Builder: pick the theme colors (`--bg-color`, `--alt-bg-color`, `--main-color`, `--text-color`, `--sub-text-color`, `--sub-alt-text-color`, `--error-color`, `--success-color`) with a live preview and a contrast warning.
    - Save, rename, and delete custom themes; they sync across devices with the account.

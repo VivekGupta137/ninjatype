@@ -8,7 +8,7 @@ import {
 } from "@/store/keypressAnalytics";
 import { windowKeypressAnalytics } from "@/lib/keypressWindow";
 import type { HistoryTier } from "@/lib/learn/historyWindow";
-import KeyAnalyticsHeatmap from "./KeyAnalyticsHeatmap";
+import ProKeyHeatmap from "./ProKeyHeatmap";
 import { Card, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { Keyboard } from "lucide-react";
 import "@/styles/results.css";
@@ -67,7 +67,7 @@ const KeyAnalyticsSection = ({ tier = "pro" }: { tier?: HistoryTier }) => {
                 </div>
             </Card.Header>
             <Card.Content>
-                <KeyAnalyticsHeatmap keys={keys} compact showMetricToggle emptyMessage="Complete a typing test to see key analytics." />
+                <ProKeyHeatmap keys={keys} compact showMetricToggle emptyMessage="Complete a typing test to see key analytics." />
             </Card.Content>
         </Card>
     );

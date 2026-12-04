@@ -9,20 +9,10 @@ import { usePracticeRecommendation } from "@/hooks/usePracticeJourney";
 import ShareResultButton from "@/components/share/ShareResultButton";
 import { practiceShareSnapshot } from "@/lib/shareSession";
 import ShareWithTeacher from "@/components/classroom/ShareWithTeacher";
-import { tr, type LearnLocale } from "@/lib/learnLocale";
+import { tr, type LearnLocale } from "@/lib/appLocale";
+import { MetricCard } from "./MetricCard";
 
-/** Small metric card used for the secondary stats. */
-export function MetricCard({ icon, label, value, unit, chip, tone }: { icon: ReactNode; label: string; value: ReactNode; unit?: string; chip?: ReactNode; tone?: "success" | "error" | "primary" | "warning" }) {
-    return (
-        <Card className="res-stat" data-tone={tone}>
-            <Card.Content>
-                <span className="res-stat-label">{icon}{label}</span>
-                <span className="res-stat-value">{value}{unit && <small> {unit}</small>}</span>
-                {chip && <span className="res-stat-chip">{chip}</span>}
-            </Card.Content>
-        </Card>
-    );
-}
+export { MetricCard };
 
 function accuracyLevel(accuracy: number, locale: LearnLocale): { label: string; color: "success" | "accent" | "warning" } {
     if (accuracy >= 98) return { label: tr(locale, "Clean", "Sauber"), color: "success" };

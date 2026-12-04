@@ -3,7 +3,7 @@ import PracticeInfo from "./common/PracticeInfo";
 import { KBTYPINGSTATE } from "@/constants/keyboardState";
 import { usePracticeJourney } from "@/hooks/usePracticeJourney";
 import { readPracticeSettings, settingsLabel } from "@/lib/practiceJourney";
-import { tr, type LearnLocale } from "@/lib/learnLocale";
+import { tr, type LearnLocale } from "@/lib/appLocale";
 
 export default function PracticeJourney({ locale = "en" }: { locale?: LearnLocale }) {
     const { ready, typingState, latest, comparison } = usePracticeJourney();

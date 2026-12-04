@@ -6,7 +6,7 @@ import TextLink from "@/components/ui/TextLink";
 import type { TypingSession } from "@/store/history";
 import { usePracticeRecommendation } from "@/hooks/usePracticeJourney";
 import { readPracticeSettings, settingsLabel } from "@/lib/practiceJourney";
-import { tr, type LearnLocale } from "@/lib/learnLocale";
+import { tr, type LearnLocale } from "@/lib/appLocale";
 
 /** Recommendation content for the results "next" card: a clear title, the reason in plain sight, then one action. */
 export default function PracticeRecommendation({ session, locale = "en" }: { session: TypingSession; locale?: LearnLocale }) {

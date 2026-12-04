@@ -112,6 +112,8 @@
 @media (prefers-reduced-motion: reduce) { .mm-how-to summary > span { transition: none; } }
 @media (max-width: 1080px) { .mm-workspace, .mm-faq { padding-inline: 1rem; box-sizing: border-box; } }
 /* FAQ sits flat on the page, like /ghost-race/ (no outer card). */
-.mm-faq .faq-block { border: 0; padding: 0; }
 .mm-faq .accordion__trigger { color: var(--text-color); }
 .mm-faq .faq-block .accordion__body { color: var(--sub-text-color); font-size: .9rem; line-height: 1.7; }
+
+.mm-library-tools { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; min-inline-size: 0; }
+.mm-library-tools .select { min-inline-size: 10rem; max-inline-size: 100%; }

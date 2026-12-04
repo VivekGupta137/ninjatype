@@ -8,10 +8,10 @@ This policy explains how NinjaType handles information when you use its website,
 ## Information at a glance
 
 - **You do not need an account.** NinjaType does not require an email address or password to practise or join a race.
-- **Practice data is stored in your browser.** Settings, saved results, learning progress, and related statistics are kept locally. They do not sync between devices unless you turn on Pro history sync, which also syncs lesson progress.
+- **Practice data is stored in your browser.** Settings, saved results, learning progress, and related statistics are kept locally. Practice history and lesson progress do not sync between devices unless you turn on sync with a verified account.
 - **Accounts are optional.** If you create one, NinjaType stores your email address, display name, a protected form of your password, and sign-in session records.
 - **Pro payments go through Dodo Payments.** NinjaType never receives your card details. It stores only your subscription status and the provider's reference numbers.
-- **History sync is opt-in.** When a Pro member turns it on, practice results and finger-lesson progress are copied to NinjaType's database so other signed-in devices can load them.
+- **History sync is opt-in.** When you turn it on with a verified account, practice results and finger-lesson progress are copied to NinjaType’s database so other signed-in devices with sync turned on can load them.
 - **Online multiplayer uses a server.** Room details, participant information, race submissions, and chat are transmitted to run the shared experience.
 - **Shared result cards are public by choice.** A result link contains the display name and score summary you choose to share.
 - **Sponsor placements are contextual.** Sponsors do not receive your personal information from NinjaType, and placements are not targeted using your behaviour or profile.
@@ -27,7 +27,7 @@ The site may cache pages, scripts, images, and fonts through your browser and a 
 
 ## Accounts
 
-An account is needed only for NinjaType Pro. When you create one, NinjaType stores:
+An account is needed for some practice features, sync, and NinjaType Pro. When you create one, NinjaType stores:
 
 - Your email address and the display name you enter.
 - Your password in hashed form. The maintainer cannot read it.
@@ -50,11 +50,11 @@ Dodo Payments acts as an independent controller of the payment information it co
 
 ## History sync
 
-History sync is a Pro feature that is off until you turn it on in a browser. While it is on, that browser uploads your saved practice results to NinjaType's database and downloads results uploaded from your other devices. A synced result contains what is saved locally for a test: its identifier and time, the test settings, speed, accuracy, errors, duration, and the typing statistics recorded with it. The calendar days on which you practised are synced as well, to keep streaks consistent. Finger-lesson progress is synced too: your best speed, accuracy, stars and per-key timing for each level, and a log of up to 300 recent lesson drills (time, level, speed, accuracy, stars and per-key results).
+History sync is available to verified Free and Pro accounts and is off until you turn it on in a browser. While it is on, that browser uploads your saved practice results to NinjaType's database and downloads results uploaded from your other devices. A synced result contains what is saved locally for a test: its identifier and time, the test settings, speed, accuracy, errors, duration, and the typing statistics recorded with it. The calendar days on which you practised are synced as well, to keep streaks consistent. Finger-lesson progress is synced too: your best speed, accuracy, stars and per-key timing for each level, and a log of up to 300 recent lesson drills (time, level, speed, accuracy, stars and per-key results).
 
 Synced history is linked to your account and is used only to provide sync. It is not used for advertising, sold, or shared with sponsors. Settings, custom themes, custom lessons, and training plans stay in your browser and are not uploaded. Adaptive training and the weekly review are calculated in your browser from your practice history.
 
-Turning sync off in a browser stops uploads from it. **Clear cloud data** in [Settings](/settings/) deletes the synced copy from the database, and your other devices drop their copy the next time they sync. If Pro ends, sync pauses and the synced copy stays with the account until you delete the account or ask for it to be removed.
+Turning sync off in a browser stops uploads from it. **Clear cloud data** in [Settings](/settings/) deletes the synced copy from the database, and your other devices drop their copy the next time they sync. If Pro ends, sync can continue on the free plan. Free accounts download only the last four weeks of detailed practice and lesson attempts, while Pro accounts download the full retained history. Lesson progress totals still sync on both plans. Free accounts retain a rolling backup of up to 1,000 typing sessions; Pro accounts retain up to 10,000. When Pro ends, previously backed-up Pro sessions are kept separately from the rolling Free backup, so a downgrade does not erase them.
 
 ## Teacher classrooms
 

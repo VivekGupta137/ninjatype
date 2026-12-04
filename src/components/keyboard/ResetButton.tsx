@@ -1,6 +1,6 @@
 import { $config, defaultConfig } from "@/store/config";
 import { RotateCcw } from "lucide-react";
-import { tr, type LearnLocale } from "@/lib/learnLocale";
+import { tr, type LearnLocale } from "@/lib/appLocale";
 
 const ResetButton = ({ locale = "en" }: { locale?: LearnLocale }) => {
     const handleReset = () => {

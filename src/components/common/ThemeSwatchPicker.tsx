@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useStore } from "@nanostores/react";
 import { ColorSwatch, ColorSwatchPicker, Popover, buttonVariants } from "@heroui/react";
 import { Plus } from "lucide-react";
-import KeyLink from "@/components/ui/KeyLink";
+import { ProUpgradeLink } from "@/components/ui/ProLock";
 import { ProBadge } from "@/components/ui/ProBadge";
 import { Hint } from "@/components/ui/InfoTip";
 import "@/styles/ui.css";
@@ -99,8 +99,8 @@ function LockedTheme({ themeKey }: { themeKey: ThemeKey }) {
             <Popover.Content className="navbar-theme-popover" placement="bottom" offset={8}>
                 <Popover.Dialog className="navbar-theme-popover-body" aria-label={`${label} is a Pro theme`}>
                     <Popover.Heading className="navbar-theme-popover-heading">{label} <ProBadge /></Popover.Heading>
-                    <p className="navbar-theme-note">Pro unlocks eleven extra themes and your own custom colours.</p>
-                    <KeyLink href="/pro/" variant="primary" size="sm">See Pro</KeyLink>
+                    <p className="navbar-theme-note">Pro unlocks more themes and your own custom colours.</p>
+                    <ProUpgradeLink feature="themes">See Pro</ProUpgradeLink>
                 </Popover.Dialog>
             </Popover.Content>
         </Popover>

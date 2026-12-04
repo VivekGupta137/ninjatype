@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { RefreshCw, X } from 'lucide-react';
 import KeyButton from '@/components/ui/KeyButton';
-import { tr, type LearnLocale } from '@/lib/learnLocale';
+import { tr, type LearnLocale } from '@/lib/appLocale';
 
 interface Props { requestedBy: string[]; optedIn: boolean; active: boolean; canJoin: boolean; onJoin: () => void; locale?: LearnLocale }
 export default function RematchPrompt({ requestedBy, optedIn, active, canJoin, onJoin, locale = 'en' }: Props) {

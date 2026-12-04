@@ -4,7 +4,7 @@ import { useStore } from "@nanostores/react";
 import CountdownToolbar from "./CountdownToolbar";
 import WordcountToolbar from "./WordcountToolbar";
 import { useEffect, useState } from "react";
-import type { LearnLocale } from "@/lib/learnLocale";
+import type { LearnLocale } from "@/lib/appLocale";
 
 const KeyboardToolbar = ({ locale = "en" }: { locale?: LearnLocale }) => {
     const storedConfig = useStore($config);

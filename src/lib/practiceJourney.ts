@@ -5,17 +5,18 @@ import { QUOTE_TYPES, WORD_TYPES } from "@/constants/wordTypes";
 import type { Config } from "@/store/config";
 import type { TypingSession } from "@/store/history";
 import type { KeyMetric } from "./keypressStats";
+import { readChallengeNumber, type StrictOptions } from "./strictPractice";
 
 /** Only test settings are restored; appearance and chart preferences stay untouched. */
 export type PracticeSettings =
-    | { mode: "time"; countdownTime: string; dictionary: Config["dictionary"] }
-    | { mode: "words"; maxWordCount: string; dictionary: Config["dictionary"] }
+    | { mode: "time"; countdownTime: string; customSeconds?: string; dictionary: Config["dictionary"] }
+    | { mode: "words"; maxWordCount: string; customWords?: string; dictionary: Config["dictionary"] }
     | { mode: "quotes"; quotes: Config["quotes"] };
 
-export function capturePracticeSettings(config: Config): PracticeSettings {
+export function capturePracticeSettings(config: Pick<Config, "mode" | "quotes" | "maxWordCount" | "countdownTime" | "dictionary">, challenge?: StrictOptions): PracticeSettings {
     if (config.mode === "quotes") return { mode: "quotes", quotes: config.quotes };
-    if (config.mode === "words") return { mode: "words", maxWordCount: config.maxWordCount, dictionary: config.dictionary };
-    return { mode: "time", countdownTime: config.countdownTime, dictionary: config.dictionary };
+    if (config.mode === "words") return { mode: "words", maxWordCount: config.maxWordCount, dictionary: config.dictionary, ...(challenge?.words ? { customWords: String(challenge.words) } : {}) };
+    return { mode: "time", countdownTime: config.countdownTime, dictionary: config.dictionary, ...(challenge?.seconds ? { customSeconds: String(challenge.seconds) } : {}) };
 }
 
 /** Browser history may be old or malformed. Never infer word counts from WPM/duration. */
@@ -28,17 +29,17 @@ export function readPracticeSettings(value: unknown): PracticeSettings | null {
     if (typeof item.dictionary !== "string" || !Object.hasOwn(WORD_TYPES, item.dictionary)) return null;
     const dictionary = item.dictionary as Config["dictionary"];
     if (item.mode === "time" && TEST_DURATIONS.some(option => option.label === item.countdownTime)) {
-        return { mode: "time", countdownTime: item.countdownTime as string, dictionary };
+        return { mode: "time", countdownTime: item.countdownTime as string, dictionary, ...(typeof item.customSeconds === "string" && readChallengeNumber(item.customSeconds, 5, 3600) !== null ? { customSeconds: item.customSeconds } : {}) };
     }
     if (item.mode === "words" && ["10", "25", "50", "100", "150"].includes(String(item.maxWordCount)) && typeof item.maxWordCount === "string") {
-        return { mode: "words", maxWordCount: item.maxWordCount, dictionary };
+        return { mode: "words", maxWordCount: item.maxWordCount, dictionary, ...(typeof item.customWords === "string" && readChallengeNumber(item.customWords, 5, 1000) !== null ? { customWords: item.customWords } : {}) };
     }
     return null;
 }
 
 export function settingsLabel(settings: PracticeSettings): string {
     if (settings.mode === "quotes") return `${QUOTE_TYPES[settings.quotes].label} quotes`;
-    const length = settings.mode === "time" ? settings.countdownTime : `${settings.maxWordCount} words`;
+    const length = settings.mode === "time" ? (settings.customSeconds ? `${settings.customSeconds}s` : settings.countdownTime) : `${settings.customWords ?? settings.maxWordCount} words`;
     return `${length} · ${WORD_TYPES[settings.dictionary].label}`;
 }
 

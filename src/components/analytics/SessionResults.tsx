@@ -19,7 +19,7 @@ import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
 import SponsorSpotlight from "@/components/sponsors/SponsorSpotlight";
 import "@/styles/results.css";
-import { tr, type LearnLocale } from "@/lib/learnLocale";
+import { tr, type LearnLocale } from "@/lib/appLocale";
 import { useCallback, useEffect } from "react";
 
 const SessionResults = ({ locale = "en" }: { locale?: LearnLocale }) => {
@@ -77,6 +77,17 @@ const SessionResults = ({ locale = "en" }: { locale?: LearnLocale }) => {
                 </Card>
             </section>
         );
+    if (session.strictFailure) return (
+        <section className="res" aria-label={tr(locale, "Challenge result", "Ergebnis der Herausforderung")}>
+            <Card><Card.Content className="res-empty">
+                <h1>{tr(locale, "Challenge ended", "Herausforderung beendet")}</h1>
+                <p>{session.strictFailure === "error"
+                    ? tr(locale, "This run stopped at the first mistake.", "Dieser Lauf endete beim ersten Fehler.")
+                    : tr(locale, "Your accuracy fell below the selected minimum.", "Deine Genauigkeit ist unter das gewählte Minimum gefallen.")}</p>
+                {retry}
+            </Card.Content></Card>
+        </section>
+    );
     const settings = readPracticeSettings(session.practiceSettings);
     const correctRatio = session.correctWpm != null && session.wpm > 0 ? Math.round((session.correctWpm / session.wpm) * 100) : null;
     return (

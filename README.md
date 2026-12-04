@@ -6,7 +6,7 @@
 
 [![NinjaType: free online typing tests, touch typing lessons, and typing games](https://www.ninjatype.com/images/og-image.png)](https://www.ninjatype.com/)
 
-![Version](https://img.shields.io/badge/version-5.0.0-blue.svg)
+![Version](https://img.shields.io/badge/version-5.1.0-blue.svg)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![GitHub Sponsors](https://img.shields.io/github/sponsors/VivekGupta137?label=Sponsor&logo=github&color=EA4AAA)](https://github.com/sponsors/VivekGupta137)
 
@@ -49,6 +49,8 @@ Typing practice and finger lessons need no account. Shared multiplayer rooms use
 
 Celebrations never block typing or move keyboard focus. Confetti ends after about three seconds; the popup dismisses after eight seconds (paused while hovered or focused), or with its close button, Escape, navigation, or further typing. Reduced-motion users receive the popup without moving confetti. Saved history and repeated multiplayer results do not replay celebrations. The all-time record is retained separately from the bounded session list so history trimming cannot produce a false new record.
 
+The [Pro gating plan](plan/feature/pro-gating.md) stages advanced stats, history exports, saved-material limits and organisation, strict tests, built-in themes and result-card styling behind disabled-by-default flags in `src/lib/entitlements.ts`. Changing tiers does not erase saved material or previously backed-up Pro history. Apply `bun run db:account 0014` before deploying the new sync code; sync remains per-device opt-in.
+
 Practice credit uses the local completion date. Opening a page or starting an unfinished attempt does not count; completed sessions need positive speed and some correct output. History and practice dates stay in this browser and are removed by clearing typing history. A compact date ledger preserves your streak when detailed sessions are trimmed. Existing practice history is backfilled, and previously earned challenge dates remain credited. Lesson credit updates the ledger without mixing lesson scores into test history. Comparisons require saved settings metadata; older records can still supply the previous-attempt speed.
 
 ## Touch typing lessons for beginners
@@ -66,7 +68,7 @@ Earn **10 stars with at least 95% accuracy in one completed session** to unlock 
 
 The keyboard guide includes **key latency and accuracy views**. Theme-based key colors highlight movements that need practice; hover over a key to see measured values and sample counts. Completed-drill feedback is saved separately for each level.
 
-**Words mode** (free) swaps the random key strings for real words that contain the level's keys; stars and unlocks count the same. **NinjaType Pro** adds a coaching layer to the English lessons: progress over time, a review schedule that brings mastered levels back after 1, 3, 7 and 21 days, custom lessons (`/learn/custom/`) built from chosen keys or pasted words, a "From your lessons" key drill on `/training/`, and lesson sync with history sync (`/api/learn-sync`). Every finger lesson stays free.
+**Words mode** (free) swaps the random key strings for real words that contain the level's keys; stars and unlocks count the same. **NinjaType Pro** adds a coaching layer to the English lessons: progress over time, a review schedule that brings mastered levels back after 1, 3, 7 and 21 days, custom lessons (`/learn/custom/`) built from chosen keys or pasted words, a "From your lessons" key drill on `/training/`, and access to the full retained lesson attempt history. Finger lessons stay free; later levels need a free verified account. Verified accounts can opt into history and lesson sync per device (`/api/learn-sync`).
 
 Master all twelve levels to unlock TypeNinja. [Start the touch typing lessons](https://www.ninjatype.com/learn/) and work at a pace that keeps your movements consistent.
 

@@ -1,7 +1,18 @@
 import { SLOT_MS, activeAt, buildSchedule, dayKey, msToNextSlot, withUtm } from "./sponsorRotation";
 import type { Sponsor } from "./sponsors";
 
-interface Options { slot?: string; label?: string; interval?: number }
+/** Same vocabulary as SponsorCarousel. secondary = rule lines either side (default), primary = accent pill, outline = bordered pill, ghost = text only. */
+export type SponsorStripVariant = "primary" | "secondary" | "outline" | "ghost";
+export const SPONSOR_STRIP_VARIANTS: readonly SponsorStripVariant[] = ["primary", "secondary", "outline", "ghost"];
+
+interface Options {
+    slot?: string;
+    label?: string;
+    interval?: number;
+    variant?: SponsorStripVariant;
+    /** Show the "ninjatype ×" co-brand before the sponsor name (default true). Host attribute: data-cobrand="false". */
+    cobrand?: boolean;
+}
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -25,6 +36,22 @@ function infoIcon(size: number, className?: string): SVGElement {
     return svg;
 }
 
+/** Same glyph as HeroUI's ExternalLinkIcon (Link.Icon), so every ↗ in the kit matches. */
+function externalIcon(className: string, size = 9): SVGElement {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 7 7");
+    svg.setAttribute("width", String(size));
+    svg.setAttribute("height", String(size));
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", className);
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", "M1.20592 6.84333L0.379822 6.01723L4.52594 1.8672H1.37819L1.38601 0.731812H6.48742V5.83714H5.34421L5.35203 2.6933L1.20592 6.84333Z");
+    path.setAttribute("fill", "currentColor");
+    svg.append(path);
+    return svg;
+}
+
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
     const n = document.createElement(tag);
     if (className) n.className = className;
@@ -38,20 +65,19 @@ function externalAttrs(a: HTMLAnchorElement, href: string) {
     a.rel = "sponsored nofollow noopener noreferrer";
 }
 
-function buildItem(s: Sponsor, o: Required<Options>): HTMLElement {
+function buildItem(s: Sponsor, o: Required<Omit<Options, "variant">>): HTMLElement {
     const href = withUtm(s.url, o.slot);
     const item = el("div", "fss-item");
 
     const link = el("a", "fss-link");
     externalAttrs(link, href);
-    link.setAttribute("aria-label", `${o.label}: ninjatype × ${s.name}${s.description ? `. ${s.description}` : ""}`);
+    link.setAttribute("aria-label", `${o.label}: ${o.cobrand ? "ninjatype × " : ""}${s.name}${s.description ? `. ${s.description}` : ""}`);
     const brand = el("span", "fss-brand");
     const x = el("span", undefined, "×");
     x.setAttribute("aria-hidden", "true");
-    brand.append("ninjatype ", x, " ", el("strong", undefined, s.name));
-    const ext = el("span", "fss-ext", "↗");
-    ext.setAttribute("aria-hidden", "true");
-    link.append(infoIcon(14), brand, ext);
+    if (o.cobrand) brand.append("ninjatype ", x, " ");
+    brand.append(el("strong", undefined, s.name));
+    link.append(infoIcon(14), brand, externalIcon("fss-ext"));
 
     const tip = el("div", "fss-tip");
     tip.setAttribute("aria-hidden", "true");
@@ -61,7 +87,7 @@ function buildItem(s: Sponsor, o: Required<Options>): HTMLElement {
     const body = el("div", "fss-card-body");
     body.append(el("span", "fss-card-label", o.label), el("strong", undefined, s.name));
     if (s.description) body.append(el("span", "fss-card-text", s.description));
-    card.append(infoIcon(18, "fss-card-icon"), body, el("span", "fss-card-go", "↗"));
+    card.append(infoIcon(18, "fss-card-icon"), body, externalIcon("fss-card-go", 10));
     tip.append(card);
 
     item.append(link, tip);
@@ -74,9 +100,14 @@ function buildItem(s: Sponsor, o: Required<Options>): HTMLElement {
  * Returns a cleanup function. An empty list leaves the host hidden.
  */
 export function mountSponsorStrip(host: HTMLElement, sponsors: Sponsor[], options: Options = {}): () => void {
-    const o = { slot: "footer", label: "Sponsored", interval: SLOT_MS, ...options };
+    const o = { slot: "footer", label: "Sponsored", interval: SLOT_MS, ...options, cobrand: options.cobrand ?? host.dataset.cobrand !== "false" };
     host.replaceChildren();
     host.hidden = sponsors.length === 0;
+    // Variant: an explicit option wins over a `fss--<variant>` class already on the host.
+    if (options.variant) {
+        SPONSOR_STRIP_VARIANTS.forEach(v => host.classList.remove(`fss--${v}`));
+        host.classList.add(`fss--${options.variant}`);
+    }
     if (sponsors.length === 0) return () => {};
 
     host.setAttribute("role", "complementary");

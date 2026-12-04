@@ -2,7 +2,7 @@ import KeyButton from '@/components/ui/KeyButton';
 import { useStore } from '@nanostores/react';
 import { ArrowRight, Ghost, Keyboard } from 'lucide-react';
 import { $onlineLobbyState, $onlineCountdown, $onlineTargetWords, $onlinePlayers, $onlineBenchmark, startOnlineRace } from '@/store/online';
-import { tr, type LearnLocale } from '@/lib/learnLocale';
+import { tr, type LearnLocale } from '@/lib/appLocale';
 
 export default function OnlineLobby({ locale = 'en' }: { locale?: LearnLocale }) {
     const today = useStore($onlineBenchmark) === 'today';

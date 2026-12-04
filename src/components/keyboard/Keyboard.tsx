@@ -3,7 +3,7 @@ import { useStore } from "@nanostores/react";
 import Paragraph from "./Paragraph";
 import { KBSTATE } from "@/constants/keyboardState";
 import { useEffect, useRef, useState } from "react";
-import { tr, type LearnLocale } from "@/lib/learnLocale";
+import { tr, type LearnLocale } from "@/lib/appLocale";
 import useTypedText from "@/hooks/useTypedText";
 import useFocus from "@/hooks/useFocus";
 
@@ -11,7 +11,7 @@ const Keyboard = ({ locale = "en" }: { locale?: LearnLocale }) => {
     const sentence = useStore($kbSentence);
     const keyboardInputRef = useRef<HTMLInputElement>(null);
     const { doFocus } = useFocus(keyboardInputRef, true);
-    const { typedText, handleInputChange } = useTypedText({ focusKeyboard: doFocus })
+    const { typedText, inputValue, handleInputChange, handleCompositionStart, handleCompositionEnd } = useTypedText({ focusKeyboard: doFocus })
     const storedKbState = useStore($kbState);
     const [kbState, setKbState] = useState<typeof storedKbState | null>(null);
 
@@ -34,8 +34,10 @@ const Keyboard = ({ locale = "en" }: { locale?: LearnLocale }) => {
     const isComplete = false
     return (<div id="keyboard-wrapper">
         <input 
-            value={typedText} 
-            onChange={handleInputChange} 
+            value={inputValue}
+            onChange={handleInputChange}
+            onCompositionStart={handleCompositionStart}
+            onCompositionEnd={handleCompositionEnd}
             ref={keyboardInputRef} 
             type="text" 
             id="kb-hidden-input"

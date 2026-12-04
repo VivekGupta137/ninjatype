@@ -1,4 +1,5 @@
 import { TEST_DURATIONS } from "@/constants/testDurations";
+import { useEntitlement } from "@/hooks/useEntitlement";
 import { $config } from "@/store/config";
 import { ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { Minus, Plus } from "lucide-react";
@@ -7,11 +8,13 @@ import MdiEmojiLolOutline from "~icons/mdi/emoji-lol-outline";
 import ArcticonsMotive from "~icons/arcticons/motive";
 import KeyButton from "@/components/ui/KeyButton";
 import { Hint } from "@/components/ui/InfoTip";
-import { tr, type LearnLocale } from "@/lib/learnLocale";
+import { tr, type LearnLocale } from "@/lib/appLocale";
 import "@/styles/ui.css";
 
 const ConfigModeSettings = ({ config, locale = "en" }: { config: ReturnType<typeof $config.get> | null; locale?: LearnLocale }) => {
     const mode = config?.mode;
+    const challenge = useEntitlement("strictModes");
+    const custom = challenge.enabled && challenge.pro && (mode === "time" ? !!config?.customSeconds : mode === "words" && !!config?.customWords);
 
     const times: string[] = TEST_DURATIONS.map(option => option.label);
     const wordCounts = ["10", "25", "50", "100", "150"];
@@ -31,13 +34,13 @@ const ConfigModeSettings = ({ config, locale = "en" }: { config: ReturnType<type
         : mode === "quotes" ? quotes.map(q => ({ id: q.value, label: q.label, icon: q.icon }))
         : [];
 
-    const activeValue = mode === "time" ? config?.countdownTime : mode === "words" ? config?.maxWordCount : mode === "quotes" ? config?.quotes : undefined;
+    const activeValue = custom ? undefined : mode === "time" ? config?.countdownTime : mode === "words" ? config?.maxWordCount : mode === "quotes" ? config?.quotes : undefined;
     const activeIndex = activeValue != null ? options.findIndex(o => o.id === activeValue) : -1;
     const stepper = mode === "time" || mode === "words";
 
     const select = (id: string) => {
-        if (mode === "time") $config.setKey("countdownTime", id);
-        else if (mode === "words") $config.setKey("maxWordCount", id);
+        if (mode === "time") $config.set({ ...$config.get(), countdownTime: id, ...(custom ? { customSeconds: "" } : {}) });
+        else if (mode === "words") $config.set({ ...$config.get(), maxWordCount: id, ...(custom ? { customWords: "" } : {}) });
         else if (mode === "quotes") $config.setKey("quotes", id as NonNullable<typeof config>["quotes"]);
     };
     const step = (delta: number) => {

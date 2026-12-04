@@ -44,7 +44,7 @@ Reference implementations: `src/pages/de/tippgeschwindigkeitstest.astro`, `src/p
 - Pass `locale="<l>"` to **every** island and component: `Header`, `Footer`, `LocalePracticeInit`, `ConfigToolbar`, `KeyboardContainer`, `AnalyticsContainer`, `PracticeJourney`, `BottomToolbar`, `FingerPractice`, `FingerSelection`, `FingerCard`, `KeySelector`, `LessonKeyboard`, and (game pages, §3b) `MultiplayerContainer`, `HowToRace`, `OnlineKeyboardContainer`.
 - Gotcha: each app page's inline `<script>` hard-codes its pathname (e.g. `window.location.pathname !== "/de/tippgeschwindigkeitstest/"`). Update it for every copied page.
 - Learn pages: `getStaticPaths` returns `pointer | middle | ring | pinky`, redirects invalid fingers to the locale learn hub, and `canonical` points at `/<l>/<learn-slug>/<finger>/`.
-- Put the practice/learn/hub URLs into `src/lib/learnLocale.ts` (`practiceHrefFor`, `learnHrefFor`, `fingerHrefFor`) and into the **counterpart map** in §4.
+- Put the practice/learn/hub URLs into `ROUTES` in `src/lib/appLocale.ts` (`practiceHrefFor`, `learnHrefFor`, `fingerHrefFor`) and into the **counterpart map** in §4.
 
 ## 3. Phase B: localize the app (only after the gate)
 
@@ -56,8 +56,8 @@ Reference implementations: `src/pages/de/tippgeschwindigkeitstest.astro`, `src/p
 2. **Dictionary UX rule (user decision — do not regress)**: **no dictionary selector is shown on the practice screen for any language.** `src/components/settings/WordSettings.tsx` stays **unmounted**. The dictionary follows the page locale silently: `LocalePracticeInit` (mounted on `/` and every localized practice page) switches to `dictionaryFor(locale)` whenever the persisted dictionary is outside `dictionaryKeysFor(locale)`. Each page shows only its own supported lists (`LOCALE_DICTIONARY_KEYS` in `wordTypes.ts`).
 3. **Keyboard layout** — create `src/constants/<layout>Layout.ts` (like `qwertzLayout.ts`: `…_LETTER_ROWS`, `…_HOME_KEYS`). Then add `fingerKeys<L>.ts`, `fingerLessons<L>.ts`, and `lessonDetails<L>.ts` modelled on the `…De` files. Do not patch QWERTY. France: AZERTY; Switzerland: keep QWERTZ separate; Japan/Arabic: dictionaries per §3.1 (romaji, harakat-stripped MSA), fonts per §3.8.
 4. **Locale switch points in code** — `src/lib/learnLocale.ts` branches on `locale === "de"` in `fingerKeysFor`, `fingerNamesFor`, `fingerHeadingFor`, `fingerShortLabelFor`, `fingerLevelFor`, `fingerLevelsFor`, `generateDrillSentence`, `lessonDetailsFor`, `keyboardRowsFor`, `fingerHrefFor`, `learnHrefFor`, `practiceHrefFor`. Add a branch for each new locale in each helper. Do not leave a silent English fallback for a shipped locale.
-5. **UI strings** — `tr(locale, en, de)` (`learnLocale.ts`) is a two-language helper and does not scale. In big components the established pattern is a local alias: `const T = (en, de) => tr(locale, en, de);` (see `MultiplayerContainer`, `OnlineKeyboardContainer`). For a third locale, add a strings object rather than chaining `tr`. Migrating existing `tr` call sites is a separate, explicit refactor; say so in the plan.
-6. **Stores** — `clientLocale()` in `src/lib/learnLocale.ts` only detects `/de/`. Extend it to every shipped locale **before** any client store uses it (`src/store/learnKeyboard.ts`, `startLearnPractice`, `src/lib/raceWords.ts`), or Phase B silently falls back to English.
+5. **UI strings** — `tr(locale, en, de)` (`src/lib/appLocale.ts`) passes German inline and reads `src/i18n/app-<l>.ts` for other locales; register a new table in `src/lib/appStringsServer.ts` (BaseLayout embeds the page locale's table for the browser — never import the tables from an island). In big components the established pattern is a local alias: `const T = (en, de) => tr(locale, en, de);` (see `MultiplayerContainer`, `OnlineKeyboardContainer`). For a third locale, add a strings object rather than chaining `tr`. Migrating existing `tr` call sites is a separate, explicit refactor; say so in the plan.
+6. **Stores** — `clientLocale()` in `src/lib/appLocale.ts` detects locales from `LEARN_LOCALES`. Add the locale there **before** any client store uses it (`src/store/learnKeyboard.ts`, `startLearnPractice`, `src/lib/raceWords.ts`), or Phase B silently falls back to English.
 7. **Solo game text** — Ghost Race passages come from `src/lib/raceWords.ts` (`raceWordsFor(locale)`): a static `RACE_WORDS` map (en → `words1k`, de → `words-de-1k.words`). Add the locale's list there when Phase B ships — otherwise the localized ghost-race page types English words.
 8. **Fonts** — Latin-ext for Nordic characters; a local JP font for `/ja/`; a local Arabic font for `/ar/`. No external font CSS (CSP and `check:seo`).
 
@@ -70,7 +70,7 @@ Reference implementations: `src/pages/de/tipp-rennen.astro` (multiplayer), `src/
 - **Friend-room dictionaries**: the race dictionary list lives in the multiplayer protocol — `DICTIONARIES` in `src/lib/multiplayer/protocol.ts` (`{ id: 'de-1k', label: 'Deutsch 1k' }`) **and** the worker's `workers/multiplayer/dictionaries.ts` map (it builds passages from `src/data/`). Both sides must list the locale's dictionary or the worker rejects it.
 - **Quick races stay English 1k** (server-side standard) — the German UI says so honestly („English 1k · 30 Wörter“); do not claim German quick races.
 - **Solo**: `OnlineKeyboardContainer` + `OnlineLobby` take `locale`; the passage pool comes from `raceWordsFor` (§3.6).
-- `raceHrefFor` / `ghostHrefFor` in `learnLocale.ts` hold the locale routes; Navbar, footer, blog links, lp pages, and both English game pages' hreflang must point at them.
+- `raceHrefFor` / `ghostHrefFor` in `appLocale.ts` hold the locale routes; Navbar, footer, blog links, lp pages, and both English game pages' hreflang must point at them.
 
 ## 4. Navbar language switch (touch on every new locale)
 
@@ -84,7 +84,7 @@ The switch (`src/components/common/LanguageSwitch.tsx`, `src/lib/localeSwitch.ts
 
 ## 5. Gotchas found in this repo
 
-- Three locale types coexist: `LocaleCode` (`src/i18n/index.ts`, content), `LearnLocale` (`src/lib/learnLocale.ts`, app), `SwitchLocale` (`src/lib/localeSwitch.ts`, navbar). Keep them in sync when adding a locale.
+- Three locale types coexist: `LocaleCode` (`src/i18n/index.ts`, content), `LearnLocale` (`src/lib/appLocale.ts`, app), `SwitchLocale` (`src/lib/localeSwitch.ts`, navbar). Keep them in sync when adding a locale.
 - `=== "de"` appears in ~23 places across components, `words1k.ts`, `wordTypes.ts`, `protocol.ts` (multiplayer), `OnlineKeyboardContainer.tsx`, `MultiplayerContainer.tsx`, `LessonKeyboard.tsx`, `SEO.astro`, `index.astro`, `learn/index.astro`. Grep for `"de"`/`'de/'`/`de-1k` before you finish: `rg -n "=== ['\"]de['\"]|/de/|de-1k" src`.
 - English pages must stay **byte-identical** in the built HTML. Snapshot before you start: `cp -R dist /tmp/dist-before` (build first), then after the change diff the English HTML files.
 - Only `dist/` is checked by `check:seo` and `check-alternative-pages.mjs`. Run them against a fresh build.

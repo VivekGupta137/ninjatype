@@ -1,0 +1,37 @@
+/* Dev-only floating tier switch (src/components/dev/DevTierSwitch.tsx). Never shipped in production builds. */
+.dev-tier {
+    position: fixed;
+    z-index: 2147483000;
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    padding: .4rem .5rem .5rem;
+    border: 1px solid var(--sub-alt-text-color);
+    border-block-end-width: 3px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--alt-bg-color) 92%, transparent);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--bg-color) 60%, transparent);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    touch-action: none;
+}
+.dev-tier[data-tier="free"], .dev-tier[data-tier="guest"] { border-color: var(--star-yellow); }
+.dev-tier[data-tier="pro"] { border-color: var(--success-color); }
+.dev-tier__handle {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .1rem .2rem;
+    border: 0;
+    background: none;
+    color: var(--sub-text-color);
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    cursor: grab;
+    touch-action: none;
+}
+.dev-tier__handle:active { cursor: grabbing; }
+.dev-tier__handle:focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; border-radius: 4px; }
+.dev-tier__choices.key-group { flex-wrap: nowrap; gap: .3rem; }
+.dev-tier__key.key-btn { min-block-size: 32px; padding-inline: .55rem; font-size: 12px; }

@@ -19,6 +19,8 @@ describe("parseSponsors", () => {
         expect(entry({ logo: "https://evil.com/x.png" }).logo).toBeUndefined();
         expect(entry({ logo: "//evil.com/x.png" }).logo).toBeUndefined();
         expect(entry({ logo: "/sponsors/a.png" }).logo).toBe("/sponsors/a.png");
+        expect(entry({ image: "https://evil.com/p.webp" }).image).toBeUndefined();
+        expect(entry({ image: "/sponsors/a-product.webp" }).image).toBe("/sponsors/a-product.webp");
         expect(entry({ endDate: "soon" }).endDate).toBeUndefined();
         expect(entry({ startDate: "2027-13-45" }).startDate).toBeUndefined();
     });

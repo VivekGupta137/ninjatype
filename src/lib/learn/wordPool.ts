@@ -1,4 +1,4 @@
-import type { LearnLocale } from "@/lib/learnLocale";
+import type { LearnLocale } from "@/lib/appLocale";
 
 /** Word lists for Words mode, loaded on demand so the lesson page does not ship them by default. */
 const LOADERS: Partial<Record<LearnLocale, () => Promise<{ default: { words: string[] } }>>> = {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
     MAX_MATERIALS, MAX_MATERIAL_CHARS, buildRun, checkDraft, cleanMaterialText, countWords,
-    defaultTitle, initialWindowCount, nextSectionIndex, nextWindowCount, parseActiveRun, parseMaterials, splitSections, windowedSentence,
+    defaultTitle, filterMaterials, initialWindowCount, nextSectionIndex, nextWindowCount, parseActiveRun, parseMaterials, splitSections, windowedSentence,
 } from "./customMaterial";
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => `w${i + 1}`).join(" ");
@@ -78,6 +78,17 @@ describe("drafts and storage", () => {
     test("parseMaterials re-cleans stored text", () => {
         expect(parseMaterials([{ id: "x", title: "", text: "caf\u00E9   au lait" }])[0].text).toBe("cafe au lait");
     });
+});
+
+test("organisational metadata persists and can filter a library without changing its source order", () => {
+    const items = parseMaterials([
+        { id: "a", title: "Zebra", text: "Keystrokes", tags: [" WORK ", "work", "Lesson"], favorite: true, createdAt: 15 },
+        { id: "b", title: "Ant", text: "Practice", tags: ["work"], lastPracticedAt: 20 },
+    ]);
+    expect(items[0]).toMatchObject({ tags: ["work", "lesson"], favorite: true });
+    expect(filterMaterials(items, "key", "work", true, "title").map(item => item.id)).toEqual(["a"]);
+    expect(filterMaterials(items, "", "work", false, "title").map(item => item.id)).toEqual(["b", "a"]);
+    expect(items.map(item => item.id)).toEqual(["a", "b"]);
 });
 
 describe("windowed rendering and continue state", () => {

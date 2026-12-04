@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { type FingerId, type FingerLoad } from "@/lib/advancedStats";
-import { tr, type LearnLocale } from "@/lib/learnLocale";
+import { tr, type LearnLocale } from "@/lib/appLocale";
 import "@/styles/results.css";
 
 type FingerShape = { key: "thumb" | "index" | "middle" | "ring" | "pinky"; x: number; y: number; angle: number; length: number; region: string };

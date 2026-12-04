@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { $config, type Config } from "@/store/config";
 import { dictionaryKeysFor } from "@/constants/wordTypes";
-import { dictionaryFor, type LearnLocale } from "@/lib/learnLocale";
+import { dictionaryFor, type LearnLocale } from "@/lib/appLocale";
 
 /**
  * No-visual island mounted on the practice pages.

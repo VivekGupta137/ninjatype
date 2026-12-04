@@ -1,6 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Link } from "@heroui/react";
-import { ArrowUpRight } from "lucide-react";
 import "@/styles/ui.css";
 
 export type TextLinkVariant = "accent" | "muted" | "text" | "underline";
@@ -18,19 +17,22 @@ type Props = Omit<ComponentProps<typeof Link>, "children"> & {
     /** Leading icon. */
     icon?: ReactNode;
     size?: "sm" | "md";
-    /** Opens in a new tab with a ↗ marker. Detected automatically for http(s) links. */
+    /** Opens in a new tab. Detected automatically for http(s) links. */
     external?: boolean;
+    /** Trailing ↗ marker (HeroUI `Link.Icon`). Defaults to on for external links; set it on any link. */
+    showAnchorIcon?: boolean;
 };
 
-/** Standard anchor link. Use KeyLink when a link should look like a button. */
-export default function TextLink({ variant = "accent", icon, size = "md", external, href, className = "", children, ...props }: Props) {
+/** Standard anchor link (HeroUI `Link`). Use KeyLink when a link should look like a button. */
+export default function TextLink({ variant = "accent", icon, size = "md", external, showAnchorIcon, href, className = "", children, ...props }: Props) {
     const isExternal = external ?? /^https?:\/\//.test(href);
+    const anchorIcon = showAnchorIcon ?? isExternal;
     const cls = ["text-link", `text-link--${variant}`, `text-link--${size}`, className].filter(Boolean).join(" ");
     return (
         <Link href={href} className={cls} {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...props}>
-            {icon && <span className="text-link__icon" aria-hidden="true">{icon}</span>}
+            {icon && <Link.Icon className="text-link__icon" aria-hidden="true">{icon}</Link.Icon>}
             <span>{children}</span>
-            {isExternal && <ArrowUpRight className="text-link__external" size={12} aria-hidden="true" />}
+            {anchorIcon && <Link.Icon className="text-link__external" aria-hidden="true" />}
         </Link>
     );
 }

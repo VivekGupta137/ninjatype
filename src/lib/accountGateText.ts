@@ -1,4 +1,4 @@
-import { tr, type LearnLocale } from "./learnLocale";
+import { tr, type LearnLocale } from "@/lib/appLocale";
 
 /** Localised labels for `RequireAccount` (strings live in `src/i18n/app-*.ts`; German is inline). */
 export function gateLabels(locale: LearnLocale = "en") {

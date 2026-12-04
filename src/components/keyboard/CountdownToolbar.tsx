@@ -2,7 +2,7 @@ import { $config } from "@/store/config";
 import { $countdownTimer } from "@/store/keyboard";
 import { useStore } from "@nanostores/react";
 import { useEffect, useState } from "react";
-import { tr, type LearnLocale } from "@/lib/learnLocale";
+import { tr, type LearnLocale } from "@/lib/appLocale";
 
 const CountdownToolbar = ({ locale = "en" }: { locale?: LearnLocale }) => {
     const storedCountdownTimer = useStore($countdownTimer);

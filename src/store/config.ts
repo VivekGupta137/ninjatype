@@ -4,6 +4,7 @@ import { CHART_BINS_OPTIONS, type ChartBinsSetting } from "@/constants/chartBins
 import { persistentMap } from "@nanostores/persistent";
 import { atom, effect } from "nanostores";
 import { z } from "zod";
+import { readChallengeNumber } from "@/lib/strictPractice";
 
 const chartBinsValues = CHART_BINS_OPTIONS.map((option) => option.value) as [
     ChartBinsSetting,
@@ -19,6 +20,11 @@ export const configSchema = z.object({
     dictionary: z.enum(Object.keys(WORD_TYPES) as [keyof typeof WORD_TYPES, ...Array<keyof typeof WORD_TYPES>]),
     quotes: z.enum(Object.keys(QUOTE_TYPES) as [keyof typeof QUOTE_TYPES, ...Array<keyof typeof QUOTE_TYPES>]),
     chartBins: z.enum(chartBinsValues),
+    stopOnError: z.enum(["off", "on"]).catch("off"),
+    noBackspace: z.enum(["off", "on"]).catch("off"),
+    accuracyLock: z.string().refine(value => value === "" || readChallengeNumber(value, 1, 100) !== null).catch(""),
+    customSeconds: z.string().refine(value => value === "" || readChallengeNumber(value, 5, 3600) !== null).catch(""),
+    customWords: z.string().refine(value => value === "" || readChallengeNumber(value, 5, 1000) !== null).catch(""),
 });
 
 export type Config = z.infer<typeof configSchema>;
@@ -31,6 +37,11 @@ export const defaultConfig: Config = {
     dictionary: "1k", // default dictionary source
     quotes: "motivational-quotes", // default quotes source
     chartBins: "auto",
+    stopOnError: "off",
+    noBackspace: "off",
+    accuracyLock: "",
+    customSeconds: "",
+    customWords: "",
 };
 
 export const $config = persistentMap<Config>(
@@ -53,7 +64,7 @@ effect([$config], (config) => {
         return;
     }
 
-    if (JSON.stringify(merged) !== JSON.stringify(config)) {
+    if (JSON.stringify(result.data) !== JSON.stringify(config)) {
         $config.set(result.data);
     }
 });

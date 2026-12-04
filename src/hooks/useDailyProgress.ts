@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+
+// Set the date before first paint so streak cards do not shift content below them.
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 import { useStore } from "@nanostores/react";
 import { $history } from "@/store/history";
 import { collectPracticeDays, practiceStreaks, localDayKey } from "@/lib/practiceJourney";
@@ -6,7 +9,7 @@ import { collectPracticeDays, practiceStreaks, localDayKey } from "@/lib/practic
 /** Refresh on local midnight and on return to a suspended tab (including DST). */
 export function useCalendarDate() {
     const [now, setNow] = useState<Date | null>(null);
-    useEffect(() => {
+    useBeforePaint(() => {
         let timer: ReturnType<typeof setTimeout>;
         const refresh = () => {
             clearTimeout(timer);

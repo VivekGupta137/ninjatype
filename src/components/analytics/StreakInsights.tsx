@@ -6,7 +6,7 @@ import { useDailyProgress } from '@/hooks/useDailyProgress';
 import { streakShareSnapshot } from '@/lib/shareSession';
 import ShareResultButton from '@/components/share/ShareResultButton';
 import '@/styles/results.css';
-import { tr, type LearnLocale } from '@/lib/learnLocale';
+import { tr, type LearnLocale } from '@/lib/appLocale';
 
 export default function StreakInsights({ compact = false, locale = 'en' }: { compact?: boolean; locale?: LearnLocale }) {
     const progress = useDailyProgress();

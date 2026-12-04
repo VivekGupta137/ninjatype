@@ -4,7 +4,7 @@ import { BookOpen, CircleQuestionMark, GraduationCap, GitBranch, Heart, Megaphon
 import TextLink from "@/components/ui/TextLink";
 import "@/styles/ui.css";
 import "@/styles/sponsor-link.css";
-import { tr, type LearnLocale } from "@/lib/learnLocale";
+import { tr, type LearnLocale } from "@/lib/appLocale";
 
 const Svg = ({ d }: { d: string }) => (
     <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d={d} /></svg>

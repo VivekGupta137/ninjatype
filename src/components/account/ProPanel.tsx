@@ -7,6 +7,7 @@ import KeyLink from "@/components/ui/KeyLink";
 import TextLink from "@/components/ui/TextLink";
 import { checkoutUrl, confirmSubscription, portalUrl } from "@/lib/accountApi";
 import { $account, refreshAccount } from "@/store/account";
+import { checkoutFeature, trackPro } from "@/lib/proEvents";
 import { PRO_INCLUDES } from "./proContent";
 import "@/styles/ui.css";
 import "@/styles/pro.css";
@@ -46,6 +47,7 @@ export default function ProPanel() {
     const go = async (key: "monthly" | "yearly" | "portal", open: () => Promise<string>) => {
         setBusy(key);
         setError(null);
+        if (key !== "portal") trackPro("pro_checkout_start", checkoutFeature());
         try { window.location.href = await open(); } catch (e) { setError(e instanceof Error ? e.message : "Could not open billing."); setBusy(null); }
     };
 
@@ -124,7 +126,7 @@ export default function ProPanel() {
                     <Alert.Content>
                         <Alert.Title>Create a free account before you subscribe</Alert.Title>
                         <Alert.Description>Pro is tied to your account, so that sync and billing follow you across devices. Sign up or sign in first, then come back to choose a plan.</Alert.Description>
-                        <div className="acct-actions"><KeyLink href="/account/?mode=signup&next=/pro/" variant="primary" size="sm">Create account or sign in</KeyLink></div>
+                        <div className="acct-actions"><KeyLink href="/account/?mode=signup&next=/pro/" onClick={() => trackPro("pro_signup_click", checkoutFeature())} variant="primary" size="sm">Create account or sign in</KeyLink></div>
                     </Alert.Content>
                 </Alert>
             )}

@@ -1,6 +1,11 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useHistory } from "@/hooks/useHistory";
 import type { TimeRange } from "@/store/history";
+import { FEATURES } from "@/lib/entitlements";
+import { TIME_RANGES } from "@/constants/history";
+import ProNudge from "@/components/ui/ProNudge";
+import { ProUpgradeLink } from "@/components/ui/ProLock";
+import { useEntitlement } from "@/hooks/useEntitlement";
 import { ArrowRight, History, ListChecks, LockKeyhole, Trash2 } from "lucide-react";
 import { Card, Chip, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { AccountPrompt } from "@/components/account/RequireAccount";
@@ -9,9 +14,11 @@ import ShareWithTeacher from "@/components/classroom/ShareWithTeacher";
 import HistorySyncControl from "@/components/account/HistorySyncControl";
 import "@/styles/results.css";
 import HistoryFilters from "./HistoryFilters";
+import HistoryExportButton from "./HistoryExportButton";
 import FilteredStats from "./FilteredStats";
 import HistoryTable from "./HistoryTable";
-import HistoryProgressChart from "@/components/charts/HistoryProgressChart";
+// echarts is large; keep it off the history page's critical path.
+const HistoryProgressChart = lazy(() => import("@/components/charts/HistoryProgressChart"));
 import KeyAnalyticsSection from "./KeyAnalyticsSection";
 import HistoryAdvancedStats from "./HistoryAdvancedStats";
 import StreakInsights from "./StreakInsights";
@@ -21,6 +28,8 @@ import "@/styles/account-gate.css";
 const PerformanceHistoryTable = () => {
     const [mode, setMode] = useState("all");
     const [timeRange, setTimeRange] = useState<TimeRange>("all");
+    const { locked: limited } = useEntitlement("historyDepth");
+    const activeRange = limited && TIME_RANGES[timeRange].pro ? "all" : timeRange;
     const {
         allSessions,
         lockedCount,
@@ -29,7 +38,7 @@ const PerformanceHistoryTable = () => {
         lifetimeStats,
         filteredStats,
         formattedTotalTime,
-    } = useHistory(timeRange, mode);
+    } = useHistory(activeRange, mode);
     const resetFilters = () => {
         setMode("all");
         setTimeRange("all");
@@ -41,6 +50,7 @@ const PerformanceHistoryTable = () => {
         { id: "words", label: "Words" },
         { id: "quotes", label: "Quotes" },
         { id: "custom", label: "My material" },
+        ...(FEATURES.strictModes.enabled ? [{ id: "strict", label: "Strict" }] : []),
     ];
 
     return (
@@ -71,10 +81,10 @@ const PerformanceHistoryTable = () => {
                     reason="Please sign in with a free account to explore your past attempts and track your progress over the last 4 weeks."
                     note="Your saved attempts are kept safely in this browser — nothing has been deleted."
                 />
-            ) : allSessions.length > 0 ? (
+            ) : allSessions.length > 0 || lockedCount > 0 ? (
                 <>
                     <div className="history-filter-bar">
-                        <HistoryFilters currentFilter={timeRange} onFilterChange={setTimeRange} />
+                        <HistoryFilters limited={limited} currentFilter={activeRange} onFilterChange={setTimeRange} />
                         <ToggleButtonGroup
                             className="key-group history-mode-group"
                             aria-label="Test mode"
@@ -95,7 +105,7 @@ const PerformanceHistoryTable = () => {
                         todaysBest={lifetimeStats.todaysBest}
                     />
                     <StreakInsights />
-                    <HistoryProgressChart sessions={filteredSessions} mode={mode} />
+                    <Suspense fallback={<div className="history-progress-placeholder" aria-hidden="true" />}><HistoryProgressChart sessions={filteredSessions} mode={mode} /></Suspense>
                     <Card className="history-sessions-panel" aria-labelledby="history-sessions-heading">
                         <Card.Header>
                             <div className="res-card-head"><ListChecks size={16} aria-hidden="true" /><Card.Title id="history-sessions-heading">Attempts</Card.Title></div>
@@ -110,11 +120,12 @@ const PerformanceHistoryTable = () => {
                                             {lockedCount} earlier {lockedCount === 1 ? "attempt" : "attempts"} (older than 4 weeks) {lockedCount === 1 ? "is" : "are"} safely saved and still {lockedCount === 1 ? "counts" : "count"} toward your bests and streaks.
                                         </span>
                                     </span>
-                                    <KeyLink variant="secondary" size="sm" href="/pro/">Unlock with Pro</KeyLink>
+                                    <ProUpgradeLink feature="historyDepth" />
                                 </div>
                             )}
                         </Card.Content>
                     </Card>
+                    {lockedCount > 0 && <ProNudge feature="historyDepth">Earlier sessions are saved and available with Pro.</ProNudge>}
                     <KeyAnalyticsSection tier={tier} />
                     <HistoryAdvancedStats sessions={filteredSessions} />
                 </>
@@ -136,6 +147,7 @@ const PerformanceHistoryTable = () => {
 
             <footer className="history-footer">
                 <Chip size="sm" variant="soft"><Chip.Label>Saved in this browser</Chip.Label></Chip>
+                <HistoryExportButton />
                 {allSessions.length > 0 && (
                     <KeyLink href="/settings/#reset-training-data" variant="ghost" size="sm" className="history-manage">
                         <Trash2 size={14} aria-hidden="true" />Manage history

@@ -2,7 +2,7 @@ import { Chip } from "@heroui/react";
 import { $kbSentence, $kbTypedText } from "@/store/keyboard";
 import { useStore } from "@nanostores/react";
 import { $customRun } from "@/store/customRun";
-import { tr, type LearnLocale } from "@/lib/learnLocale";
+import { tr, type LearnLocale } from "@/lib/appLocale";
 
 const WordcountToolbar = ({ locale = "en" }: { locale?: LearnLocale }) => {
     const customRun = useStore($customRun);

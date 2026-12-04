@@ -7,7 +7,7 @@ import type { SaveError } from "@/store/customMaterial";
 const MESSAGES: Record<SaveError, string> = {
     empty: "Paste some text first.",
     "too-long": `That text is longer than ${MAX_MATERIAL_CHARS.toLocaleString("en")} characters. Split it into smaller parts.`,
-    limit: "You have reached the limit of saved items. Delete one first.",
+    limit: "Your library is full. Your saved items are still available; remove one before adding another.",
     storage: "Your browser could not store this (storage may be full or blocked). Delete some material and try again.",
     missing: "This item no longer exists.",
 };

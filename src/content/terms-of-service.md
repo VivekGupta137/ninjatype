@@ -13,13 +13,13 @@ By using the service, you agree to these terms. If you do not agree, stop using 
 
 ## Using NinjaType
 
-NinjaType provides free typing practice, finger lessons, performance history, solo challenges, multiplayer races, and a fictional Hacker Typer. An account is not required for these tools, and they stay free. An optional account and a paid subscription, NinjaType Pro, add extra features described under [Accounts](#accounts) and [NinjaType Pro](#ninjatype-pro). The service is supported in part by sponsors, as described under [Sponsors and sponsored content](#sponsors-and-sponsored-content), and by Pro subscriptions. You are responsible for your device, browser, internet connection, and any costs of accessing the site.
+NinjaType provides free typing practice, finger lessons, performance history, solo challenges, multiplayer races, and a fictional Hacker Typer. The basic typing test, first lesson levels, solo challenges, Quick Race, Ghost Race, and Hacker Typer are available without an account. Some features, such as later lessons, practice history and racing rooms, require a free account; some also require a verified email. An optional account and a paid subscription, NinjaType Pro, add extra features described under [Accounts](#accounts) and [NinjaType Pro](#ninjatype-pro). The service is supported in part by sponsors, as described under [Sponsors and sponsored content](#sponsors-and-sponsored-content), and by Pro subscriptions. You are responsible for your device, browser, internet connection, and any costs of accessing the site.
 
 Use the service in a way that is lawful, respectful, and consistent with the purpose of the feature. You may stop using it at any time. Keep a separate copy of any information you need to retain, because the service is not a permanent backup for your results or messages.
 
 ## Accounts
 
-An account is optional and is needed only to subscribe to Pro and to use features tied to it, such as history sync. To create one you provide an email address, a display name, and a password. Give an email address you control and information that is accurate.
+An account is needed for account-only features such as history sync and for subscribing to Pro. To create one you provide an email address, a display name, and a password. Give an email address you control and information that is accurate.
 
 You are responsible for keeping your password confidential and for activity under your account. Use a password you do not use elsewhere. You must confirm your email address before you can sign in. If you forget your password, use “Forgot password?” on the account page to get a reset link sent to that address. One account is for one person. Do not share it, sell it, or create accounts by automated means.
 
@@ -29,7 +29,7 @@ NinjaType may suspend or close an account when reasonably needed to address chea
 
 ## NinjaType Pro
 
-NinjaType Pro is an optional paid subscription for a signed-in account. The features included at the time of purchase are listed on the [Pro page](/pro/); they currently cover history sync across devices, adaptive daily training, a weekly review, and custom colour themes. Pro is for personal use and applies to the account that bought it. It cannot be transferred to another account.
+NinjaType Pro is an optional paid subscription for a signed-in account. The features included at the time of purchase are listed on the [Pro page](/pro/); they currently include access to the full retained practice history, adaptive daily training, a weekly review, and custom colour themes. Pro is for personal use and applies to the account that bought it. It cannot be transferred to another account.
 
 **Plans and price.** Pro is sold as a monthly or a yearly plan. The price is shown in US dollars on the Pro page before you pay, and any applicable tax is added at checkout. There is no free trial.
 
@@ -43,7 +43,7 @@ NinjaType Pro is an optional paid subscription for a signed-in account. The feat
 
 **Refunds.** Refunds are covered by the [Refund Policy](/refund-policy/). In short, a first payment and a yearly renewal are refunded on request within 7 days of the charge, and other payments are not refunded except where that policy or applicable law says otherwise.
 
-**When Pro ends.** Paid features stop working when Pro ends. Practice history already saved on your devices stays there and the free tools keep working. History sync pauses, custom themes can no longer be applied, and the copy of your history held with your account stays until you delete the account or ask for it to be removed.
+**When Pro ends.** Paid features stop working when Pro ends. Practice history already saved on your devices stays there and the free tools keep working. Custom themes can no longer be applied. With sync enabled and email verified, the account can still upload new results and download the free history window.
 
 **Changes to Pro.** Pro features may be added, changed, or removed as the product develops. If a change materially reduces what you paid for, or if Pro is discontinued, you can cancel, and the Refund Policy sets out what is refunded. Training routines and weekly reviews are generated from your own practice data; like the rest of the service, they are practice aids and not a guarantee of a particular result.
 
@@ -87,7 +87,7 @@ Some race experiences include computer-controlled opponents or a projection of a
 
 Typing scores describe performance under the selected test settings and scoring rules. Different modes, dictionaries, durations, devices, and connection conditions can produce different results. NinjaType scores, stars, and lessons are practice tools, not professional certifications or a guarantee of a particular speed gain, qualification, examination result, or employment outcome.
 
-Saved settings and progress are primarily kept in your browser. Unless you use Pro history sync, clearing storage, using another browser, or losing access to a device can remove that information. Settings, lesson progress, custom themes, and training plans are stored in the browser and are not synced. Network interruptions, invalid submissions, or service failures can affect online races and results. NinjaType does not promise to recover lost local history or replay an interrupted race.
+Saved settings and progress are primarily kept in your browser. Clearing storage, using another browser, or losing access to a device can remove information that was not synced. History and lesson progress can sync when enabled; settings, custom themes, and training plans are not synced. Network interruptions, invalid submissions, or service failures can affect online races and results. NinjaType does not promise to recover lost local history or replay an interrupted race.
 
 Keep your typing sessions comfortable and take breaks when needed. The guides provide general educational information, not individualized medical or ergonomic advice.
 

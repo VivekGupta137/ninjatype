@@ -108,7 +108,7 @@ test('compact parser rejects ambiguous tags, injection and invalid numeric or en
         '[n:Ninja][s:NaN][t:0]', '[n:Ninja][s:1e2][t:0]', '[n:Ninja][s:][t:0]',
         '[n:Ninja][s:501][t:0]', '[n:Ninja][s:01][t:0]', '[n:Ninja][s:-1][t:0]',
         prefix + '[a:101]', prefix + '[a:]', prefix + '[d:0]', prefix + '[d:3601]',
-        prefix + '[st:verified]', prefix + '[dk:__proto__]', prefix + '[th:c]', prefix + '[th:00]',
+        prefix + '[st:verified]', prefix + '[dk:__proto__]', prefix + '[th:z]', prefix + '[th:00]',
         '[n:<script>alert(1)</script>][s:87][t:0]', '[n:Ninja[a:90]][s:87][t:0]',
     ]) expect(decodeShareResult(Buffer.from(text).toString('base64url'))).toBeNull();
     expect(decodeShareResult(Buffer.from(prefix + '[st:raw]').toString('base64url'))?.speed).toBe('raw');

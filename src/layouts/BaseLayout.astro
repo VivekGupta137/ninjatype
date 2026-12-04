@@ -11,6 +11,10 @@ import PracticeCelebration from "@/components/PracticeCelebration";
 import HistorySyncInit from "@/components/account/HistorySyncInit";
 import ClassroomSync from "@/components/classroom/ClassroomSync";
 import "../styles/celebrations.css";
+import { appStringsJson } from "@/lib/appStringsServer";
+import { localeFromPath } from "@/lib/appLocale";
+// Dev-only floating tools (tier switch). Dynamic so production builds drop them entirely.
+const DevTools = import.meta.env.DEV ? (await import("@/components/dev/DevTools.astro")).default : null;
 
 export interface Props {
     title?: string;
@@ -34,6 +38,9 @@ export interface Props {
     alternates?: { lang: string; href: string }[];
 }
 
+// Only this page's chrome strings reach the browser (see src/lib/appLocale.ts).
+const pageLocale = localeFromPath(Astro.url.pathname);
+const appStrings = appStringsJson(pageLocale);
 const { lang = "en", dir, ogLocale = lang === "en" ? "en_US" : undefined, alternates, ...seoProps } = Astro.props;
 ---
 
@@ -75,6 +82,7 @@ const { lang = "en", dir, ogLocale = lang === "en" ? "en_US" : undefined, altern
         </script>
     </head>
     <body>
+        {appStrings && <script is:inline type="application/json" id="nt-app-strings" data-locale={pageLocale} set:html={appStrings} />}
         <!-- Google Tag Manager (noscript) -->
         {import.meta.env.PROD && (
             <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-THG488VG"
@@ -88,6 +96,7 @@ const { lang = "en", dir, ogLocale = lang === "en" ? "en_US" : undefined, altern
         <PracticeCelebration client:load />
         <HistorySyncInit client:idle />
         <ClassroomSync client:idle />
+        {DevTools && <DevTools />}
     </body>
 </html>
 

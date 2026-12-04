@@ -21,7 +21,7 @@ function key(expected: number, errors: number): KeyMetric {
 
 describe("exact practice continuation", () => {
     test("captures only relevant settings without copying appearance", () => {
-        expect(capturePracticeSettings({ mode: "words", maxWordCount: "25", dictionary: "5k", theme: "nord", countdownTime: "1m", quotes: "funny-quotes", chartBins: "auto" }))
+        expect(capturePracticeSettings({ mode: "words", maxWordCount: "25", dictionary: "5k", countdownTime: "1m", quotes: "funny-quotes" }))
             .toEqual({ mode: "words", maxWordCount: "25", dictionary: "5k" });
         expect(settingsLabel({ mode: "quotes", quotes: "funny-quotes" })).toBe("Funny quotes");
         expect(settingsLabel(settings)).toBe("1m · 1K Common");

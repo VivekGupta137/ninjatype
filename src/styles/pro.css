@@ -52,3 +52,7 @@
     .pro-banner { flex-direction: column; }
 }
 .pro-signin-alert .acct-actions { margin-top: .75rem; }
+.pro-comparison { inline-size: 100%; table-layout: fixed; border-collapse: collapse; margin-block: .75rem; font-size: .875rem; }
+.pro-comparison th, .pro-comparison td { padding: .65rem .5rem; text-align: start; vertical-align: top; overflow-wrap: anywhere; border-block-end: 1px solid var(--border); }
+.pro-comparison thead { background: var(--alt-bg-color); }
+.pro-comparison th:first-child { inline-size: 40%; }

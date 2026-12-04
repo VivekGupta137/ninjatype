@@ -1,7 +1,7 @@
 import { $config, defaultConfig } from "@/store/config";
 import { ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { CaseSensitive, Clock4, Quote } from "lucide-react";
-import { tr, type LearnLocale } from "@/lib/learnLocale";
+import { tr, type LearnLocale } from "@/lib/appLocale";
 import "@/styles/ui.css";
 
 type Mode = typeof defaultConfig.mode;

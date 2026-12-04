@@ -1,5 +1,5 @@
 import type { Member, RoomState } from './protocol';
-import { tr, type LearnLocale } from '@/lib/learnLocale';
+import { tr, type LearnLocale } from '@/lib/appLocale';
 
 type Lobby = Pick<RoomState, 'phase' | 'hostId' | 'autoStart' | 'quickMatch' | 'quickMatchFilled'> & {
     members: Pick<Member, 'id' | 'connected' | 'ready' | 'spectator'>[];

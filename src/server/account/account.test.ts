@@ -32,6 +32,7 @@ beforeAll(async () => {
     await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0006_advertiser_access.sql", import.meta.url), "utf8"));
     await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0007_advertiser_subscriptions.sql", import.meta.url), "utf8"));
     await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0008_repeat_blog_reviews.sql", import.meta.url), "utf8"));
+    await client.executeMultiple(readFileSync(new URL("../../../db/account-migrations/0014_history_archive.sql", import.meta.url), "utf8"));
 });
 afterAll(() => client.close());
 
@@ -214,6 +215,49 @@ test("history sync caps stored sessions per user and drops the oldest", async ()
     expect(Number(count.rows[0].n)).toBe(MAX_SYNCED_SESSIONS_FREE);
     expect(Number(count.rows[0].f)).toBe(1);
     expect(Number(count.rows[0].o)).toBe(0);
+});
+
+test("a Free push rotates only Free uploads and leaves the Pro archive available on upgrade", async () => {
+    const { handleSync, MAX_SYNCED_SESSIONS_FREE } = await import("./sync");
+    const u = await signUpCookie("archive-downgrade@example.com");
+    const userId = (await u.me()).user.id;
+    const now = Date.now();
+    const post = (id: string, timestamp: number, pro: boolean) => handleSync(new Request("http://localhost/api/sync", {
+        method: "POST", body: JSON.stringify({ sessions: [syncSession(id, timestamp)] }),
+    }), client, userId, { pro, now });
+    expect((await post("archive", now - 90 * DAY, true)).status).toBe(200);
+    await client.batch(Array.from({ length: MAX_SYNCED_SESSIONS_FREE }, (_, i) => {
+        const s = syncSession(`free-${i}`, now - (i + 1) * DAY);
+        return { sql: "insert into synced_session (user_id, id, ts, data, server_at) values (?, ?, ?, ?, ?)", args: [userId, s.id, s.timestamp, JSON.stringify(s), i + 1] };
+    }), "write");
+    expect((await post("recent", now, false)).status).toBe(200);
+    const pools = await client.execute({ sql: "select pro_archive, count(*) n from synced_session where user_id = ? group by pro_archive order by pro_archive", args: [userId] });
+    expect(pools.rows.map(row => [Number(row.pro_archive), Number(row.n)])).toEqual([[0, MAX_SYNCED_SESSIONS_FREE], [1, 1]]);
+    const pull = async (pro: boolean) => {
+        const request = new Request(`http://localhost/api/sync?since=${MAX_SYNCED_SESSIONS_FREE}`);
+        return (await (await handleSync(request, client, userId, { pro, now })).json()) as { sessions: { id: string }[] };
+    };
+    expect((await pull(false)).sessions.map(s => s.id)).not.toContain("archive");
+    expect((await pull(true)).sessions.map(s => s.id)).toContain("archive");
+});
+
+test("cursor pagination does not skip sessions behind a newer practice-day row", async () => {
+    const { handleSync, PAGE } = await import("./sync");
+    const u = await signUpCookie("sync-page@example.com");
+    const userId = (await u.me()).user.id;
+    const now = Date.now();
+    await client.batch(Array.from({ length: PAGE + 2 }, (_, i) => {
+        const s = syncSession(String(i), now);
+        return { sql: "insert into synced_session (user_id, id, ts, data, server_at) values (?, ?, ?, ?, ?)", args: [userId, s.id, s.timestamp, JSON.stringify(s), i + 1] };
+    }), "write");
+    await client.execute({ sql: "insert into synced_day (user_id, day, server_at) values (?, ?, ?)", args: [userId, "2026-01-01", PAGE + 3] });
+    const pull = async (since: number) => (await (await handleSync(new Request(`http://localhost/api/sync?since=${since}`), client, userId)).json()) as { sessions: { id: string }[]; days: string[]; cursor: number; more: boolean };
+    const first = await pull(0);
+    expect(first).toMatchObject({ cursor: PAGE, more: true, days: [] });
+    expect(first.sessions).toHaveLength(PAGE);
+    const second = await pull(first.cursor);
+    expect(second).toMatchObject({ more: false, days: ["2026-01-01"] });
+    expect(second.sessions.map(s => s.id)).toEqual([String(PAGE), String(PAGE + 1)]);
 });
 
 test("PRO_GRANT_EMAILS grants Pro without a subscription row", async () => {

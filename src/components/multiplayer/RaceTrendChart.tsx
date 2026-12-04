@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { trendWpm, type RaceTrends } from '@/lib/multiplayer/trends';
 import { botCorrectChars } from '@/lib/multiplayer/bots';
 import type { Round } from '@/lib/multiplayer/protocol';
-import { tr, type LearnLocale } from '@/lib/learnLocale';
+import { tr, type LearnLocale } from '@/lib/appLocale';
 
 const COLORS = ['#38bdf8', '#a78bfa', '#34d399', '#fb923c', '#f472b6', '#facc15', '#2dd4bf', '#818cf8', '#fb7185', '#a3e635'];
 const WIDTH = 760, HEIGHT = 270, LEFT = 52, RIGHT = 18, TOP = 20, BOTTOM = 38;

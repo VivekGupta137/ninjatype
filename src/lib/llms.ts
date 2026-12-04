@@ -30,7 +30,7 @@ export async function getLLMReference(site: URL, expanded = false): Promise<stri
         `Official website: ${absolute('/')}`,
         `Application version: ${version}`,
         '',
-        'Typing tests, Level 1 of every touch typing lesson, Quick race, and Ghost Race are open without an account. Racing rooms, My material, and lesson levels 2 and 3 use a free account with a verified email. Settings, practice history, and learning progress are stored in the browser and can be synced with a verified account. Multiplayer sends room and race information to the service, and the site uses analytics. A physical keyboard is recommended for typing practice.',
+        'Typing tests, Level 1 of every touch typing lesson, Quick race, and Ghost Race are open without an account. Racing rooms, My material, and lesson levels 2 and 3 use a free account with a verified email. Settings stay in the browser. Practice history and learning progress are stored in the browser and can be synced by opting in on each device with a verified account. Free accounts see the last four weeks of detailed history; Pro opens the full retained history. Multiplayer sends room and race information to the service, and the site uses analytics. A physical keyboard is recommended for typing practice.',
         '',
         '## Apps',
         '',

@@ -18,7 +18,7 @@ import NavProfile from "./NavProfile";
 import { useStore } from "@nanostores/react";
 import { $account } from "@/store/account";
 import { Hint } from "@/components/ui/InfoTip";
-import { tr, practiceHrefFor, learnHrefFor, raceHrefFor, ghostHrefFor, type LearnLocale } from "@/lib/learnLocale";
+import { tr, practiceHrefFor, learnHrefFor, raceHrefFor, ghostHrefFor, type LearnLocale } from "@/lib/appLocale";
 
 export const RunningIcon = ({ size = 19, strokeWidth = 1.75, ...props }: SVGProps<SVGSVGElement> & { size?: number | string }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" {...props}>

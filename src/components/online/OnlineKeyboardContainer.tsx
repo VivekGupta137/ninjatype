@@ -18,7 +18,7 @@ import {
     prepareOnlineRace, startOnlineRace, stopOnlineLobby, typeOnlineText,
 } from '@/store/online';
 import { completedRaceWords } from '@/lib/onlineRace';
-import { tr, practiceHrefFor, raceHrefFor, type LearnLocale } from '@/lib/learnLocale';
+import { tr, practiceHrefFor, raceHrefFor, type LearnLocale } from '@/lib/appLocale';
 
 function ShadowHowTo({ locale = 'en' }: { locale?: LearnLocale }) {
     const [open, setOpen] = useState<Set<string | number>>(new Set());

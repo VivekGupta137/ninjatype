@@ -2,8 +2,8 @@ import { useMemo } from "react";
 import { useStore } from "@nanostores/react";
 import { $keypressEvents } from "@/store/analytics";
 import { aggregateKeyStats } from "@/lib/keypressStats";
-import KeyAnalyticsHeatmap from "./KeyAnalyticsHeatmap";
-import { tr, type LearnLocale } from "@/lib/learnLocale";
+import ProKeyHeatmap from "./ProKeyHeatmap";
+import { tr, type LearnLocale } from "@/lib/appLocale";
 
 const SessionKeyAnalytics = ({ locale = "en" }: { locale?: LearnLocale }) => {
     const events = useStore($keypressEvents);
@@ -13,7 +13,7 @@ const SessionKeyAnalytics = ({ locale = "en" }: { locale?: LearnLocale }) => {
             className="result-panel session-key-analytics"
             aria-label={tr(locale, "Per-key delay and errors", "Verzögerung und Fehler pro Taste")}
         >
-            <KeyAnalyticsHeatmap keys={keys} compact />
+            <ProKeyHeatmap keys={keys} compact locale={locale} />
         </section>
     );
 };

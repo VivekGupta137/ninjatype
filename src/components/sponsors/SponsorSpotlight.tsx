@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import SponsorCarousel from "@/components/ui/SponsorCarousel";
 import { getSlotSponsors } from "@/lib/sponsorClient";
 import type { Sponsor } from "@/lib/sponsors";
-import { tr, type LearnLocale } from "@/lib/learnLocale";
+import { tr, type LearnLocale } from "@/lib/appLocale";
 
 /** Sponsor card on the results screen (after a test or race). Reads /sponsor.json; honours ?preview=<id>. */
 export default function SponsorSpotlight({ locale = "en" }: { locale?: LearnLocale }) {

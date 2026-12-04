@@ -777,3 +777,6 @@ body[data-kb-typing-state="2"] #bottom-toolbar {
         gap: 32px;
     }
 }
+
+/* /history/ is client:only: reserve the first screen until the island renders. */
+.history-island-fallback { min-block-size: 100svh; }

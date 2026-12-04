@@ -3,7 +3,7 @@ import KeyButton from '@/components/ui/KeyButton';
 import TextLink from '@/components/ui/TextLink';
 import { useEffect, useRef, useState } from 'react';
 import { Check, ShieldCheck } from 'lucide-react';
-import { practiceHrefFor, tr, type LearnLocale } from '@/lib/learnLocale';
+import { practiceHrefFor, tr, type LearnLocale } from '@/lib/appLocale';
 
 interface TurnstileAPI {
     render(container: HTMLElement, options: { sitekey: string; action: string; callback: (token: string) => void;

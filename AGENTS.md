@@ -19,6 +19,8 @@ Guidance for AI coding agents (and humans) working in this repo. Read it before 
 
 A change is **not done** until build, type check, tests, and (for any page/metadata change) `check:seo` pass. Do not leave the build broken; if another in-progress change breaks it, say so rather than hiding it.
 
+Checking Pro gates locally: under `astro dev`, use the draggable "Dev tier" panel (bottom-left; Real / Guest / Free / Pro, `src/components/dev/DevTierSwitch.tsx`) or add `?tier=guest|free|pro` to any URL (kept for the tab; `?tier=off` resets). It fakes the account and switches every `FEATURES` flag on in the browser (`src/lib/devTier.ts`); production builds ignore it. Server-rendered markup still uses the real flags, so expect hydration warnings in dev.
+
 Note on dev: `astro dev` logs "Invalid hook call" during SSR. This pre-dates the UI kit and is not a regression; judge UI work from the production build/preview.
 
 ## Scope exclusions
@@ -42,15 +44,21 @@ Unless a task explicitly includes them, do **not** restyle or refactor: `/lp/*` 
 
 | Need | Use | Notes |
 | --- | --- | --- |
-| Action button | `KeyButton` | `variant`: `primary` (accent), `secondary` (default), `ghost`, `danger`; `isActive` = filled/selected; `isIconOnly` = square key; `size` sm/md/lg. Use `onPress`, not `onClick`. |
+| Action button | `KeyButton` | `variant`: `primary` (accent), `secondary` (default), `ghost`, `success`, `warning`, `danger` (failed/destructive); `tone` (`success`/`warning`/`danger`) colours a ghost key; `isActive` = filled/selected (filled with the tone); `isIconOnly` = square key; `size` sm/md/lg. Use `onPress`, not `onClick`. |
+| Async action (save, sync, copy) | `AsyncButton` | `onAction` returns a promise; shows a spinner + blocks repeat presses while pending, then a success/error result tooltip (`successMessage`, `errorMessage`) and a live-region announcement. Don't hand-roll loading states. |
 | Navigation link that looks like a button | `KeyLink` | A real `<a>`; same props as `KeyButton` for look. Use for navigation, `KeyButton` for actions. |
-| Text link | `TextLink` | `variant`: `accent` (default), `muted` (footers/lists), `text`, `underline` (prose). `http(s)` links auto-open in a new tab with ↗. |
+| Text link | `TextLink` | `variant`: `accent` (default), `muted` (footers/lists), `text`, `underline` (prose). Built on HeroUI `Link` + `Link.Icon`. `http(s)` links auto-open in a new tab with ↗; add the ↗ to any other link with `showAnchorIcon`. |
 | Segmented / toggle choices | HeroUI `ToggleButtonGroup` + `ToggleButton` with classes `key-group` (group) and `key-btn key-btn--ghost` (items) | Single choice: `selectionMode="single" disallowEmptySelection`. The selected item fills automatically. Use `key-btn` (not `Button`). |
 | Status / metadata label | HeroUI `Chip` (`size="sm"`, `variant="soft"`) | Colors map to meaning (below). |
-| Tooltip | `Hint` (`InfoTip.tsx`) | Wrap the focusable control. |
-| Explanatory text ("How X works") | `InfoTip` | Popover containing a mini `Alert`. |
-| FAQ / help | `FaqList`, `FaqSection`, `HelpTrigger`, `LinkAccordion` (`Faq.tsx`) | `HelpTrigger floating` pins the round "?" key; it hides while typing. |
-| Cards / metrics | HeroUI `Card`; `MetricCard` (`components/analytics/ResultOverview.tsx`) | Metric tone: `success`, `primary`, `warning`, `error`. |
+| Tooltip | `Hint` (`InfoTip.tsx`) | Wrap the focusable control. `variant`/`tone`/`icon` (below), `shortcut`, `placement`, `showArrow` (default on). |
+| Small anchored panel | `PopoverCard` (`InfoTip.tsx`) | HeroUI Popover: `trigger` (a `KeyButton`), `title`, body, optional `footer` actions; `variant`/`tone`/`icon`. |
+| Explanatory text ("How X works") | `InfoTip` | Popover containing a mini `Alert`; takes `variant`/`tone`. |
+| Inline message | `Notice` | HeroUI Alert: `tone`, `variant`, `title`, `icon` (`true` = HeroUI status icon, node, `false`), `actions`, `onClose` (HeroUI CloseButton), `role`. Don't style raw `Alert`s. |
+| FAQ / help | `FaqList`, `FaqSection`, `HelpTrigger`, `LinkAccordion` (`Faq.tsx`) | `FaqList variant` primary/secondary (default)/outline/ghost, `numbered`, `openFirst`; `FaqSection` adds `countLabel`, `toggleLabels` (expand/collapse all; pass locale strings). `HelpTrigger floating` pins the round "?" key; it hides while typing. |
+| Sponsor slots | `SponsorCarousel`; footer strip `.fss` (`lib/sponsorStrip.ts`) | `variant` primary/secondary (default)/outline/ghost (strip: `fss--<variant>` class or `variant` option; `data-cobrand="false"` / `cobrand: false` drops "ninjatype ×"). Carousel slides are link cards (`card-link` + HeroUI `Card`) with the optional `image` (product, 4:3) from `sponsor.json`, position dots and a slot-progress line. ↗ uses HeroUI `ExternalLinkIcon`/lucide `ArrowUpRight`, never a text glyph. |
+
+**Overlay & message variants** (`tone.tsx`, styles `.ov*` in `ui.css`): `variant` = surface strength — `primary` (solid tone fill), `secondary` (default, tinted), `outline` (border only), `ghost` (tint, no border); `tone` = meaning — `neutral`, `accent`, `success`, `warning`, `danger` (same semantics as chips, §1.3). Variants differ by fill *and* border so they keep contrast on every card surface and in mono themes. Shared by `Hint`, `PopoverCard`, `InfoTip`, `Notice`. No thick side stripes on alerts.
+| Cards / metrics | HeroUI `Card`; `MetricCard` (`components/analytics/MetricCard.tsx`); link cards `card-link`, empty states `card-empty` | Metric tone: `success`, `primary`, `warning`, `error`. |
 | Switches, inputs, modals, accordions | HeroUI `Switch`, `TextField`/`Input`, `Modal`, `Accordion` | Compose with the compound API (`Modal.Header`, …). No `HeroUIProvider` (v3). |
 | Video | `YouTubeEmbed` | Click-to-load, `youtube-nocookie.com`. |
 
@@ -160,7 +168,8 @@ Full plan: `plan/international-expansion.md` (architecture, route table, rollout
 - Configured locales (`astro.config.mjs`): `en, de, fr, it, nl, no, da, sv, ja, ar`. Only those listed as done in the plan's *Implementation status* actually ship; don't create a locale folder for an unstarted market.
 - **Phases:** A = localized landing/content/blog/comparison pages (app UI still English); B = localized app (UI strings, locale word list, locale keyboard layout); C = special input modes (Japanese romaji→kana, Arabic RTL). Don't build Phase B for a locale until Search Console shows the locale has traffic.
 - Reuse existing templates: `src/layouts/LocaleLayout.astro` + `src/i18n/<locale>.ts` strings, per-locale content collections (`blog-de`, `blog-fr`, … in `src/content.config.ts`), and the existing `/lp/` pattern. Copy the German implementation for new locales.
-- Locale-aware app code uses `src/lib/learnLocale.ts` and a `locale` prop on `FingerSelection`/`FingerPractice`/`FingerCard`/`KeySelector`/`LessonKeyboard`; client stores derive locale from the URL (`clientLocale()`). English behavior must remain byte-identical.
+- Locale-aware app code uses `src/lib/appLocale.ts` (`tr()`, `LearnLocale`, `clientLocale()`, locale routes — lightweight, import it from islands) and `src/lib/learnLocale.ts` (lesson data, keyboard layouts) with a `locale` prop on `FingerSelection`/`FingerPractice`/`FingerCard`/`KeySelector`/`LessonKeyboard`; client stores derive locale from the URL (`clientLocale()`). English behavior must remain byte-identical.
+- App string tables (`src/i18n/app-<l>.ts`) never go into client bundles: `src/lib/appStringsServer.ts` registers them on the server and `BaseLayout` embeds only the page locale's table (`#nt-app-strings`). Import `appStringsServer` only from Astro frontmatter or tests; register a new locale's table there.
 
 ### 3.2 Routes and slugs
 

@@ -64,4 +64,3 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* FAQ: drop only the outer frame */
-.tmk-page .faq-block { border: 0; padding: 0; }

@@ -27,7 +27,7 @@ import RequireAccount from '@/components/account/RequireAccount';
 import { gateLabels } from '@/lib/accountGateText';
 import { fetchMultiplayerGate } from '@/lib/accountGateFlags';
 import { accessFor } from '@/lib/entitlements';
-import { tr, practiceHrefFor, raceHrefFor, ghostHrefFor, type LearnLocale } from '@/lib/learnLocale';
+import { tr, practiceHrefFor, raceHrefFor, ghostHrefFor, type LearnLocale } from '@/lib/appLocale';
 
 const remaining = (deadline: number, now: number) => {
     const seconds = Math.max(0, Math.ceil((deadline - now) / 1000));

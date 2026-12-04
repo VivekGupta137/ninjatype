@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import LocaleLayout from '@/layouts/LocaleLayout.astro';
 import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema.astro';
 import { LOCALE_STRINGS, BLOG_CONFIG, type LocaleCode } from '@/i18n';
-import { practiceHrefFor, learnHrefFor } from '@/lib/learnLocale';
+import { practiceHrefFor, learnHrefFor } from '@/lib/appLocale';
 import '../../../styles/blog.css';
 
 export function getStaticPaths() {

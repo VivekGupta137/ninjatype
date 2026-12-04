@@ -1,6 +1,9 @@
 import { atom } from "nanostores";
+import { entitlementFor, materialLimit } from "@/lib/entitlements";
+import { $account } from "./account";
+import { cachedPro } from "./customThemes";
 import {
-    MAX_MATERIALS, checkDraft, cleanTitle, parseActiveRun, parseMaterials, nextSectionIndex,
+    checkDraft, cleanTitle, parseActiveRun, parseMaterials, nextSectionIndex, materialTags,
     type ActiveRun, type CustomRun, type Material,
 } from "@/lib/customMaterial";
 
@@ -74,7 +77,8 @@ export function saveMaterial(draft: { id?: string; title: string; text: string }
     const now = Date.now();
     const existing = draft.id ? items.find(item => item.id === draft.id) : undefined;
     if (draft.id && !existing) return { ok: false, error: "missing" };
-    if (!existing && items.length >= MAX_MATERIALS) return { ok: false, error: "limit" };
+    const { pro, enabled } = entitlementFor("materialCapacity", $account.get(), cachedPro());
+    if (!existing && items.length >= materialLimit(pro, enabled)) return { ok: false, error: "limit" };
     const title = cleanTitle(draft.title, check.text);
     const material: Material = existing
         ? {
@@ -85,6 +89,18 @@ export function saveMaterial(draft: { id?: string; title: string; text: string }
         : { id: `${now}-${Math.random().toString(36).slice(2, 9)}`, title, text: check.text, createdAt: now, updatedAt: now, nextSection: 0 };
     const next = existing ? items.map(item => (item.id === material.id ? material : item)) : [material, ...items];
     return write(next) ? { ok: true, material } : { ok: false, error: "storage" };
+}
+
+export function updateMaterialOrganization(id: string, patch: { tags?: string[]; favorite?: boolean }): boolean {
+    const access = entitlementFor("materialLibrary", $account.get(), cachedPro());
+    if (!access.enabled || !access.pro) return false;
+    const items = read();
+    if (!items.some(item => item.id === id)) return false;
+    return write(items.map(item => item.id !== id ? item : {
+        ...item,
+        ...(patch.tags !== undefined ? { tags: materialTags(patch.tags) } : {}),
+        ...(patch.favorite !== undefined ? { favorite: patch.favorite } : {}),
+    }));
 }
 
 export function deleteMaterial(id: string): boolean {

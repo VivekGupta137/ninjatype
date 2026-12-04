@@ -1,6 +1,6 @@
 import { useState, useRef, useMemo, useEffect, memo } from "react";
 import Word from "./Word";
-import { clientLocale } from "@/lib/learnLocale";
+import { clientLocale } from "@/lib/appLocale";
 
 const Paragraph = ({
     paragraphText,

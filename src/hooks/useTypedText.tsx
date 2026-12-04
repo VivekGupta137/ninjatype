@@ -1,9 +1,10 @@
 import { recordBigramInput } from "@/store/bigramAnalytics";
-import { KEYBOARD, KEYBOARD_TEXT_KEYS } from "@/constants/keyboard";
+import { KEYBOARD_TEXT_KEYS } from "@/constants/keyboard";
 import { KBSTATE, KBTYPINGSTATE } from "@/constants/keyboardState";
-import { $kbSentence, $kbState, $kbTypedText, $kbTypingState } from "@/store/keyboard";
+import { $kbSentence, $kbState, $kbTypedText, $kbTypingState, $runChallenge, $strictFailure } from "@/store/keyboard";
 import { useStore } from "@nanostores/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { evaluateStrictEdit, isStrict } from "@/lib/strictPractice";
 
 const useTypedText = ({ focusKeyboard }: { focusKeyboard: () => void }) => {
     const kbState = useStore($kbState);
@@ -23,6 +24,17 @@ const useTypedText = ({ focusKeyboard }: { focusKeyboard: () => void }) => {
     // Buffer for batching updates
     const textBufferRef = useRef<string>("");
     const isUpdateScheduledRef = useRef(false);
+    const attempts = useRef({ attempted: 0, errors: 0 });
+    const composing = useRef(false);
+    const [composition, setComposition] = useState<string | null>(null);
+    useEffect(() => $kbTypingState.subscribe(state => {
+        if (state === KBTYPINGSTATE.IDLE) {
+            attempts.current = { attempted: 0, errors: 0 };
+            textBufferRef.current = "";
+            composing.current = false;
+            setComposition(null);
+        }
+    }), []);
 
     // Keep refs in sync with current values
     useEffect(() => {
@@ -69,18 +81,17 @@ const useTypedText = ({ focusKeyboard }: { focusKeyboard: () => void }) => {
         }
     }, [focusKeyboard]);
 
-    // Handle input change for mobile devices
-    const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const applyInput = (value: string, input: InputEvent) => {
         if (!isFocusedRef.current) {
             focusKeyboard();
             return;
         }
 
-        if (kbTypingStateRef.current === KBTYPINGSTATE.COMPLETED) {
+        if ($kbTypingState.get() === KBTYPINGSTATE.COMPLETED) {
             return;
         }
 
-        let newValue = event.target.value.trimStart();
+        let newValue = value.trimStart();
         
         // Prevent adding multiple consecutive spaces
         newValue = newValue.replace(/  +/g, ' ');
@@ -101,13 +112,28 @@ const useTypedText = ({ focusKeyboard }: { focusKeyboard: () => void }) => {
             return;
         }
         
+        const challenge = $runChallenge.get();
+        if (isStrict(challenge)) {
+            const evaluation = evaluateStrictEdit(challenge, textBufferRef.current, newValue, kbSentenceRef.current, attempts.current.attempted, attempts.current.errors);
+            if (evaluation.blocked) return;
+            attempts.current = evaluation;
+            if (evaluation.failure) {
+                $strictFailure.set({ reason: evaluation.failure, accuracy: Math.round(100 * (evaluation.attempted - evaluation.errors) / evaluation.attempted), errors: evaluation.errors });
+                $kbTypingState.set(KBTYPINGSTATE.COMPLETED);
+                return;
+            }
+        }
+
         // Measure each native input before multiple events can share one render frame.
-        const input = event.nativeEvent as InputEvent;
         recordBigramInput(textBufferRef.current, newValue, kbSentenceRef.current,
             input.timeStamp, input.inputType, input.isComposing);
 
         // Update buffer and schedule flush
         textBufferRef.current = newValue;
+        if (isStrict(challenge)) {
+            $kbTypedText.set(newValue);
+            return;
+        }
         if (!isUpdateScheduledRef.current) {
             isUpdateScheduledRef.current = true;
             requestAnimationFrame(() => {
@@ -119,7 +145,23 @@ const useTypedText = ({ focusKeyboard }: { focusKeyboard: () => void }) => {
         }
     };
 
-    return ({ typedText: storeTypedText, handleInputChange });
+    // Only strict runs wait for a committed composition, so IME candidates are not judged as mistakes.
+    // Normal runs keep per-character input (Android keyboards compose Latin words too).
+    const buffersComposition = () => isStrict($runChallenge.get());
+    const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const input = event.nativeEvent as InputEvent;
+        if (buffersComposition() && (composing.current || input.isComposing)) { setComposition(event.currentTarget.value); return; }
+        setComposition(null);
+        applyInput(event.currentTarget.value, input);
+    };
+    const handleCompositionStart = () => { if (buffersComposition()) composing.current = true; };
+    const handleCompositionEnd = (event: React.CompositionEvent<HTMLInputElement>) => {
+        if (!composing.current) return;
+        composing.current = false;
+        setComposition(null);
+        applyInput(event.currentTarget.value, event.nativeEvent as unknown as InputEvent);
+    };
+    return { typedText: storeTypedText, inputValue: composition ?? storeTypedText, handleInputChange, handleCompositionStart, handleCompositionEnd };
 }
 
 export default useTypedText;

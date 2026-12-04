@@ -1,7 +1,10 @@
 /** Pure helpers for user-supplied practice material (stored only in the browser). */
 
+import { FEATURES } from "./entitlements";
+
 export const MAX_MATERIAL_CHARS = 50_000;
-export const MAX_MATERIALS = 20;
+/** Read all valid material even when the user downgrades or a flag rolls back. */
+export const MAX_MATERIALS = FEATURES.materialCapacity.pro;
 export const SECTION_WORDS = 25;
 export const MAX_TITLE_CHARS = 80;
 
@@ -17,7 +20,23 @@ export type Material = {
     lastPracticedAt?: number;
     bestWpm?: number;
     bestAccuracy?: number;
+    tags?: string[];
+    favorite?: boolean;
 };
+
+export function materialTags(value: unknown): string[] {
+    if (!Array.isArray(value)) return [];
+    return [...new Set(value.filter((tag): tag is string => typeof tag === "string")
+        .map(tag => tag.trim().slice(0, 24).trimEnd().toLowerCase()).filter(Boolean))].slice(0, 8);
+}
+
+export type MaterialSort = "recent" | "title" | "practised";
+export function filterMaterials(items: Material[], query: string, tag: string, favorites: boolean, sort: MaterialSort): Material[] {
+    const term = query.trim().toLowerCase();
+    return items.filter(item => (!term || item.title.toLowerCase().includes(term) || item.text.toLowerCase().includes(term) || item.tags?.some(value => value.includes(term))) &&
+        (!tag || item.tags?.includes(tag)) && (!favorites || item.favorite)).sort((a, b) =>
+        sort === "title" ? a.title.localeCompare(b.title) : sort === "practised" ? (b.lastPracticedAt ?? 0) - (a.lastPracticedAt ?? 0) : b.createdAt - a.createdAt);
+}
 
 export type CleanResult = {
     text: string;
@@ -128,6 +147,8 @@ export function parseMaterials(raw: unknown): Material[] {
             createdAt: finite(m.createdAt) ? m.createdAt : 0,
             updatedAt: finite(m.updatedAt) ? m.updatedAt : 0,
             nextSection: finite(m.nextSection) ? Math.min(Math.max(0, Math.floor(m.nextSection)), Math.max(0, total - 1)) : 0,
+            ...(Array.isArray(m.tags) ? { tags: materialTags(m.tags) } : {}),
+            ...(m.favorite === true ? { favorite: true } : {}),
             ...(finite(m.lastPracticedAt) ? { lastPracticedAt: m.lastPracticedAt } : {}),
             ...(finite(m.bestWpm) && m.bestWpm > 0 ? { bestWpm: m.bestWpm } : {}),
             ...(finite(m.bestAccuracy) && m.bestAccuracy >= 0 && m.bestAccuracy <= 100 ? { bestAccuracy: m.bestAccuracy } : {}),

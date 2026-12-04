@@ -1,6 +1,6 @@
 import ResetButton from "../keyboard/ResetButton";
 import Loader from "../common/Loader";
-import type { LearnLocale } from "@/lib/learnLocale";
+import type { LearnLocale } from "@/lib/appLocale";
 
 
 const BottomToolbar = ({ locale = "en" }: { locale?: LearnLocale }) => {

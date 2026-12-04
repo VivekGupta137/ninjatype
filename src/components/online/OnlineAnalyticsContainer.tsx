@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react';
 import { Check, Ghost, Keyboard } from 'lucide-react';
 import { Chip, ProgressBar } from '@heroui/react';
-import { tr, type LearnLocale } from '@/lib/learnLocale';
+import { tr, type LearnLocale } from '@/lib/appLocale';
 import { $onlineLobbyState, $onlinePlayers, $onlineTargetWords } from '@/store/online';
 
 export default function OnlineAnalyticsContainer({ locale = 'en' }: { locale?: LearnLocale }) {

@@ -9,6 +9,8 @@ import {
 } from "./keyboard";
 import { KBTYPINGSTATE } from "@/constants/keyboardState";
 import { $config } from "./config";
+import { $runChallenge, $strictFailure } from "./keyboard";
+import { isStrict } from "@/lib/strictPractice";
 import { $customRun } from "./customRun";
 import { addSession, type TypingSession } from "./history";
 import {
@@ -20,7 +22,7 @@ import {
 import { saveKeypressAttempt } from "./keypressAnalytics";
 import { summarizeSession } from "@/lib/advancedStats";
 import { $bigramTotals, resetBigramCapture } from "./bigramAnalytics";
-import { clientLocale } from "@/lib/learnLocale";
+import { clientLocale } from "@/lib/appLocale";
 import { capturePracticeSettings } from "@/lib/practiceJourney";
 import {
     aggregateKeyStats,
@@ -144,15 +146,19 @@ effect([$kbTypingState], (typingState) => {
             const timestamp = Date.now();
             const sessionId = `${timestamp}-${Math.random().toString(36).substring(2, 11)}`;
 
-            // Validate data before saving
-            if (wpm > 0 && duration > 0 && accuracy >= 0 && accuracy <= 100) {
+            const failure = $strictFailure.get();
+            const challenge = $runChallenge.get();
+            // A failed challenge is history, not a scored result.
+            if (failure || (wpm > 0 && duration > 0 && accuracy >= 0 && accuracy <= 100)) {
                 const session: TypingSession = {
                     id: sessionId,
                     timestamp,
-                    wpm,
-                    cpm,
-                    accuracy,
-                    errors,
+                    wpm: failure ? 0 : wpm,
+                    cpm: failure ? 0 : cpm,
+                    accuracy: failure ? failure.accuracy : accuracy,
+                    errors: failure ? failure.errors : errors,
+                    ...(isStrict(challenge) ? { strictMode: true } : {}),
+                    ...(failure ? { strictFailure: failure.reason } : {}),
                     duration,
                     mode,
                     source:
@@ -161,12 +167,12 @@ effect([$kbTypingState], (typingState) => {
                             : mode === "quotes"
                             ? $config.get().quotes
                             : $config.get().dictionary,
-                    correctWpm: speedFromCount(
+                    correctWpm: failure ? 0 : speedFromCount(
                         $correctCPS.get().at(-1)?.count ?? 0,
                         duration,
                     ),
                     rhythm: getRhythm($rawCPS.get()) ?? undefined,
-                    practiceSettings: customRun ? undefined : capturePracticeSettings($config.get()),
+                    practiceSettings: customRun ? undefined : capturePracticeSettings($config.get(), challenge),
                     advanced: summarizeSession(
                         $keypressEvents.get(),
                         // Finger assignment is only defined for QWERTY/QWERTZ.

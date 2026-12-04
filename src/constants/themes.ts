@@ -1,3 +1,5 @@
+import { FEATURES } from "@/lib/entitlements";
+
 export const THEME = {
     amoled: {
         path: "/themes/amoled.css",
@@ -113,15 +115,16 @@ export const THEME = {
     coralReef: { path: "/themes/coral-reef.css", label: "Coral Reef", colors: { bg: "#0f2226", text: "#eaf6f5", main: "#ff9e8a" } },
     paperGarden: { path: "/themes/paper-garden.css", label: "Paper Garden", colors: { bg: "#f3f5ec", text: "#1b3026", main: "#285f40" } },
     latteLinen: { path: "/themes/latte-linen.css", label: "Latte Linen", colors: { bg: "#f6f0e6", text: "#33261d", main: "#8a4b2a" } },
+    violetDusk: { path: "/themes/violet-dusk.css", label: "Violet Dusk", colors: { bg: "#1b1428", text: "#f4ecff", main: "#d4a9ff" } },
 };
 
 export type ThemeKey = keyof typeof THEME;
-export const PRO_THEME_KEYS: readonly ThemeKey[] = ["dracula", "monokaiClassic", "nord", "tokyoNight", "catppuccin", "midnightTide", "forestGlow", "amberNight", "coralReef", "paperGarden", "latteLinen"];
+export const PRO_THEME_KEYS: readonly ThemeKey[] = ["dracula", "monokaiClassic", "nord", "tokyoNight", "catppuccin", "midnightTide", "forestGlow", "amberNight", "coralReef", "paperGarden", "latteLinen", ...(FEATURES.themes.enabled ? ["gruvbox", "material", "rosePine", "violetDusk"] as const : [])];
 /** Retired from the pickers. The entry stays so saved choices and old share links keep working. */
 export const RETIRED_THEME_KEYS: readonly ThemeKey[] = ["solarized"];
-export const SELECTABLE_THEME_KEYS = (Object.keys(THEME) as ThemeKey[]).filter(key => !RETIRED_THEME_KEYS.includes(key));
+export const SELECTABLE_THEME_KEYS = (Object.keys(THEME) as ThemeKey[]).filter(key => !RETIRED_THEME_KEYS.includes(key) && (FEATURES.themes.enabled || key !== "violetDusk"));
 export const isProTheme = (key: ThemeKey): boolean => PRO_THEME_KEYS.includes(key);
 /** Keep the saved choice intact while entitlement is unavailable or unverified. */
 export function availableTheme(key: ThemeKey, pro: boolean): ThemeKey {
-    return isProTheme(key) && !pro ? "amoled" : key;
+    return (key === "violetDusk" && !FEATURES.themes.enabled) || (isProTheme(key) && !pro) ? "amoled" : key;
 }

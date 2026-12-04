@@ -65,6 +65,9 @@
 .key-inspect { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem .75rem; }
 
 /* ── /history/ ─────────────────────────────────────────────────────────── */
+/* Matches .history-island-fallback (analytics.css) so the guides below never shift into view. */
+#history-container { min-block-size: 100svh; }
+.history-progress-placeholder { min-block-size: 360px; border-radius: var(--radius, 12px); background: var(--surface); }
 #history-container { display: flex; flex-direction: column; gap: 1rem; width: 100%; max-width: 960px; margin: 0 auto; padding: 1rem 0 2rem; }
 .history-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .history-hero-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
@@ -78,6 +81,7 @@
 .history-pagination { display: flex; align-items: center; justify-content: center; gap: .5rem; padding-top: 1rem; }
 .history-best-chip { margin-left: .4rem; }
 .history-first-attempt .card__content, .history-first-attempt [data-slot="card-content"] { display: grid; justify-items: center; gap: .75rem; padding: 2rem 1rem; text-align: center; }
+.history-export { display: flex; flex-wrap: wrap; gap: .5rem; }
 .history-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-top: .5rem; border-top: 1px solid var(--border); }
 .history-manage.history-manage { color: var(--error-color); }
 @media (max-width: 760px) { .history-headline { grid-template-columns: 1fr 1fr; } .res-streak-metrics--3 { grid-template-columns: 1fr 1fr; } }

@@ -9,6 +9,8 @@ export interface Sponsor {
     description: string;
     /** Optional logo; a local path such as /sponsors/acme.png. */
     logo?: string;
+    /** Optional product image (4:3, about 320×240); a local path such as /sponsors/acme-product.webp. Shown by SponsorCarousel. */
+    image?: string;
     /** Tag from sponsor.json; seeds the daily shuffle. */
     id?: string;
     /** Share of rotation time, 1 (default) to 10. */
@@ -52,13 +54,15 @@ export function parseSponsors(json: unknown): SponsorEntry[] {
         const name = typeof r.name === "string" ? r.name.trim() : "";
         const url = httpsUrl(r.url);
         if (!ID.test(id) || id === CUSTOM_TAG || id === SAMPLE_TAG || seen.has(id) || !name || !url) continue;
-        const logo = typeof r.logo === "string" && /^\/[^/\\]/.test(r.logo) ? r.logo : undefined;
+        const localPath = (v: unknown) => (typeof v === "string" && /^\/[^/\\]/.test(v) ? v : undefined);
+        const logo = localPath(r.logo);
+        const image = localPath(r.image);
         const slots = Array.isArray(r.slots) ? SLOTS.filter(s => (r.slots as unknown[]).includes(s)) : SLOTS;
         const day = (v: unknown) => (typeof v === "string" && DAY.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) ? v : undefined);
         const w = typeof r.weight === "number" && Number.isInteger(r.weight) && r.weight >= 1 ? Math.min(r.weight, MAX_WEIGHT) : 1;
         seen.add(id);
         out.push({
-            id, name, url, logo, slots, weight: w, startDate: day(r.startDate), endDate: day(r.endDate),
+            id, name, url, logo, image, slots, weight: w, startDate: day(r.startDate), endDate: day(r.endDate),
             description: typeof r.tagline === "string" ? r.tagline.trim() : "",
             enabled: r.enabled === true,
         });
@@ -74,7 +78,7 @@ export function isActive(e: SponsorEntry, now: number = Date.now()): boolean {
     return true;
 }
 
-const plain = ({ id, name, url, description, logo, weight }: SponsorEntry): Sponsor => ({ id, name, url, description, logo, weight });
+const plain = ({ id, name, url, description, logo, image, weight }: SponsorEntry): Sponsor => ({ id, name, url, description, logo, image, weight });
 
 export interface PreviewState {
     /** The `?preview=` value: a sponsor id, `custom`, or any other tag (shows the badge only). */

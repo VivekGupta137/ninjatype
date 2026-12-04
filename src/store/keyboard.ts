@@ -6,6 +6,10 @@ import { initialWindowCount, nextWindowCount, windowedSentence } from "@/lib/cus
 import { createSentenceFromQuotes, createSentenceFromWords, genOneWord } from "@/util/sentence";
 import { KBSTATE, KBTYPINGSTATE } from "@/constants/keyboardState";
 import { toMillis } from "@/util/utilities";
+import { $account } from "./account";
+import { cachedPro } from "./customThemes";
+import { entitlementFor, FEATURES } from "@/lib/entitlements";
+import { effectiveChallenge, NO_CHALLENGE, type StrictFailure } from "@/lib/strictPractice";
 import { createFetcherStore, type FetchWordListType } from "./fetcher";
 
 export const $kbSentence = atom<string>("");
@@ -21,6 +25,23 @@ const $fetchDictionaryKey = atom<string>('1k');
 // Astro dev requires a trailing slash; Pages serves the generated extensionless file.
 export const $wordListFetched = createFetcherStore<FetchWordListType>(['/api/words/', $fetchDictionaryKey, import.meta.env.DEV ? '/' : '']);
 export const $wordList = atom<FetchWordListType | null>(null);
+
+export const $runChallenge = atom(NO_CHALLENGE);
+export const $strictFailure = atom<{ reason: StrictFailure; accuracy: number; errors: number } | null>(null);
+
+function challengeForCurrentTest(config: ReturnType<typeof $config.get>) {
+    const access = entitlementFor("strictModes", $account.get(), cachedPro());
+    return effectiveChallenge(config, access.enabled && access.pro && !$customRun.get());
+}
+
+if (FEATURES.strictModes.enabled) {
+    // Refresh the next test on an entitlement change, without interrupting live input.
+    $account.listen(() => {
+        if ($kbTypingState.get() !== KBTYPINGSTATE.IDLE || $customRun.get()) return;
+        const next = challengeForCurrentTest($config.get());
+        if (JSON.stringify(next) !== JSON.stringify($runChallenge.get())) $config.set({ ...$config.get() });
+    });
+}
 
 export const MAX_TYPING_TIME_SECONDS = 300; // 5 minutes
 
@@ -109,7 +130,7 @@ effect([$wordList, $config], (wordList, config) => {
     const customRun = $customRun.get();
     const sentence = customRun ? windowedSentence(customRun.sentence, initialWindowCount(customRun.words)) : mode != "quotes" ? createSentenceFromWords(
         wordList,
-        mode == "words" ? parseInt(config.maxWordCount): 50
+        mode == "words" ? (challengeForCurrentTest(config).words || parseInt(config.maxWordCount)) : 50
     ) : createSentenceFromQuotes(wordList);
     $kbSentence.set(sentence);
     $kbState.set(KBSTATE.FOCUSSED);
@@ -122,7 +143,8 @@ effect([$stopwatch, $kbTypingState], (stopwatch, kbTypingState) => {
         return;
     }
     // stop if max time reached, no matter which mode
-    if( stopwatch >= MAX_TYPING_TIME_SECONDS ) {
+    const customDuration = $config.get().mode === "time" ? $runChallenge.get().seconds : 0;
+    if (stopwatch >= Math.max(MAX_TYPING_TIME_SECONDS, customDuration)) {
         $kbTypingState.set(KBTYPINGSTATE.COMPLETED);
         return;
     }
@@ -147,9 +169,7 @@ effect([$countdownTimer, $kbTypingState], (newValue, kbTypingState) => {
         if (nextValue === 0) {
             // Snap elapsed time to the full configured duration before completing.
             // Otherwise the pending 0.2s stopwatch tick is cancelled and we stop at e.g. 14.8s.
-            const durationSec = $customRun.get()?.timeLimit ?? Math.round(
-                toMillis($config.get().countdownTime) / 1000,
-            );
+            const durationSec = $customRun.get()?.timeLimit ?? ($runChallenge.get().seconds || Math.round(toMillis($config.get().countdownTime) / 1000));
             if (durationSec > 0) {
                 $stopwatch.set(durationSec);
             }
@@ -168,6 +188,9 @@ effect([$config], (config) => {
         $fetchDictionaryKey.set( source );
         $kbState.set(KBSTATE.LOADING);
     }
+    const challenge = challengeForCurrentTest(config);
+    $runChallenge.set(challenge);
+    $strictFailure.set(null);
     // reset the stopwatch
     $stopwatch.set(0);
     // reset the timer based on mode (your own material is never timed)
@@ -177,7 +200,7 @@ effect([$config], (config) => {
         $countdownTimer.set(customRun.timeLimit);
     } else if (config.mode === "time" && !customRun) {
         const timeInMillis = toMillis(config.countdownTime);
-        const timeInSeconds = parseInt((timeInMillis / 1000).toFixed(0));
+        const timeInSeconds = challenge.seconds || Math.round(timeInMillis / 1000);
         $countdownTimer.set(timeInSeconds);
     } else {
         $countdownTimer.set(0);

@@ -5,7 +5,7 @@ import { FREE_HISTORY_DAYS } from "../../lib/learn/historyWindow";
 export const PAGE = 500;
 export const MAX_BATCH = 200;
 const MAX_SESSION_BYTES = 20_000;
-/** Stored sessions per user; the oldest beyond the cap are dropped after a push. Free matches the local cap. */
+/** Free rolling uploads match the local cap. Previously Pro-backed rows are retained separately on downgrade. */
 export const MAX_SYNCED_SESSIONS_FREE = 1000;
 export const MAX_SYNCED_SESSIONS_PRO = 10_000;
 const DAY_MS = 86_400_000;
@@ -43,9 +43,14 @@ async function pull(client: Client, userId: string, since: number, access: SyncA
         client.execute({ sql: `select day, server_at from synced_day where user_id = ? and server_at > ? order by server_at asc limit ?`, args: [userId, since, PAGE + 1] }),
         clearedAt(client, userId),
     ]);
-    const more = sessions.rows.length > PAGE || days.rows.length > PAGE;
-    const sRows = sessions.rows.slice(0, PAGE), dRows = days.rows.slice(0, PAGE);
-    const cursor = Math.max(since, ...sRows.map(r => Number(r.server_at)), ...dRows.map(r => Number(r.server_at)));
+    // Advance only to the earliest full stream's boundary; otherwise a sparse stream
+    // can jump the cursor past unread rows in the other stream.
+    const streams = [sessions.rows, days.rows];
+    const boundaries = streams.filter(rows => rows.length > PAGE).map(rows => Number(rows[PAGE - 1].server_at));
+    const more = boundaries.length > 0;
+    const cursor = more ? Math.min(...boundaries) : Math.max(since, ...streams.flatMap(rows => rows.map(row => Number(row.server_at))));
+    const sRows = sessions.rows.filter(row => Number(row.server_at) <= cursor);
+    const dRows = days.rows.filter(row => Number(row.server_at) <= cursor);
     return json({
         sessions: sRows.map(r => JSON.parse(String(r.data))),
         days: dRows.map(r => String(r.day)),
@@ -67,11 +72,15 @@ async function push(request: Request, client: Client, userId: string, access: Sy
     const days = rawDays.filter((d): d is string => typeof d === "string" && DAY.test(d));
     const base = Date.now() * 1000;
     const stmts: { sql: string; args: InValue[] }[] = [
-        ...sessions.map((s, i) => ({ sql: `insert or ignore into synced_session (user_id, id, ts, data, server_at) values (?, ?, ?, ?, ?)`, args: [userId, s.id, s.timestamp, JSON.stringify(s), base + i] })),
+        ...sessions.map((s, i) => ({ sql: `insert or ignore into synced_session (user_id, id, ts, data, server_at, pro_archive) values (?, ?, ?, ?, ?, ?)`, args: [userId, s.id, s.timestamp, JSON.stringify(s), base + i, Number(access.pro)] })),
         ...days.map((d, i) => ({ sql: `insert or ignore into synced_day (user_id, day, server_at) values (?, ?, ?)`, args: [userId, d, base + sessions.length + i] })),
     ];
-    const cap = access.pro ? MAX_SYNCED_SESSIONS_PRO : MAX_SYNCED_SESSIONS_FREE;
-    if (sessions.length) stmts.push({ sql: `delete from synced_session where user_id = ? and id in (select id from synced_session where user_id = ? order by ts desc, id desc limit -1 offset ?)`, args: [userId, userId, cap] });
+    if (sessions.length) {
+        // Free pushes roll only the Free upload buffer; Pro pushes merge both pools and apply the normal Pro cap.
+        const scope = access.pro ? "" : " and pro_archive = 0";
+        stmts.push({ sql: `delete from synced_session where user_id = ? and id in (select id from synced_session where user_id = ?${scope} order by ts desc, id desc limit -1 offset ?)`, args: [userId, userId, access.pro ? MAX_SYNCED_SESSIONS_PRO : MAX_SYNCED_SESSIONS_FREE] });
+        if (access.pro) stmts.push({ sql: `update synced_session set pro_archive = 1 where user_id = ? and pro_archive = 0`, args: [userId] });
+    }
     if (stmts.length) await client.batch(stmts, "write");
     return json({ accepted: sessions.length, days: days.length, rejected: rawSessions.length - sessions.length });
 }

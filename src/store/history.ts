@@ -1,5 +1,6 @@
 import { atom, computed, onMount, onSet } from "nanostores";
-import { MAX_HISTORY_SESSIONS, HISTORY_STORAGE_KEY } from "@/constants/history";
+import type { StrictFailure } from "@/lib/strictPractice";
+import { TIME_RANGES, MAX_HISTORY_SESSIONS, HISTORY_STORAGE_KEY } from "@/constants/history";
 import { clearKeypressAnalytics } from "./keypressAnalytics";
 import { collectPracticeDays, dailyStreak, isCalendarDay, localDayKey, type PracticeSettings } from "@/lib/practiceJourney";
 import { personalBestSession, sessionCelebration } from "@/lib/celebrations";
@@ -32,6 +33,8 @@ export type TypingSession = {
     correctWpm?: number;
     /** Pace stability across 2-second windows (unavailable for short tests). */
     rhythm?: number;
+    strictMode?: boolean;
+    strictFailure?: StrictFailure;
     /** Advanced stats (rhythm, burst/sustained, errors, fingers, key pairs); fields may be absent on older sessions. */
     advanced?: SessionAdvanced;
     /** Exact solo test settings; older history remains readable without them. */
@@ -43,19 +46,7 @@ export type TypingSession = {
 /**
  * Available time range filters for history view
  */
-export type TimeRange = "1day" | "7days" | "2weeks" | "1month" | "all";
-
-/**
- * Mapping of time ranges to number of days
- * Used for filtering sessions by time period
- */
-export const TIME_RANGE_DAYS: Record<TimeRange, number | null> = {
-    "1day": 1,
-    "7days": 7,
-    "2weeks": 14,
-    "1month": 30,
-    "all": null
-};
+export type TimeRange = keyof typeof TIME_RANGES;
 
 /**
  * Structure for storing all typing history data
@@ -234,7 +225,12 @@ export const getTodaySessions = (sessions: TypingSession[]): TypingSession[] => 
  * @param sessions - Array of typing sessions
  * @returns Average WPM (rounded)
  */
-export const calculateAvgWpm = (sessions: TypingSession[]): number => {
+/** Failed strict challenges stay in history but are not scored results. */
+export const isScoredSession = (session: TypingSession): boolean => !session.strictFailure;
+export const scoredSessions = (sessions: TypingSession[]): TypingSession[] => sessions.filter(isScoredSession);
+
+export const calculateAvgWpm = (all: TypingSession[]): number => {
+    const sessions = scoredSessions(all);
     if (sessions.length === 0) return 0;
     const sum = sessions.reduce((acc, s) => acc + s.wpm, 0);
     return Math.round(sum / sessions.length);
@@ -245,7 +241,8 @@ export const calculateAvgWpm = (sessions: TypingSession[]): number => {
  * @param sessions - Array of typing sessions
  * @returns Average accuracy percentage (rounded)
  */
-export const calculateAvgAccuracy = (sessions: TypingSession[]): number => {
+export const calculateAvgAccuracy = (all: TypingSession[]): number => {
+    const sessions = scoredSessions(all);
     if (sessions.length === 0) return 0;
     const sum = sessions.reduce((acc, s) => acc + s.accuracy, 0);
     return Math.round(sum / sessions.length);
@@ -265,7 +262,8 @@ export const calculateTotalTime = (sessions: TypingSession[]): number => {
  * @param sessions - Array of typing sessions
  * @returns Highest WPM value
  */
-export const getBestWpm = (sessions: TypingSession[]): number => {
+export const getBestWpm = (all: TypingSession[]): number => {
+    const sessions = scoredSessions(all);
     if (sessions.length === 0) return 0;
     return Math.max(...sessions.map(s => s.wpm));
 };
