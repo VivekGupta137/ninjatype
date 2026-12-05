@@ -1,9 +1,11 @@
-import { PasswordField } from "@/components/ui/Fields";
+import { PasswordField, SelectField } from "@/components/ui/Fields";
+import { CardHeading, LoadingRow } from "@/components/ui/Feedback";
+import { Hint } from "@/components/ui/InfoTip";
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { useStore } from "@nanostores/react";
-import { Card, Chip, Dropdown, Input, Label, TextField, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { Card, Chip, Input, Label, Separator, TextField, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import Notice from "@/components/ui/Notice";
-import { ArrowRight, Check, ChevronDown, Eye, EyeOff, LogOut, Shuffle, Trash2 } from "lucide-react";
+import { ArrowRight, Check, LogOut, Shuffle } from "lucide-react";
 import KeyButton from "@/components/ui/KeyButton";
 import KeyLink from "@/components/ui/KeyLink";
 import { $account, refreshAccount } from "@/store/account";
@@ -19,7 +21,7 @@ import { loadProfileAvatar, nextVariant, saveProfileAvatar, DEFAULT_PROFILE_AVAT
 import { SHARE_AVATAR_LABELS, SHARE_AVATAR_STYLES, isShareAvatarStyle } from "@/lib/shareAvatar";
 import { useAuthConfig, useCaptcha } from "./SignupCaptcha";
 import { CheckInbox, ForgotPassword, ResetPasswordForm } from "./EmailFlows";
-import { deleteAccount, EmailNotVerifiedError, MIN_PASSWORD, signIn, signOut, signUp, validateCredentials, verifiedCallback } from "@/lib/accountApi";
+import { EmailNotVerifiedError, MIN_PASSWORD, signIn, signOut, signUp, validateCredentials, verifiedCallback } from "@/lib/accountApi";
 import { nextLabel, safeNext } from "@/lib/accountNext";
 import { peekGate, trackGate } from "@/lib/accountGateEvents";
 import "@/styles/ui.css";
@@ -134,7 +136,7 @@ function AuthForm({ initialMode, next, resetToken, resetLink, onConfirmed }: { i
     if (view === "forgot") return <Card className="acct-card"><ForgotPassword initialEmail={email} onBack={() => go("signIn")} /></Card>;
     if (view === "inbox" || view === "unverified") return (
         <Card className="acct-card">
-            <h2>{view === "inbox" ? "Confirm your email" : "One more step"}</h2>
+            <CardHeading>{view === "inbox" ? "Confirm your email" : "One more step"}</CardHeading>
             <CheckInbox email={email.trim()} callbackURL={callbackURL} sent={view === "inbox"} password={pending.current || undefined} onVerified={() => void confirmed()} />
             <div className="acct-actions"><KeyButton size="sm" variant="ghost" onPress={() => go("signIn")}>Back to sign in</KeyButton></div>
         </Card>
@@ -149,7 +151,7 @@ function AuthForm({ initialMode, next, resetToken, resetLink, onConfirmed }: { i
                 <ToggleButton id="signUp" className="key-btn key-btn--ghost">Create account</ToggleButton>
             </ToggleButtonGroup>
             <div>
-                <h2>{signUpMode ? "Create your free account" : "Welcome back"}</h2>
+                <CardHeading>{signUpMode ? "Create your free account" : "Welcome back"}</CardHeading>
                 <p className="acct-note">{signUpMode ? (emailOn ? "Takes a few seconds. No card needed. We'll email you a link to confirm your address." : "Takes a few seconds. No card needed.") : "Sign in to sync your history and manage Pro."}</p>
             </div>
             {info && <Notice tone="success" title={info} />}
@@ -179,15 +181,29 @@ function AuthForm({ initialMode, next, resetToken, resetLink, onConfirmed }: { i
     );
 }
 
+/** The first few Pro features plus a link to the full list, so the account cards stay short. */
+function ProHighlights({ count = 5 }: { count?: number }) {
+    return (
+        <>
+            <ul className="acct-checks">{PRO_INCLUDES.slice(0, count).map(pt => <li key={pt}><Check size={16} aria-hidden="true" />{pt}</li>)}</ul>
+            {PRO_INCLUDES.length > count && <p className="acct-note"><TextLink href="/pro/">See all {PRO_INCLUDES.length} Pro features</TextLink></p>}
+        </>
+    );
+}
+
 function WhyAccount() {
     return (
-        <aside className="acct-why" aria-label="About accounts">
-            <h2>Why create an account?</h2>
-            <p className="acct-note">It's optional. Typing tests, lessons and races stay free without one.</p>
+        <aside className="acct-why" aria-labelledby="acct-why-title">
+            <h2 id="acct-why-title">Why create an account?</h2>
             <ul className="acct-checks">
-                {PRO_INCLUDES.map(pt => <li key={pt}><Check size={16} aria-hidden="true" />{pt}</li>)}
+                <li><Check size={16} aria-hidden="true" />Back up your history, streaks and lesson progress</li>
+                <li><Check size={16} aria-hidden="true" />Keep practice in step across your devices</li>
+                <li><Check size={16} aria-hidden="true" />{FREE_HISTORY_DAYS / 7} weeks of history free, or all of it with Pro</li>
             </ul>
-            <p className="acct-note">An account lets you subscribe to Pro. We only store your email, display name and synced practice history.</p>
+            <Separator />
+            <p className="acct-note acct-why-lead">Pro adds:</p>
+            <ProHighlights />
+            <p className="acct-note">It's optional: typing tests, lessons and races stay free without an account. We only store your email, display name and synced practice history.</p>
         </aside>
     );
 }
@@ -205,8 +221,6 @@ function BackupNote({ pro }: { pro: boolean }) {
 }
 
 function Signed({ id, name, email, pro, advertiser, next }: { id: string; name: string; email: string; pro: boolean; advertiser: boolean; next: string | null }) {
-    const [confirming, setConfirming] = useState(false);
-    const [password, setPassword] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const [avatar, setAvatar] = useState<AvatarChoice>(DEFAULT_PROFILE_AVATAR);
@@ -223,28 +237,21 @@ function Signed({ id, name, email, pro, advertiser, next }: { id: string; name: 
         <div className="acct-stack">
             <Card className="acct-card">
                 <div className="acct-profile">
-                    <ProfileAvatar username={id} style={avatar.style} variant={avatar.variant} initial={(name.trim()[0] || email[0] || "?").toUpperCase()} size={72} />
+                    <ProfileAvatar username={id} style={avatar.style} variant={avatar.variant} initial={(name.trim()[0] || email[0] || "?").toUpperCase()} size={64} />
                     <div className="acct-profile-text">
                         <div className="acct-head">
-                            <h2>{name}</h2>
+                            <CardHeading>{name}</CardHeading>
                             <Chip size="sm" variant="soft" color={advertiser ? "accent" : pro ? "success" : "default"}><Chip.Label>{advertiser ? "Advertiser" : pro ? "Pro" : "Free plan"}</Chip.Label></Chip>
                         </div>
                         <p className="acct-email">{email}</p>
                     </div>
-                    <KeyButton size="sm" isDisabled={busy} onPress={() => run(signOut)}><LogOut size={14} aria-hidden="true" />Sign out</KeyButton>
                 </div>
+                <Separator />
                 <div className="acct-avatar-controls">
-                    <span className="acct-avatar-label" id="acct-avatar-label">Profile picture</span>
-                    <Dropdown>
-                        <KeyButton size="sm" aria-label={`Avatar style: ${SHARE_AVATAR_LABELS[avatar.style]}`}><AvatarPreview username={id} style={avatar.style} variant={avatar.variant} /><span>{SHARE_AVATAR_LABELS[avatar.style]}</span><ChevronDown size={14} aria-hidden="true" /></KeyButton>
-                        <Dropdown.Popover className="share-avatar-popover" placement="bottom start">
-                            <Dropdown.Menu aria-labelledby="acct-avatar-label" selectionMode="single" selectedKeys={new Set([avatar.style])} onAction={key => { if (isShareAvatarStyle(key)) chooseAvatar({ ...avatar, style: key }); }}>
-                                {SHARE_AVATAR_STYLES.map(key => <Dropdown.Item key={key} id={key} textValue={SHARE_AVATAR_LABELS[key]}><AvatarPreview username={id} style={key} variant={avatar.variant} /><Label>{SHARE_AVATAR_LABELS[key]}</Label><Dropdown.ItemIndicator /></Dropdown.Item>)}
-                            </Dropdown.Menu>
-                        </Dropdown.Popover>
-                    </Dropdown>
-                    <KeyButton size="sm" isIconOnly aria-label="Shuffle avatar" onPress={() => chooseAvatar({ ...avatar, variant: nextVariant(avatar.variant) })}><Shuffle size={14} aria-hidden="true" /></KeyButton>
-                    <span className="acct-note">Saved in this browser. <TextLink variant="muted" size="sm" href="/avatar-credits.txt">Artwork credits</TextLink></span>
+                    <SelectField className="acct-avatar-select" label="Profile picture" value={avatar.style} onChange={key => { if (isShareAvatarStyle(key)) chooseAvatar({ ...avatar, style: key }); }}
+                        options={SHARE_AVATAR_STYLES.map(key => ({ id: key, label: SHARE_AVATAR_LABELS[key], icon: <AvatarPreview username={id} style={key} variant={avatar.variant} eager={key === avatar.style} /> }))} />
+                    <Hint text="Shuffle avatar"><KeyButton isIconOnly aria-label="Shuffle avatar" onPress={() => chooseAvatar({ ...avatar, variant: nextVariant(avatar.variant) })}><Shuffle size={16} aria-hidden="true" /></KeyButton></Hint>
+                    <p className="acct-note acct-avatar-note">Saved in this browser. <TextLink variant="muted" size="sm" href="/avatar-credits.txt">Artwork credits</TextLink></p>
                 </div>
                 {next && <div className="acct-actions"><KeyLink href={next} variant="primary">Continue to {nextLabel(next)}<ArrowRight size={16} aria-hidden="true" /></KeyLink></div>}
             </Card>
@@ -254,40 +261,27 @@ function Signed({ id, name, email, pro, advertiser, next }: { id: string; name: 
 
             <div className="acct-grid">
                 <Card className="acct-card">
-                    <h2>Your plan</h2>
+                    <div className="acct-head"><CardHeading>Your plan</CardHeading><Chip size="sm" variant="soft" color={pro ? "success" : "default"}><Chip.Label>{pro ? "Pro · active" : "Free"}</Chip.Label></Chip></div>
                     {pro
-                        ? <><p className="acct-note">Pro is active on this account. Manage billing or see what's included.</p><div className="acct-actions"><KeyLink href="/pro/">Manage Pro</KeyLink></div></>
+                        ? <><p className="acct-note">Pro is active on this account. Manage billing or see what's included.</p><div className="acct-actions"><KeyLink href="/pro/">Manage Pro<ArrowRight size={16} aria-hidden="true" /></KeyLink></div></>
                         : <>
                             <p className="acct-note">You're on the free plan. Pro adds:</p>
-                            <ul className="acct-checks">{PRO_INCLUDES.map(pt => <li key={pt}><Check size={16} aria-hidden="true" />{pt}</li>)}</ul>
-                            <div className="acct-actions"><KeyLink href="/pro/" variant="primary">See Pro plans</KeyLink></div>
+                            <ProHighlights count={4} />
+                            <div className="acct-actions"><KeyLink href="/pro/" variant="primary">See Pro plans<ArrowRight size={16} aria-hidden="true" /></KeyLink></div>
                         </>}
                 </Card>
                 <Card className="acct-card">
-                    <h2>History sync</h2>
+                    <CardHeading>History sync</CardHeading>
                     <p className="acct-note">Keep results, streaks, key stats and lesson progress backed up and in step across your devices.</p>
                     <BackupNote pro={pro} />
                     <div className="acct-actions"><HistorySyncControl /></div>
                 </Card>
             </div>
 
-            <Card className="acct-card acct-zone">
-                <h2>Delete account</h2>
-                <p className="acct-note">Permanently deletes your account and synced data. Practice stored in this browser is not affected.</p>
-                {!confirming
-                    ? <div className="acct-actions"><KeyButton variant="danger" size="sm" onPress={() => setConfirming(true)}><Trash2 size={14} aria-hidden="true" />Delete account</KeyButton></div>
-                    : (
-                        <form className="acct-form" onSubmit={e => { e.preventDefault(); void run(() => deleteAccount(password)); }}>
-                            <TextField name="confirm-password" type="password" autoComplete="current-password" value={password} onChange={setPassword} isRequired>
-                                <Label>Enter your password to confirm</Label>
-                                <Input />
-                            </TextField>
-                            <div className="acct-actions">
-                                <KeyButton type="submit" variant="danger" isDisabled={busy || !password}>Delete my account</KeyButton>
-                                <KeyButton variant="ghost" onPress={() => { setConfirming(false); setPassword(""); }}>Cancel</KeyButton>
-                            </div>
-                        </form>
-                    )}
+            <Card className="acct-card acct-signout">
+                <CardHeading>Sign out</CardHeading>
+                <p className="acct-note">Signs this browser out of your account. Practice stored in this browser stays here, and you can sign back in any time.</p>
+                <div className="acct-actions"><KeyButton isPending={busy} isDisabled={busy} onPress={() => run(signOut)}><LogOut size={16} aria-hidden="true" />Sign out</KeyButton></div>
             </Card>
         </div>
     );
@@ -302,7 +296,7 @@ export default function AccountPanel() {
     const resetToken = resetUsed ? null : linkToken;
     useEffect(() => { void refreshAccount(); }, []);
 
-    if (account.status === "loading") return <p className="acct-note" aria-live="polite">Loading your account…</p>;
+    if (account.status === "loading") return <Card className="acct-card"><LoadingRow>Loading your account…</LoadingRow></Card>;
     if (account.status === "error") return <ErrorAlert message={account.message} />;
     const notice = resetUsed
         ? <Notice tone="success" title="Password updated. Sign in with your new password." />

@@ -22,14 +22,14 @@ const canonicalURL = new URL("/account/", Astro.site || Astro.url.origin).href;
         <main id="main-content" class="acct-page">
             <PageHeader
                 title="Your NinjaType account"
-                lede="Sign in to sync your practice across devices and manage Pro. Typing tests, lessons and races never need an account."
+                lede="Sync your practice across devices, manage Pro and pick your profile picture. Typing tests, lessons and races never need an account."
             >
                 <Fragment slot="eyebrow"><Chip size="sm" variant="soft">Optional · free typing stays free</Chip></Fragment>
             </PageHeader>
             <AccountPanel client:only="react" />
             <section class="acct-contact" aria-labelledby="acct-contact-title">
-                <h2 id="acct-contact-title">Facing issues?</h2>
-                <p class="acct-note">Contact support at <TextLink href="mailto:support@ninjatype.com">support@ninjatype.com</TextLink>.</p>
+                <h2 id="acct-contact-title">Need help?</h2>
+                <p class="acct-note">Answers about sign-in, sync and Pro are in the <TextLink href="/help/">help centre</TextLink>. Still stuck? Email <TextLink href="mailto:support@ninjatype.com">support@ninjatype.com</TextLink>.</p>
                 <p class="acct-note">For marketing and partnerships, email <TextLink href="mailto:marketing@ninjatype.com">marketing@ninjatype.com</TextLink>.</p>
             </section>
         </main>

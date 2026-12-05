@@ -13,43 +13,36 @@ import { SHARE_AVATAR_STYLES, SHARE_AVATAR_LABELS, MAX_AVATAR_VARIANT, isShareAv
 import { Shuffle, ArrowUpRight, Copy, Download, Share2, Check, Keyboard } from 'lucide-react';
 import { CHALLENGES, decodeShareResult, encodeShareResult, readSharedSearch, visibleShareResult, shareCaption, sharePath, type ShareResult } from '@/lib/shareResult';
 import { cardPNG, downloadCard } from '@/lib/shareImage';
-import { THEME, RETIRED_THEME_KEYS } from '@/constants/themes';
 import { $config } from '@/store/config';
-import { SHARE_THEME_IDS, isShareTheme, type CardPalettes, type ShareTheme } from '@/lib/shareThemes';
+import { cardPalette, isShareTheme, isShareThemeMode, type CardPalettes, type ShareTheme, type ShareThemeMode } from '@/lib/shareThemes';
 import AvatarPreview from './AvatarPreview';
 import { useAvatarImages } from './useAvatarImages';
 import ResultCard, { CARD_FORMATS, type CardFormat } from './ResultCard';
 import { isShareMessage, shareMessageOptions } from '@/lib/shareMessages';
-import { FEATURES } from '@/lib/entitlements';
-import { useEntitlement } from '@/hooks/useEntitlement';
-import { ProUpgradeLink } from '@/components/ui/ProLock';
+import ThemePicker from './ThemePicker';
+import ShareNameField from './ShareNameField';
+import { DEFAULT_SHARE_NAME, SHARE_NAME_KEY } from './ShareResultButton';
 import { shareImagePath } from '@/lib/shareImageRequest';
 
 export default function SharedResult({ palettes }: { palettes: CardPalettes }) {
     const [result, setResult] = useState<ShareResult | null>(null);
     const [loaded, setLoaded] = useState(false);
-    const styles = useEntitlement('resultCard');
-    // Show the controls while the account resolves (disabled), so Pro users never wait for them to appear.
-    const canCustomize = !styles.locked;
-    const checking = styles.enabled && styles.pending && !styles.pro;
-    const [chosenFormat, setFormat] = useState<CardFormat>('landscape');
+    const [format, setFormat] = useState<CardFormat>('landscape');
     const [status, setStatus] = useState('');
     const [busy, setBusy] = useState(false);
     const [origin, setOrigin] = useState('');
-    const [chosenTheme, setTheme] = useState<ShareTheme>('amoled');
-    const [chosenAvatar, setAvatar] = useState<ShareAvatarStyle>('gaze');
-    const [chosenVariant, setAvatarVariant] = useState(0);
-    // Old links still render their original styles. Only new edits require Pro.
-    const format = canCustomize ? chosenFormat : 'landscape';
-    const theme = canCustomize ? chosenTheme : result?.theme ?? 'amoled';
-    const avatar = canCustomize ? chosenAvatar : result?.avatar ?? 'gaze';
-    const avatarVariant = canCustomize ? chosenVariant : result?.avatarVariant ?? 0;
+    const [theme, setTheme] = useState<ShareTheme>('amoled');
+    const [mode, setMode] = useState<ShareThemeMode>('dark');
+    const [avatar, setAvatar] = useState<ShareAvatarStyle>('gaze');
+    const [avatarVariant, setAvatarVariant] = useState(0);
+    // Old links keep their look: the native variant is stored as "no mode".
+    const storedMode = mode === palettes[theme].native ? undefined : mode;
     const [showDictionary, setShowDictionary] = useState(true);
     const [showChallenge, setShowChallenge] = useState(true);
     const [showAccuracy, setShowAccuracy] = useState(true);
     const [message, setMessage] = useState(0);
     const [prepared, setPrepared] = useState<{ file: File; result: ShareResult; format: CardFormat } | null>(null);
-    const sharedResult = useMemo(() => result ? { ...visibleShareResult(result, { accuracy: showAccuracy, dictionary: showDictionary, challenge: showChallenge }), message: message || undefined, theme, avatar: avatar === 'gaze' ? undefined : avatar, avatarVariant: avatarVariant || undefined } : null, [result, theme, showAccuracy, showDictionary, showChallenge, avatar, avatarVariant, message]);
+    const sharedResult = useMemo(() => result ? { ...visibleShareResult(result, { accuracy: showAccuracy, dictionary: showDictionary, challenge: showChallenge }), message: message || undefined, theme, mode: storedMode, avatar: avatar === 'gaze' ? undefined : avatar, avatarVariant: avatarVariant || undefined } : null, [result, theme, storedMode, showAccuracy, showDictionary, showChallenge, avatar, avatarVariant, message]);
     const avatarImage = useAvatarImages({ username: result?.username ?? '', style: avatar, variant: avatarVariant }, !!result);
     const url = sharedResult && origin ? new URL(sharePath(sharedResult), origin).href : '';
     const imageUrl = sharedResult && origin ? new URL(shareImagePath(sharedResult, format), origin).href : '';
@@ -63,7 +56,10 @@ export default function SharedResult({ palettes }: { palettes: CardPalettes }) {
             const decoded = input ? decodeShareResult(encodeShareResult(input)) : null;
             setResult(decoded); setLoaded(true);
             const selectedTheme = $config.get().theme;
-            setTheme(decoded?.theme ?? (isShareTheme(selectedTheme) ? selectedTheme : 'amoled'));
+            const nextTheme = decoded?.theme ?? (isShareTheme(selectedTheme) ? selectedTheme : 'amoled');
+            setTheme(nextTheme);
+            const pageMode = document.documentElement.getAttribute('data-theme');
+            setMode(decoded?.mode ?? (!decoded?.theme && isShareThemeMode(pageMode) ? pageMode : palettes[nextTheme].native));
             setAvatar(decoded?.avatar ?? 'gaze'); setAvatarVariant(decoded?.avatarVariant ?? 0);
             setShowDictionary(!!(decoded?.dictionary || decoded?.detail)); setShowChallenge(decoded?.challenge !== undefined);
             setShowAccuracy(decoded?.accuracy !== undefined);
@@ -103,15 +99,19 @@ export default function SharedResult({ palettes }: { palettes: CardPalettes }) {
         try { await navigator.clipboard.writeText(text); }
         catch (error) { field?.focus(); field?.select(); throw error; }
     };
-    const themes = SHARE_THEME_IDS.filter(key => key === theme || (!RETIRED_THEME_KEYS.includes(key) && (key !== "violetDusk" || FEATURES.themes.enabled)));
+    const saveName = (username: string) => {
+        setResult(current => current ? { ...current, username } : current);
+        try { localStorage.setItem(SHARE_NAME_KEY, username); } catch { /* optional */ }
+        setStatus('Name updated. The link and PNG now use it.');
+    };
     return <>{heading}
     <div className="share-workspace">
         <Card className="share-stage" variant="secondary">
             <Card.Header className="share-stage-head">
                 <div><CardHeading level={2}>Preview</CardHeading><Card.Description>PNG · {CARD_FORMATS[format].hint}</Card.Description></div>
-                {canCustomize && <ToggleButtonGroup className="key-group share-formats" aria-label="Image format" isDisabled={checking} selectionMode="single" disallowEmptySelection selectedKeys={new Set([format])} onSelectionChange={keys => { const v = Array.from(keys)[0] as CardFormat | undefined; if (v) setFormat(v); }}>{(Object.keys(CARD_FORMATS) as CardFormat[]).map(key => <ToggleButton key={key} id={key} className="key-btn key-btn--ghost">{CARD_FORMATS[key].label}</ToggleButton>)}</ToggleButtonGroup>}
+                <ToggleButtonGroup className="key-group share-formats" aria-label="Image format" selectionMode="single" disallowEmptySelection selectedKeys={new Set([format])} onSelectionChange={keys => { const v = Array.from(keys)[0] as CardFormat | undefined; if (v) setFormat(v); }}>{(Object.keys(CARD_FORMATS) as CardFormat[]).map(key => <ToggleButton key={key} id={key} className="key-btn key-btn--ghost">{CARD_FORMATS[key].label}</ToggleButton>)}</ToggleButtonGroup>
             </Card.Header>
-            <Card.Content className="share-preview-area"><div className="share-preview" ref={preview} data-format={format}><ResultCard result={sharedResult} format={format} palette={palettes[theme]} avatarImages={avatarImage?.images} /></div></Card.Content>
+            <Card.Content className="share-preview-area"><div className="share-preview" ref={preview} data-format={format}><ResultCard result={sharedResult} format={format} palette={cardPalette(palettes, theme, mode)} avatarImages={avatarImage?.images} /></div></Card.Content>
         </Card>
         <div className="share-tools">
             <Card className="share-panel">
@@ -149,21 +149,14 @@ export default function SharedResult({ palettes }: { palettes: CardPalettes }) {
             <Card className="share-panel">
                 <Card.Header><CardHeading level={2}>Make it yours</CardHeading></Card.Header>
                 <Card.Content className="share-panel-body">
+                    <ShareNameField name={result.username} isDefault={result.username === DEFAULT_SHARE_NAME} onSave={saveName} />
                     <SelectField label="Card message" value={String(message)} options={shareMessageOptions(sharedResult).map(option => [String(option.id), option.text] as const)} onChange={key => { const selected = Number(key); if (isShareMessage(selected, result.streak !== undefined)) setMessage(selected); }} />
-                    {styles.locked && <Notice tone="accent" title="More looks with Pro" actions={<ProUpgradeLink feature="resultCard" />}>Pick from every theme, avatar style, and the square or story layouts.</Notice>}
-                    {canCustomize && <fieldset className="share-pro-controls" disabled={checking} aria-busy={checking || undefined}>
-                        <div className="share-control">
-                            <div className="share-control-heading"><span id="share-theme-label">Theme</span><span>{THEME[theme].label}</span></div>
-                            <div className="share-theme-swatches" role="group" aria-labelledby="share-theme-label">
-                                {themes.map(key => <Hint key={key} text={THEME[key].label}><KeyButton isIconOnly size="sm" variant="ghost" className="share-theme-swatch" isActive={theme === key} aria-label={`${THEME[key].label} theme`} isDisabled={checking} onPress={() => setTheme(key)}><span className="share-theme-chip" aria-hidden="true" style={{ background: palettes[key].bg, color: palettes[key].main }}>●</span></KeyButton></Hint>)}
-                            </div>
-                        </div>
-                        <div className="share-avatar-controls">
-                            <SelectField className="share-avatar-select" label="Avatar style" value={avatar} isDisabled={checking} onChange={key => { if (isShareAvatarStyle(key)) setAvatar(key); }}
-                                options={SHARE_AVATAR_STYLES.map(key => ({ id: key, label: SHARE_AVATAR_LABELS[key], icon: <AvatarPreview username={result.username} style={key} variant={avatarVariant} eager={key === avatar} /> }))} />
-                            <Hint text="Shuffle avatar"><KeyButton isIconOnly aria-label="Shuffle avatar" onPress={() => setAvatarVariant(value => (value + 1) % (MAX_AVATAR_VARIANT + 1))} isDisabled={checking}><Shuffle size={16} aria-hidden="true" /></KeyButton></Hint>
-                        </div>
-                    </fieldset>}
+                    <ThemePicker palettes={palettes} theme={theme} mode={mode} onThemeChange={setTheme} onModeChange={setMode} />
+                    <div className="share-avatar-controls">
+                        <SelectField className="share-avatar-select" label="Avatar style" value={avatar} onChange={key => { if (isShareAvatarStyle(key)) setAvatar(key); }}
+                            options={SHARE_AVATAR_STYLES.map(key => ({ id: key, label: SHARE_AVATAR_LABELS[key], icon: <AvatarPreview username={result.username} style={key} variant={avatarVariant} eager={key === avatar} /> }))} />
+                        <Hint text="Shuffle avatar"><KeyButton isIconOnly aria-label="Shuffle avatar" onPress={() => setAvatarVariant(value => (value + 1) % (MAX_AVATAR_VARIANT + 1))}><Shuffle size={16} aria-hidden="true" /></KeyButton></Hint>
+                    </div>
                     {avatarImage?.error && <Notice tone="danger" role="alert">{avatarImage.error}</Notice>}
                     <Separator />
                     <div className="share-field-toggles" role="group" aria-labelledby="share-details-label">

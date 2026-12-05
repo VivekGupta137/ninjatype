@@ -22,7 +22,6 @@ export const FEATURES = {
     materialLibrary: { enabled: true, free: false, pro: true },
     strictModes: { enabled: true, free: false, pro: true },
     themes: { enabled: true, free: 3, pro: null },
-    resultCard: { enabled: true, free: false, pro: true },
 } as const satisfies Record<string, { enabled: boolean; free: boolean | number | null; pro: boolean | number | null; legacy?: number }>;
 
 export type ProFeature = keyof typeof FEATURES;

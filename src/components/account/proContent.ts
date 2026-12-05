@@ -16,7 +16,6 @@ export const PRO_INCLUDES = [
     ...(FEATURES.materialCapacity.enabled ? [`Up to ${FEATURES.materialCapacity.pro} saved practice texts (stored in your browser, as space allows)`] : []),
     ...(FEATURES.materialLibrary.enabled ? ["Search, tag, favourite and sort saved practice texts"] : []),
     ...(FEATURES.strictModes.enabled ? ["Strict typing rules and custom test lengths"] : []),
-    ...(FEATURES.resultCard.enabled ? ["More result-card layouts, colours and avatars"] : []),
 ];
 
 export const FREE_FOREVER = [

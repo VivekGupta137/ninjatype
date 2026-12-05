@@ -89,6 +89,22 @@ test('all challenges, speed types and stable theme IDs round trip', () => {
     expect(decodeShareResult(encodeShareResult(lesson))).toEqual(lesson);
 });
 
+test('light/dark card mode round trips and old links stay native', () => {
+    for (const mode of ['light', 'dark'] as const) {
+        const value = { ...result, theme: 'nord' as const, mode };
+        expect(readXorText(encodeShareResult(value))).toContain(`[md:${mode[0]}]`);
+        expect(decodeShareResult(encodeShareResult(value))?.mode).toBe(mode);
+    }
+    expect(decodeShareResult(encodeShareResult({ ...result, theme: 'nord' }))).not.toHaveProperty('mode');
+    expect(validateShareResult({ ...result, mode: 'sepia' })).toBeNull();
+});
+
+test('theme wire IDs are stable and fit one base-36 digit', () => {
+    expect(SHARE_THEME_IDS.slice(0, 13)).toEqual(['amoled', 'monokaiClassic', 'dracula', 'nord', 'solarized', 'oneDark', 'githubDark', 'gruvbox', 'tokyoNight', 'catppuccin', 'material', 'rosePine', 'violetDusk']);
+    expect(SHARE_THEME_IDS.length).toBeLessThanOrEqual(36);
+    expect(new Set(SHARE_THEME_IDS).size).toBe(SHARE_THEME_IDS.length);
+});
+
 test('omitted accuracy is removed from the payload and caption, including zero handling', () => {
     const hidden = { ...result, accuracy: undefined };
     const encoded = encodeShareResult(hidden);

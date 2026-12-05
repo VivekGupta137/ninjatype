@@ -1,6 +1,6 @@
 # Result sharing
 
-Completed solo practice, Ghost Race, multiplayer and touch typing sessions offer **Share result**. A native dialog collects a public display name and opens `/share/?result=x1.<base64url>`. The shared page needs no account or database. It renders its own snapshot, without loading the visitor's history or changing any scores.
+Completed solo practice, Ghost Race, multiplayer and touch typing sessions offer **Share result**. The share key links straight to `/share/?result=x1.<base64url>` (no dialog). The card starts with the last name used on `/share/` (`localStorage` `ninjatype.share-name`), a race nickname, the account name, or the placeholder “Typing Ninja”; **Edit name** on `/share/` changes it. Every theme (light or dark), layout and avatar is free — the editor has no Pro gate. The shared page needs no account or database. It renders its own snapshot, without loading the visitor's history or changing any scores.
 
 Every saved attempt in the History table also has a Share action, including the mobile attempt layout. It uses that row's recorded speed, accuracy, duration, and available settings, so older results can be shared later without substituting the latest attempt or personal best. Legacy records without dictionary/settings metadata remain shareable with the fields they actually saved.
 
@@ -13,7 +13,9 @@ Streaks are rebuilt from the existing local practice-date ledger: each completed
 | Component | Rendering | State |
 | --- | --- | --- |
 | `share.astro` | Static Astro route, noindex | Layout and generic social metadata |
-| `ShareResultButton` | Part of the existing React result island | Native dialog, display name, accuracy inclusion, validation |
+| `ShareResultButton` | Part of the existing React result island | `KeyLink` to `/share/`; picks the starting name, theme and light/dark mode |
+| `ShareNameField` | Inside `SharedResult` | Edit name key → validated inline field (Enter saves, Esc cancels) |
+| `ThemePicker` | Inside `SharedResult` | Dark/Light switch, random theme, mini-card swatch per theme |
 | `SharedResult` | React `client:load`, deterministic loading fallback | Decoded result, theme, avatar, accuracy visibility, image format, share status |
 | `ResultCard` | Static SVG elements inside the island | Pure props; escaped text only |
 
@@ -37,7 +39,8 @@ Example text before XOR:
 | `dk` | Optional allowlisted dictionary/quote key, e.g. `1k`. Labels are looked up locally. |
 | `d` | Optional elapsed seconds, 0.1–3600; at most one decimal in generated links. |
 | `m` | Optional practice variant: `w` words, `q` quotes, `g` Ghost Race. Omitted for timed practice; `t` also accepted. Only valid with activity `0`. |
-| `th` | Optional stable theme index (`0`–`b`), preserving the chosen card theme. |
+| `th` | Optional stable theme index (`0`–`i`, append-only in `SHARE_THEME_IDS`), preserving the chosen card theme. |
+| `md` | Optional card mode: `l` light, `d` dark. Omitted = the theme's native mode (all older links). |
 | `av` | Optional avatar ID: base36 of `styleIndex + 16 × variant`, with stable style IDs (Gaze=0, Moods=1, Pixel Art=2) and variant 0–1295. Default Gaze/variant 0 is omitted. For styles numbered 16 or higher, this tag carries only `16 × variant` and `as` selects the style. |
 | `as` | Optional base36 style ID for catalog entries 16–60. Unknown IDs and conflicting packed style IDs are rejected. |
 | `x` | Optional 1–48 character plain-text context (e.g. lesson name) when no dictionary key is available. |

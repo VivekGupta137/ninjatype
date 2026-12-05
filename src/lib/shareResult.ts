@@ -1,6 +1,6 @@
 import { SHARE_AVATAR_STYLES, SHARE_AVATAR_RADIX, MAX_AVATAR_VARIANT, isShareAvatarStyle, type ShareAvatarStyle } from './shareAvatar';
 import { WORD_TYPES, QUOTE_TYPES } from '@/constants/wordTypes';
-import { SHARE_THEME_IDS, isShareTheme, type ShareTheme } from './shareThemes';
+import { SHARE_THEME_IDS, isShareTheme, isShareThemeMode, type ShareTheme, type ShareThemeMode } from './shareThemes';
 import { isShareMessage, shareMessage } from './shareMessages';
 
 /** Public, editable result snapshots. Base64 is transport, never proof of a score. */
@@ -31,6 +31,8 @@ export type ShareResult = {
     duration?: number;
     dictionary?: string;
     theme?: ShareTheme;
+    /** Light/dark variant of the theme; omitted = the theme's native look. */
+    mode?: ShareThemeMode;
     avatar?: ShareAvatarStyle;
     avatarVariant?: number;
     /** Current gentle streak; its speed is the player's all-time personal best. */
@@ -39,7 +41,7 @@ export type ShareResult = {
     message?: number;
 };
 export type ResultSnapshot = Omit<ShareResult, 'v' | 'username'>;
-const allowedKeys = new Set(['v', 'username', 'wpm', 'accuracy', 'challenge', 'speed', 'detail', 'duration', 'dictionary', 'theme', 'avatar', 'avatarVariant', 'streak', 'message']);
+const allowedKeys = new Set(['v', 'username', 'wpm', 'accuracy', 'challenge', 'speed', 'detail', 'duration', 'dictionary', 'theme', 'mode', 'avatar', 'avatarVariant', 'streak', 'message']);
 export const SHARE_DICTIONARIES = { ...WORD_TYPES, ...QUOTE_TYPES };
 export const isShareDictionary = (value: unknown): value is keyof typeof SHARE_DICTIONARIES => typeof value === 'string' && Object.hasOwn(SHARE_DICTIONARIES, value);
 const safeName = /^[\p{L}\p{M}\p{N} ._'’-]+$/u;
@@ -66,6 +68,7 @@ export function validateShareResult(value: unknown): ShareResult | null {
     if (item.avatar !== undefined && !isShareAvatarStyle(item.avatar)) return null;
     if (item.avatarVariant !== undefined && (!boundedNumber(item.avatarVariant, 0, MAX_AVATAR_VARIANT) || !Number.isInteger(item.avatarVariant))) return null;
     if (item.theme !== undefined && !isShareTheme(item.theme)) return null;
+    if (item.mode !== undefined && !isShareThemeMode(item.mode)) return null;
     if (item.challenge !== undefined && (typeof item.challenge !== 'string' || !Object.hasOwn(CHALLENGES, item.challenge))) return null;
     if (item.speed !== 'raw' && item.speed !== 'correct') return null;
     if (item.streak !== undefined && (!boundedNumber(item.streak, 1, 36500) || !Number.isInteger(item.streak))) return null;
@@ -84,6 +87,7 @@ export function validateShareResult(value: unknown): ShareResult | null {
         ...(item.avatar !== undefined ? { avatar: item.avatar as ShareAvatarStyle } : {}),
         ...(item.avatarVariant !== undefined ? { avatarVariant: item.avatarVariant as number } : {}),
         ...(item.theme !== undefined ? { theme: item.theme as ShareTheme } : {}),
+        ...(item.mode !== undefined ? { mode: item.mode as ShareThemeMode } : {}),
         ...(item.detail !== undefined ? { detail: (item.detail as string).trim() } : {}),
         ...(item.duration !== undefined ? { duration: Math.round((item.duration as number) * 10) / 10 } : {}),
     };
@@ -109,6 +113,7 @@ export function encodeShareResult(value: ShareResult): string {
         ['st', result.speed === 'correct' ? 'c' : undefined], ['dk', dictionary], ['d', result.duration],
         ['m', result.challenge && result.challenge in modes ? modes[result.challenge as keyof typeof modes] : undefined],
         ['th', result.theme !== undefined ? SHARE_THEME_IDS.indexOf(result.theme).toString(36) : undefined],
+        ['md', result.mode ? result.mode[0] : undefined],
         // Only keep free text for contexts without a dictionary, e.g. a lesson level.
         ['x', !dictionary ? result.detail : undefined],
     ];
@@ -120,7 +125,7 @@ export function encodeShareResult(value: ShareResult): string {
 
 function decodeCompact(text: string): ShareResult | null {
     const fields = new Map<string, string>();
-    const known = new Set(['n', 's', 'a', 't', 'st', 'dk', 'd', 'm', 'th', 'x', 'av', 'as', 'sk', 'c']);
+    const known = new Set(['n', 's', 'a', 't', 'st', 'dk', 'd', 'm', 'th', 'x', 'av', 'as', 'sk', 'c', 'md']);
     const pattern = /\[([a-z]+):([^\[\]]*)\]/g;
     let end = 0;
     for (const match of text.matchAll(pattern)) {
@@ -141,6 +146,8 @@ function decodeCompact(text: string): ShareResult | null {
     if (speed !== undefined && !['raw', 'r', 'correct', 'c'].includes(speed)) return null;
     const theme = fields.get('th');
     if (theme !== undefined && (!/^[0-9a-z]$/.test(theme) || !SHARE_THEME_IDS[parseInt(theme, 36)])) return null;
+    const look = fields.get('md');
+    if (look !== undefined && look !== 'l' && look !== 'd') return null;
     const avatar = fields.get('av');
     if (avatar !== undefined && (!/^(?:0|[1-9a-z][0-9a-z]{0,2})$/.test(avatar) || parseInt(avatar, 36) >= SHARE_AVATAR_RADIX * (MAX_AVATAR_VARIANT + 1))) return null;
     const avatarId = avatar === undefined ? 0 : parseInt(avatar, 36);
@@ -160,6 +167,7 @@ function decodeCompact(text: string): ShareResult | null {
         ...(fields.has('dk') ? { dictionary: fields.get('dk') } : {}),
         ...(fields.has('d') ? { duration: Number(fields.get('d')) } : {}),
         ...(theme !== undefined ? { theme: SHARE_THEME_IDS[parseInt(theme, 36)] } : {}),
+        ...(look !== undefined ? { mode: look === 'l' ? 'light' : 'dark' } : {}),
         ...(fields.has('x') ? { detail: fields.get('x') } : {}),
     });
 }

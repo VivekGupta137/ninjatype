@@ -63,7 +63,7 @@ test('share island starts deterministically during SSR, without browser access',
 });
 
 test('hidden accuracy is absent from visible and accessible card text in every theme and format', () => {
-    for (const palette of Object.values(loadCardPalettes())) {
+    for (const palette of Object.values(loadCardPalettes()).flatMap(entry => [entry.dark, entry.light])) {
         for (const format of Object.keys(CARD_FORMATS) as CardFormat[]) {
             const html = renderToStaticMarkup(<ResultCard result={{ ...result, accuracy: undefined }} palette={palette} format={format} />);
             expect(html).not.toContain('accuracy');

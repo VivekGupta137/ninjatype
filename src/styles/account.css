@@ -5,30 +5,30 @@
 .acct-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
 .acct-grid--auth { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 .acct-card { display: grid; gap: 1rem; padding: 1.25rem; align-content: start; }
-.acct-card h2, .acct-why h2 { font-size: 1.15rem; font-weight: 600; color: var(--text-color); overflow-wrap: anywhere; margin: 0; }
+/* Global h2 rules mute headings (sub-text colour + opacity); account headings stay full strength. */
+.acct-page h2 { font-size: 1.15rem; font-weight: 600; color: var(--text-color); opacity: 1; overflow-wrap: anywhere; margin: 0; }
 .acct-switch { justify-self: start; }
 .acct-submit { width: 100%; justify-content: center; }
-.acct-hint { color: var(--sub-text-color); font-size: .78rem; line-height: 1.5; margin: .35rem 0 0; }
-.acct-why { display: grid; gap: .9rem; align-content: start; padding: .5rem .25rem; }
+.acct-why { display: grid; gap: .9rem; align-content: start; padding: 1.25rem .25rem; }
+.acct-why .acct-note { margin: 0; }
+.acct-why-lead.acct-why-lead { color: var(--text-color); font-weight: 600; }
 .acct-checks { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .acct-checks li { display: flex; gap: .5rem; align-items: flex-start; color: var(--text-color); font-size: .85rem; }
 .acct-checks svg { color: var(--main-color); flex: none; margin-top: .2rem; }
-.acct-profile { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.acct-profile-text { flex: 1 1 200px; min-width: 0; }
+.acct-profile { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem; }
+.acct-profile-text { min-width: 0; display: grid; gap: .2rem; }
 .acct-avatar { display: grid; place-items: center; flex: none; overflow: hidden; border-radius: 50%; font-weight: 700; font-size: 1.4rem; background: var(--main-color); color: var(--bg-color); }
 .acct-avatar:has(img) { background: none; }
 .acct-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.acct-avatar-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
-.acct-avatar-label { color: var(--text-color); font-size: .85rem; font-weight: 600; }
-.acct-avatar-controls .acct-note { margin: 0; font-size: .78rem; }
-.acct-zone.acct-zone { border-color: color-mix(in srgb, var(--error-color) 40%, transparent); }
+.acct-avatar-controls { display: grid; grid-template-columns: minmax(0, 18rem) auto; align-items: end; gap: .5rem; }
+.acct-avatar-note.acct-avatar-note { grid-column: 1 / -1; margin: 0; font-size: .78rem; }
 .acct-head { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .acct-email { margin: 0; color: var(--sub-text-color); overflow-wrap: anywhere; }
 .acct-form { display: grid; gap: .9rem; }
 .acct-actions { display: flex; gap: .75rem; flex-wrap: wrap; }
 .acct-note { color: var(--sub-text-color); font-size: .85rem; line-height: 1.5; }
-.acct-contact { border-block-start: 1px solid var(--border); padding-block-start: 1rem; overflow-wrap: anywhere; }
-.acct-contact h2 { margin: 0 0 .5rem; font-size: 1.15rem; font-weight: 600; }
+.acct-contact { border-block-start: 1px solid var(--border); padding-block-start: 1.25rem; overflow-wrap: anywhere; }
+.acct-contact h2 { margin: 0 0 .5rem; }
 .acct-contact p { margin: .25rem 0; }
 .acct-advertiser { min-inline-size: 0; scroll-margin-block-start: 6rem; }
 .acct-advertiser h2, .acct-advertiser-card h3 { margin: 0; color: var(--text-color); font-weight: 600; }
@@ -100,5 +100,8 @@
 .pro-table tbody th { font-weight: 400; }
 
 @media (max-width: 760px) { .acct-grid, .acct-grid--auth { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) {
+    .acct-avatar-controls { grid-template-columns: minmax(0, 1fr) auto; }
+}
 .acct-captcha { min-block-size: 0; }
 .acct-captcha:empty { display: none; }

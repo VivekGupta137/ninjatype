@@ -2,8 +2,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Resvg, initWasm, type InitInput } from '@resvg/resvg-wasm';
 import ResultCard from '@/components/share/ResultCard';
 import { loadAvatarImages } from './shareAvatarImage';
-import { THEME } from '@/constants/themes';
-import type { CardPalette } from './shareThemes';
+import { cardPalette } from './shareThemes';
+import { loadCardPalettes } from './shareThemePalettes.server';
 import { readShareImageRequest } from './shareImageRequest';
 
 type AssetLoader = (path: string) => Promise<Response>;
@@ -31,25 +31,16 @@ export async function renderSharePNG(request: Request, loadAsset: AssetLoader, w
             initialized.set(initWasm, ready);
         }
         const { result, format } = parsed;
-        const [fontBuffers, css, avatarImages] = await Promise.all([
+        const [fontBuffers, avatarImages] = await Promise.all([
             Promise.all(fontPaths.map(async path => {
                 const response = await loadAsset(path);
                 if (!response.ok) throw new Error('Card font unavailable.');
                 return new Uint8Array(await response.arrayBuffer());
             })),
-            loadAsset(THEME[result.theme ?? 'amoled'].path).then(response => {
-                if (!response.ok) throw new Error('Card theme unavailable.');
-                return response.text();
-            }),
             loadAvatarImages({ username: result.username, style: result.avatar, variant: result.avatarVariant, animated: false }),
             initialized.get(initWasm),
         ]);
-        const color = (name: string) => {
-            const value = css.match(new RegExp(`--${name}:\\s*(#[a-fA-F0-9]{3,8})\\s*;`))?.[1];
-            if (!value) throw new Error('Invalid card palette.');
-            return value;
-        };
-        const palette: CardPalette = { bg: color('bg-color'), surface: color('alt-bg-color'), text: color('text-color'), main: color('main-color'), muted: color('sub-text-color'), border: color('sub-alt-text-color') };
+        const palette = cardPalette(loadCardPalettes(), result.theme, result.mode);
         const svg = renderToStaticMarkup(<ResultCard result={result} format={format} palette={palette} avatarImages={avatarImages} />);
         const renderer = new Resvg(svg, { font: { fontBuffers, defaultFontFamily: 'Nunito', sansSerifFamily: 'Nunito' } });
         try {

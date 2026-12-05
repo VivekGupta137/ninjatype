@@ -1,16 +1,12 @@
-import { readFileSync } from 'node:fs';
-import { THEME } from '@/constants/themes';
-import { SHARE_THEME_IDS, type CardPalettes } from './shareThemes';
+import { THEME_PALETTES, type ThemePalette } from '@/constants/themePalettes';
+import { SHARE_THEME_IDS, type CardPalette, type CardPalettes } from './shareThemes';
 
-/** Build-time only. Read the same CSS files ThemeWatcher loads in the app. */
+const card = (p: ThemePalette): CardPalette => ({ bg: p.bg, surface: p.altBg, text: p.text, main: p.main, muted: p.subText, border: p.subAltText });
+
+/** Server/build only: the same palettes `bun run themes` writes to public/themes/*.css, light and dark. */
 export function loadCardPalettes(): CardPalettes {
     return Object.fromEntries(SHARE_THEME_IDS.map(theme => {
-        const css = readFileSync(new URL(`../../public${THEME[theme].path}`, import.meta.url), 'utf8');
-        const color = (name: string) => {
-            const value = css.match(new RegExp(`--${name}:\\s*(#[a-fA-F0-9]{3,8})\\s*;`))?.[1];
-            if (!value) throw new Error(`Missing card theme color: ${theme} / ${name}`);
-            return value;
-        };
-        return [theme, { bg: color('bg-color'), surface: color('alt-bg-color'), text: color('text-color'), main: color('main-color'), muted: color('sub-text-color'), border: color('sub-alt-text-color') }];
+        const { native, dark, light } = THEME_PALETTES[theme];
+        return [theme, { native, dark: card(dark), light: card(light) }];
     })) as CardPalettes;
 }

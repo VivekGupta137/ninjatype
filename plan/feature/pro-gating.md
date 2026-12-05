@@ -84,6 +84,7 @@ Add tangible Pro value without gating anything that ranks or that is the core ty
 - Update theme preview copy and `ComponentsShowcase`.
 
 ### 7. Result-card styling
+- **Superseded (2026-12-05):** result-card styling is free. The `resultCard` feature flag, the /share/ Pro notice and the Pro-page row were removed; every theme (light + dark), layout and avatar is available to everyone.
 - Free: basic landscape card with the `ninjatype.com` mark (`ResultCard.tsx`, lines ~78 and ~94).
 - Pro: themed card palettes (`lib/shareThemes.ts`, `shareThemePalettes.server.ts`), avatars (`CardAvatar`, `lib/shareAvatar.ts`), and story/portrait formats. Attribution is not removable.
 - Attribution: the only brand mark on the card is the plain `ninjatype.com` text (header right in landscape/portrait, footer in the story format). **Decided: option A.** The mark stays on every card for free and Pro (shared cards are a free acquisition channel); Pro only adds styling. Options B (hide for Pro) and C (bigger free badge) were rejected; revisit B only if data shows Pro users share less.

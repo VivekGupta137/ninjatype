@@ -23,7 +23,6 @@ const comparison = [
     ...(FEATURES.materialLibrary.enabled ? [["Organise saved texts", "Basic list", "Search, tags, favourites and sorting"]] : []),
     ...(FEATURES.strictModes.enabled ? [["Test settings", "Standard presets", "Strict rules and custom test lengths"]] : []),
     ...(FEATURES.themes.enabled ? [["Built-in themes", "AMOLED, One Dark and GitHub Dark", "All built-in themes"]] : []),
-    ...(FEATURES.resultCard.enabled ? [["Result cards", "Basic landscape card", "More layouts, colours and avatars"]] : []),
     ...(FEATURES.historyExport.enabled ? [["Download history and key stats", "Not included", "CSV and JSON"]] : []),
     ...(FEATURES.materialCapacity.enabled ? [["Saved practice texts", String(FEATURES.materialCapacity.free), `Up to ${FEATURES.materialCapacity.pro}, as browser storage allows`]] : []),
 ];
