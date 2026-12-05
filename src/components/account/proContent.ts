@@ -2,6 +2,8 @@ import { FEATURES } from "@/lib/entitlements";
 
 /** Plan prices in USD; shared by the plan cards and the /pro/ page copy. */
 export const PRO_PRICE = { monthly: 3, yearly: 18 } as const;
+/** Free trial on a first Pro subscription, both plans. Set on the products in the Dodo dashboard; keep this in step with it. */
+export const PRO_TRIAL_DAYS = 7;
 export const PRO_YEARLY_SAVING = Math.round((1 - PRO_PRICE.yearly / (PRO_PRICE.monthly * 12)) * 100);
 
 /** What Pro includes and what stays free; shared by the plan cards and the /pro/ page. */

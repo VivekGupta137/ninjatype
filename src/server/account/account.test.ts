@@ -313,6 +313,44 @@ test("confirm applies a subscription pulled from Dodo, only for its own user", a
     } finally { globalThis.fetch = realFetch; }
 });
 
+test("free trial: first subscription is a trial, cancelling it stops the charge, and a returning subscriber's checkout has no trial", async () => {
+    const u = await signUpCookie("trial@example.com");
+    const userId = (await u.me()).user.id;
+    expect(await u.me()).toMatchObject({ pro: false, trialEligible: true });
+    const hook = async (id: string, event: object) => {
+        const body = JSON.stringify(event);
+        return handle(new Request("http://localhost:4321/api/billing/webhook", { method: "POST", body, headers: await sign(id, body) }), env, auth, client);
+    };
+    const created = new Date(Date.now() - 2 * 86_400_000).toISOString();
+    const trialEnd = new Date(Date.now() + 5 * 86_400_000).toISOString();
+    const ev = (id: string, at: string, extra: object) => hook(id, { type: "subscription.updated", timestamp: at, data: { subscription_id: "sub_t", customer: { customer_id: "cus_t" }, status: "active", metadata: { user_id: userId }, created_at: created, trial_period_days: 7, next_billing_date: trialEnd, ...extra } });
+
+    expect(await (await ev("t1", "2026-02-01T00:00:00Z", {})).json()).toEqual({ result: "applied" });
+    expect(await u.me()).toMatchObject({ pro: true, source: "dodo", trial: true, renews: true, trialEligible: false, proUntil: trialEnd });
+    // Cancelled in the portal during the trial: Pro runs to the trial end, nothing renews.
+    await ev("t2", "2026-02-02T00:00:00Z", { cancel_at_next_billing_date: true });
+    expect(await u.me()).toMatchObject({ pro: true, trial: true, renews: false });
+    // Paid after the trial: next billing date is a period past the trial, so it is no longer a trial.
+    const renewed = new Date(Date.now() + 35 * 86_400_000).toISOString();
+    await ev("t3", "2026-02-03T00:00:00Z", { next_billing_date: renewed });
+    expect(await u.me()).toMatchObject({ pro: true, trial: false, renews: true });
+
+    // Lapsed returning subscriber: checkout overrides the product trial with 0 days.
+    await client.execute({ sql: `update entitlement set period_end = ? where user_id = ?`, args: [Date.now() - 1000, userId] });
+    const withDodo = { ...env, DODO_PAYMENTS_API_KEY: "dodo_test_x", DODO_PRODUCT_MONTHLY: "pdt_m", DODO_PRODUCT_YEARLY: "pdt_y" };
+    const bodies: Record<string, unknown>[] = [];
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (_url: string, init?: RequestInit) => { bodies.push(JSON.parse(String(init?.body))); return Response.json({ checkout_url: "https://test.checkout/x" }); }) as unknown as typeof fetch;
+    try {
+        const checkout = (cookie: string) => handle(new Request("http://localhost:4321/api/billing/checkout", { method: "POST", body: JSON.stringify({ plan: "monthly" }), headers: { origin: "http://localhost:4321", "content-type": "application/json", cookie } }), withDodo, auth, client);
+        expect((await checkout(u.cookie)).status).toBe(200);
+        expect(bodies[0].subscription_data).toEqual({ trial_period_days: 0 });
+        const fresh = await signUpCookie("trial-new@example.com");
+        expect((await checkout(fresh.cookie)).status).toBe(200);
+        expect(bodies[1].subscription_data).toBeUndefined();
+    } finally { globalThis.fetch = realFetch; }
+});
+
 test("lesson sync: free downloads 14 days of attempts but all progress, Pro downloads all, nothing is deleted", async () => {
     const free = await signUpCookie("learn-window@example.com");
     const pro = await signUpCookie("learn-window-pro@example.com");

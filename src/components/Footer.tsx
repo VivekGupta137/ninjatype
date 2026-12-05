@@ -1,9 +1,8 @@
 import { version } from "#root/package.json";
 import { Chip } from "@heroui/react";
-import { BookOpen, CircleQuestionMark, GraduationCap, GitBranch, Heart, Megaphone, ReceiptText, ScrollText, Shell, ShieldCheck } from "lucide-react";
+import { BookOpen, CircleQuestionMark, Crown, GraduationCap, GitBranch, Megaphone, ReceiptText, ScrollText, Shell, ShieldCheck } from "lucide-react";
 import TextLink from "@/components/ui/TextLink";
 import "@/styles/ui.css";
-import "@/styles/sponsor-link.css";
 import { tr, type LearnLocale } from "@/lib/appLocale";
 
 const Svg = ({ d }: { d: string }) => (
@@ -20,7 +19,7 @@ const MAIN = (locale: LearnLocale) => [
     { href: "/about/", label: tr(locale, "About", "Über"), icon: <Shell size={14} /> },
     ...(locale === "en" ? [{ href: "/teacher/", label: "For teachers", icon: <GraduationCap size={14} /> }] : []),
     { href: "/advertise/", label: tr(locale, "Advertise", "Werben"), icon: <Megaphone size={14} /> },
-    { href: "https://github.com/sponsors/VivekGupta137", label: "Sponsor", icon: <Heart className="sponsor-heart" size={14} />, external: false },
+    { href: "/pro/", label: "Pro", icon: <Crown className="footer-pro-crown" size={14} /> },
 ];
 const SOCIAL = [
     { href: "https://discord.gg/EvugGkSNeN", label: "Discord", icon: <Svg d={DISCORD} /> },

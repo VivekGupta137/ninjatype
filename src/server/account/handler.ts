@@ -124,7 +124,7 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
         if (plan !== "monthly" && plan !== "yearly") return json({ error: "Unknown plan" }, 400);
         const entitlement = await getEntitlement(client, env, session.user);
         if (entitlement.source === "dodo" && entitlement.pro) return json({ error: "Already subscribed" }, 409);
-        return json({ url: await createCheckout(env, session.user, plan as Plan, `${origin}/pro/`) });
+        return json({ url: await createCheckout(env, session.user, plan as Plan, `${origin}/pro/`, entitlement.trialEligible) });
     }
     if (isTeacherPath(pathname) && client) {
         const session = await sessionFor(auth, request);
@@ -137,7 +137,7 @@ export async function handle(request: Request, env: Env, auth: ReturnType<typeof
         if (!session) return json({ user: null, pro: false });
         const user = toSessionUser(env, session.user);
         // Entitlement is server-side only: subscription rows, or PRO_GRANT_EMAILS.
-        const ent = client ? await getEntitlement(client, env, session.user) : { pro: false, proUntil: null, source: null };
+        const ent = client ? await getEntitlement(client, env, session.user) : { pro: false, proUntil: null, source: null, trial: false, renews: false, trialEligible: true };
         let advertiser = null;
         if (client) {
             try { advertiser = await advertiserSummary(client, session.user.id); }

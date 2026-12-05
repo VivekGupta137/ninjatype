@@ -86,3 +86,14 @@
     .pro-comparison td { display: grid; gap: .2rem; padding-block-start: .25rem; }
     .pro-comparison td::before { content: attr(data-label); color: var(--sub-text-color); font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 }
+
+/* Free trial: chip + charge-date note on each plan card, and the three-step timeline under the plans. */
+.pro-trial-chip.pro-trial-chip { justify-self: start; align-self: flex-start; width: fit-content; margin-block-end: .5rem; gap: .25rem; }
+.pro-trial-note { margin: .4rem 0 0; color: var(--sub-text-color); font-size: .82rem; line-height: 1.5; }
+.pro-trial-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.pro-trial-steps li { display: flex; gap: .6rem; align-items: flex-start; color: var(--sub-text-color); font-size: .85rem; line-height: 1.55; }
+.pro-trial-steps li > svg { flex: none; margin-top: .2em; color: var(--main-color); }
+.pro-trial-steps strong { display: block; color: var(--text-color); font-weight: 600; }
+@media (max-width: 700px) {
+    .pro-trial-steps { grid-template-columns: minmax(0, 1fr); }
+}

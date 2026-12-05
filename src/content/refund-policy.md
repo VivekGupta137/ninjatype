@@ -1,6 +1,6 @@
 ---
 title: "Refund Policy"
-updatedDate: "2026-11-28"
+updatedDate: "2026-12-05"
 ---
 
 This policy explains when a payment for a NinjaType Pro subscription is refunded and how to ask for one. It is part of the [Terms of Service](/terms-of-service/). NinjaType is maintained by Vivek Gupta. Questions can be sent to [vivekgupta@ninjatype.com](mailto:vivekgupta@ninjatype.com).
@@ -18,7 +18,7 @@ Typing tests, lessons, and races are free, so there is nothing to refund for the
 
 ## How Pro is billed
 
-Pro is a subscription sold as a monthly or a yearly plan. Prices are shown in US dollars on the [Pro page](/pro/) before you pay, and any applicable tax is shown at checkout. There is no free trial. The plan renews automatically at the end of each period until you cancel.
+Pro is a subscription sold as a monthly or a yearly plan. Prices are shown in US dollars on the [Pro page](/pro/) before you pay, and any applicable tax is shown at checkout. A first Pro subscription starts with a 7-day free trial: nothing is charged during the trial, and cancelling before it ends means you are never charged. The plan renews automatically at the end of each period until you cancel.
 
 Checkout, billing, and refunds are handled by Dodo Payments, which sells the subscription as the merchant of record. Its name can appear on your card or bank statement and on your receipt.
 
@@ -32,7 +32,7 @@ Deleting your NinjaType account does not cancel a subscription by itself. Cancel
 
 ## When a refund is due
 
-- **First payment.** If you subscribe to Pro and it is not for you, ask within 7 days of the charge and the payment is refunded in full. This applies once per person, to the first payment for Pro.
+- **First payment.** If you subscribe to Pro and it is not for you, ask within 7 days of the charge (for a subscription that started with a free trial, the first charge is the one taken when the trial ends) and the payment is refunded in full. This applies once per person, to the first payment for Pro.
 - **Yearly renewal.** If a yearly plan renews and you did not want another year, ask within 7 days of the renewal charge and that payment is refunded in full.
 - **Duplicate or mistaken charges.** If you were charged twice for the same period, charged after a cancellation had taken effect, or charged an amount different from the price shown at checkout, the incorrect charge is refunded.
 - **Pro did not turn on.** If you paid and Pro could not be activated on your account, and the problem cannot be fixed within a reasonable time after you report it, the payment is refunded.

@@ -227,6 +227,18 @@ body[data-kb-typing-state="1"] .help-trigger--floating { visibility: hidden; }
 .site-footer .text-link--muted.text-link { min-height: 2rem; }
 body[data-kb-typing-state="1"][data-kb-state="2"] .site-footer { display: none; }
 .sponsor-heart { color: var(--error-color); }
+/* Footer Pro link: warning-toned crown that lifts and tilts briefly every few seconds (static under reduced motion). */
+.footer-pro-crown { color: var(--warning); transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes footer-pro-crown {
+    0%, 12%, 100% { transform: translateY(0) rotate(0) scale(1); filter: none; }
+    3% { transform: translateY(-2px) rotate(-12deg) scale(1.15); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--warning) 70%, transparent)); }
+    6% { transform: translateY(-2px) rotate(10deg) scale(1.15); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--warning) 70%, transparent)); }
+    9% { transform: translateY(0) rotate(-4deg) scale(1.05); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .footer-pro-crown { animation: footer-pro-crown 6s ease-in-out infinite; }
+    .site-footer a:hover .footer-pro-crown, .site-footer a:focus-visible .footer-pro-crown { animation-duration: 1.2s; }
+}
 @media (max-width: 640px) { .site-footer-row { justify-content: flex-start; } .site-footer-links { justify-content: flex-start; gap: 0 .9rem; } }
 
 /* ── Practice details popover ─────────────────────────────────────────── */

@@ -1,6 +1,6 @@
 ---
 title: "Terms of Service"
-updatedDate: "2026-12-03"
+updatedDate: "2026-12-05"
 ---
 
 These Terms of Service, also referred to as Terms and Conditions, cover your use of NinjaType's website, typing tools, multiplayer features, optional accounts, the NinjaType Pro subscription, guides, and Web Stories. NinjaType is maintained by Vivek Gupta. Questions about these terms can be sent to [vivekgupta@ninjatype.com](mailto:vivekgupta@ninjatype.com).
@@ -31,7 +31,9 @@ NinjaType may suspend or close an account when reasonably needed to address chea
 
 NinjaType Pro is an optional paid subscription for a signed-in account. The features included at the time of purchase are listed on the [Pro page](/pro/); they currently include access to the full retained practice history, adaptive daily training, a weekly review, and custom colour themes. Pro is for personal use and applies to the account that bought it. It cannot be transferred to another account.
 
-**Plans and price.** Pro is sold as a monthly or a yearly plan. The price is shown in US dollars on the Pro page before you pay, and any applicable tax is added at checkout. There is no free trial.
+**Plans and price.** Pro is sold as a monthly or a yearly plan. The price is shown in US dollars on the Pro page before you pay, and any applicable tax is added at checkout.
+
+**Free trial.** A first Pro subscription on an account, monthly or yearly, starts with a 7-day free trial. Checkout asks for a payment method but takes no payment. Pro is unlocked during the trial, and the first payment for the chosen plan is taken when the trial ends unless you cancel before then. Cancelling during the trial means you are not charged, and Pro stays on until the trial ends. The trial is offered once per account and once per person; a later subscription is billed from the day you subscribe.
 
 **Payment.** Checkout, billing, and invoices are handled by Dodo Payments, which sells the subscription as the merchant of record. Its terms and privacy policy apply to the payment, and its name can appear on your statement. NinjaType does not receive or store your card details.
 
@@ -41,7 +43,7 @@ NinjaType Pro is an optional paid subscription for a signed-in account. The feat
 
 **Failed payments.** If a renewal payment fails or the subscription is put on hold, Pro can end before a new payment succeeds.
 
-**Refunds.** Refunds are covered by the [Refund Policy](/refund-policy/). In short, a first payment and a yearly renewal are refunded on request within 7 days of the charge, and other payments are not refunded except where that policy or applicable law says otherwise.
+**Refunds.** Refunds are covered by the [Refund Policy](/refund-policy/). In short, a first payment (including the first payment after a free trial) and a yearly renewal are refunded on request within 7 days of the charge, and other payments are not refunded except where that policy or applicable law says otherwise.
 
 **When Pro ends.** Paid features stop working when Pro ends. Practice history already saved on your devices stays there and the free tools keep working. Custom themes can no longer be applied. With sync enabled and email verified, the account can still upload new results and download the free history window.
 

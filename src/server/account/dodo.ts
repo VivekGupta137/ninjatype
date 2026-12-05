@@ -31,14 +31,19 @@ export async function dodo(env: Env, path: string, body?: unknown): Promise<Reco
 
 export const billingConfigured = (env: Env) => !!(env.DODO_PAYMENTS_API_KEY && env.DODO_PRODUCT_MONTHLY && env.DODO_PRODUCT_YEARLY);
 
-/** Creates a single-use checkout session; `metadata.user_id` ties the subscription webhooks back to the account. */
-export async function createCheckout(env: Env, user: { id: string; email: string; name?: string | null }, plan: Plan, returnUrl: string): Promise<string> {
+/**
+ * Creates a single-use checkout session; `metadata.user_id` ties the subscription webhooks back to the account.
+ * The free trial is configured on the products in the Dodo dashboard. It is for a first subscription only, so a
+ * returning subscriber (`trialEligible: false`) gets `trial_period_days: 0`, which overrides the product's trial.
+ */
+export async function createCheckout(env: Env, user: { id: string; email: string; name?: string | null }, plan: Plan, returnUrl: string, trialEligible = true): Promise<string> {
     const product_id = plan === "yearly" ? env.DODO_PRODUCT_YEARLY : env.DODO_PRODUCT_MONTHLY;
     const session = await dodo(env, "/checkouts", {
         product_cart: [{ product_id, quantity: 1 }],
         customer: { email: user.email, name: user.name || user.email },
         return_url: returnUrl,
         metadata: { user_id: user.id },
+        ...(trialEligible ? {} : { subscription_data: { trial_period_days: 0 } }),
     });
     if (typeof session.checkout_url !== "string") throw new Error("Dodo returned no checkout_url");
     return session.checkout_url;
@@ -56,7 +61,20 @@ export async function customerIdFor(client: Client, userId: string): Promise<str
     return (rs.rows[0]?.provider_customer_id as string | undefined) ?? null;
 }
 
-export interface DodoEvent { type?: string; timestamp?: string; data?: { subscription_id?: string; customer?: { customer_id?: string }; customer_id?: string; status?: string; metadata?: { user_id?: string; kind?: string } | null; next_billing_date?: string | null; current_period_end?: string | null; expires_at?: string | null; past_due_ends_at?: string | null; cancelled_at?: string | null } }
+export interface DodoEvent { type?: string; timestamp?: string; data?: { subscription_id?: string; customer?: { customer_id?: string }; customer_id?: string; status?: string; metadata?: { user_id?: string; kind?: string } | null; next_billing_date?: string | null; current_period_end?: string | null; expires_at?: string | null; past_due_ends_at?: string | null; cancelled_at?: string | null; created_at?: string | null; trial_period_days?: number | null; cancel_at_next_billing_date?: boolean | null } }
+
+const DAY = 86_400_000;
+
+/**
+ * Dodo has no "trialing" status: a trial subscription is `active` with its first billing date at the end of the trial.
+ * It is still in the trial while that first billing date (created_at + trial days, a day of slack) is in the future.
+ */
+export function inTrial(data: NonNullable<DodoEvent["data"]>, periodEnd: number | null, now = Date.now()): boolean {
+    const days = Number(data.trial_period_days ?? 0);
+    const start = Date.parse(data.created_at ?? "");
+    if (!(days > 0) || !start || !periodEnd || periodEnd <= now) return false;
+    return periodEnd <= start + (days + 1) * DAY;
+}
 
 /** Applies a Dodo `subscription.*` event. `webhookId` dedupes retries; the envelope timestamp drops out-of-order events. */
 export async function applyDodoEvent(client: Client, webhookId: string, event: DodoEvent, now = Date.now()): Promise<"applied" | "duplicate" | "ignored" | "stale"> {
@@ -80,14 +98,19 @@ export async function applyDodoEvent(client: Client, webhookId: string, event: D
     const status = data.status ?? event.type.slice("subscription.".length);
     const periodEnd = Date.parse(data.next_billing_date ?? data.current_period_end ?? data.expires_at ?? "") || null;
     let end: number | null;
-    if (status === "active" || status === "renewed" || status === "plan_changed" || status === "unpaused") end = periodEnd;
+    const live = status === "active" || status === "renewed" || status === "plan_changed" || status === "unpaused";
+    if (live) end = periodEnd;
     else if (status === "cancelled") end = periodEnd && periodEnd > now ? periodEnd : now;
     else if (event.type === "subscription.past_due") end = Date.parse(data.past_due_ends_at ?? "") || periodEnd;
     else end = now;
+    // Stored status drives the /pro/ copy: trial vs paid, and whether it charges again at `period_end`.
+    const ending = status === "cancelled" || (live && data.cancel_at_next_billing_date === true);
+    const trial = (live || status === "cancelled") && inTrial(data, end, now);
+    const stored = trial ? (ending ? "trial_cancelled" : "trialing") : live && ending ? "cancelling" : status;
     await client.execute({
         sql: `insert into entitlement (user_id, source, status, trial_used, period_end, provider_customer_id, provider_subscription_id, event_at, updated_at) values (?, 'dodo', ?, 1, ?, ?, ?, ?, ?)
               on conflict (user_id) do update set source = 'dodo', status = excluded.status, trial_used = 1, period_end = excluded.period_end, provider_customer_id = coalesce(excluded.provider_customer_id, provider_customer_id), provider_subscription_id = excluded.provider_subscription_id, event_at = excluded.event_at, updated_at = excluded.updated_at`,
-        args: [userId, status, end, customerId, subId, at, now],
+        args: [userId, stored, end, customerId, subId, at, now],
     });
     return "applied";
 }

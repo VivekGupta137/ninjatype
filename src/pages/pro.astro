@@ -4,7 +4,7 @@ import Header from "@/components/Header.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import ProPanel from "@/components/account/ProPanel";
 import ProFeatures from "@/components/account/ProFeatures";
-import { PRO_PRICE } from "@/components/account/proContent";
+import { PRO_PRICE, PRO_TRIAL_DAYS } from "@/components/account/proContent";
 import PageHeader from "@/components/ui/PageHeader";
 import { FaqList } from "@/components/ui/Faq";
 import { Card, Chip } from "@heroui/react";
@@ -28,6 +28,7 @@ const comparison = [
 ];
 const faqs = [
     { question: "What stays free?", answer: "Typing tests, finger lessons and races stay free. A free account unlocks later lessons and the last two weeks of practice history. With a verified email, you can also turn on sync. Pro opens the full retained history and adds coaching, custom themes and adaptive training." },
+    { question: "How does the free trial work?", answer: `Your first Pro subscription, monthly or yearly, starts with ${PRO_TRIAL_DAYS} days free. Checkout asks for a card but charges nothing. Pro unlocks straight away, and the first payment is taken when the trial ends. Cancel before then from Manage billing and you are never charged. The trial is for a first subscription only.` },
     { question: "What happens if I cancel?", answer: "You keep Pro until the end of the period you paid for. After that your account goes back to the free plan. Your saved results stay on your devices, and previously backed-up Pro results stay in the cloud. The free history view shows the last two weeks." },
     { question: "Can I get a refund?", answer: "Yes. A first payment, or a yearly renewal, is refunded in full if you email us within 7 days of the charge. Monthly renewals are not refunded. The refund policy linked below the plans has the details." },
     { question: "How do I cancel or change my card?", answer: "Open this page while signed in and choose Manage billing. It opens a secure portal from our payment provider, Dodo Payments." },
@@ -90,9 +91,9 @@ const faqs = [
             <section aria-labelledby="pro-closing">
                 <Card className="pro-closing"><Card.Content className="pro-closing-body">
                 <h2 id="pro-closing">Ready when you are</h2>
-                <p class="pro-lede">Yearly is ${PRO_PRICE.yearly} a year, monthly is ${PRO_PRICE.monthly} a month. Cancel any time; the free app keeps working either way.</p>
+                <p class="pro-lede">Try either plan free for {PRO_TRIAL_DAYS} days. After that, yearly is ${PRO_PRICE.yearly} a year and monthly is ${PRO_PRICE.monthly} a month. Cancel any time; the free app keeps working either way.</p>
                 <div class="pro-closing-actions">
-                    <KeyLink href="#pro-plans" variant="primary">Choose a plan</KeyLink>
+                    <KeyLink href="#pro-plans" variant="primary">Start your free trial</KeyLink>
                     <KeyLink href="/" variant="ghost">Keep typing for free</KeyLink>
                 </div>
                 </Card.Content></Card>
