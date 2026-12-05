@@ -5,6 +5,7 @@
  * Each CSS file holds both modes. The native palette comes first (build-time readers such as the share-card palette
  * loader take the first match) and also applies to a bare `:root`, so the page is styled before the mode is resolved.
  */
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { THEME } from "../src/constants/themes";
 import { THEME_PALETTES, type ThemeMode, type ThemePalette } from "../src/constants/themePalettes";
@@ -24,6 +25,13 @@ export function themeCss(key: keyof typeof THEME): string {
         + block(`:root[data-theme="${other}"]`, t[other]);
 }
 
+/** Short content hash of all generated theme CSS; changes whenever any palette changes. */
+export function themeCssVersion(): string {
+    const hash = createHash("sha256");
+    for (const k of Object.keys(THEME) as (keyof typeof THEME)[]) hash.update(themeCss(k));
+    return hash.digest("hex").slice(0, 10);
+}
+
 export function swatchesTs(): string {
     const pick = (c: ThemePalette) => `{ bg: "${c.bg}", surface: "${c.altBg}", text: "${c.text}", main: "${c.main}" }`;
     const rows = (Object.keys(THEME) as (keyof typeof THEME)[]).map(k => {
@@ -40,6 +48,9 @@ export interface ThemeSwatch { bg: string; surface: string; text: string; main: 
 export const THEME_SWATCHES: Record<ThemeKey, { native: ThemeMode; dark: ThemeSwatch; light: ThemeSwatch }> = {
 ${rows.join("\n")}
 };
+
+/** Hash of every public/themes/*.css file. Appended as \`?v=\` so browsers fetch new theme CSS after a deploy (they cache /themes/* for a week). */
+export const THEME_CSS_VERSION = "${themeCssVersion()}";
 `;
 }
 

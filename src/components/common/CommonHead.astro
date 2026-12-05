@@ -1,11 +1,11 @@
 ---
 import "../../styles/fonts.css";
-import { THEME, PRO_THEME_KEYS } from "@/constants/themes";
+import { THEME, PRO_THEME_KEYS, themeHref } from "@/constants/themes";
 import { THEME_SWATCHES } from "@/constants/themeSwatches";
 import { COLOR_MODE_KEY } from "@/lib/colorMode";
 // Data for the pre-paint script: theme paths, native modes and Pro-only keys.
 const themeBoot = {
-    paths: Object.fromEntries(Object.entries(THEME).map(([k, t]) => [k, t.path])),
+    paths: Object.fromEntries(Object.entries(THEME).map(([k, t]) => [k, themeHref(t.path)])),
     light: Object.entries(THEME_SWATCHES).filter(([, t]) => t.native === "light").map(([k]) => k),
     pro: PRO_THEME_KEYS,
     modeKey: COLOR_MODE_KEY,
@@ -32,7 +32,7 @@ const themeBoot = {
 
 
 <!-- Theme -->
-<link rel="stylesheet" as="style" id="currentTheme" href="/themes/amoled.css" />
+<link rel="stylesheet" as="style" id="currentTheme" href={themeHref(THEME.amoled.path)} />
 <!-- Before paint: load the saved theme and set data-theme (light/dark) so there is no flash. The module script below
      keeps both in sync afterwards (src/lib/colorMode.ts has the same resolution rules). -->
 <script is:inline define:vars={{ themeBoot }}>
@@ -81,7 +81,7 @@ const themeBoot = {
         // While the account loads, trust the cached Pro flag (as the pre-paint script does) so Pro themes don't flicker.
         const pro = account.status === "loading" ? cachedPro() : account.status === "in" && account.pro;
         const key = preview ?? availableTheme($config.get().theme, pro);
-        const href = THEME[key]?.path ?? THEME.amoled.path;
+        const href = themeHref(THEME[key]?.path ?? THEME.amoled.path);
         const stylesheet = target.querySelector("#currentTheme");
         if (stylesheet?.getAttribute("href") !== href) {
             stylesheet?.setAttribute("href", href);

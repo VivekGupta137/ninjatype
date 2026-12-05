@@ -143,9 +143,23 @@ export default defineConfig({
                 ],
                 manifest: false, // Use existing manifest.json
                 workbox: {
-                    navigateFallbackDenylist: [/^\/api\//, /\/share\/?\?(?:[^#]*&)?type=png(?:&|$)/],
-                    globPatterns: ["**/*.{js,css,html,png,jpg,svg,woff2}"],
+                    // Pages are not precached: a precached page kept serving the previous deploy's HTML (and so its
+                    // old /_astro/*.css) until the new worker took over. Pages load network-first and fall back to the
+                    // last copy offline; hashed assets stay precached.
+                    navigateFallback: null,
+                    globPatterns: ["**/*.{js,css,png,jpg,svg,woff2}"],
+                    // Theme CSS is requested as /themes/x.css?v=<hash> (themeHref); match the precached file without the version.
+                    ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^v$/],
                     runtimeCaching: [
+                        {
+                            urlPattern: ({ request, url }) => request.mode === "navigate" && !url.pathname.startsWith("/api/"),
+                            handler: "NetworkFirst",
+                            options: {
+                                cacheName: "pages",
+                                networkTimeoutSeconds: 4,
+                                expiration: { maxEntries: 60 },
+                            },
+                        },
                         {
                             urlPattern: /^https:\/\/fonts\.googleapis\.com/,
                             handler: "CacheFirst",

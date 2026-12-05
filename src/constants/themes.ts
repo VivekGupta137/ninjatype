@@ -1,4 +1,5 @@
 import { FEATURES } from "@/lib/entitlements";
+import { THEME_CSS_VERSION } from "@/constants/themeSwatches";
 
 export const THEME = {
     amoled: {
@@ -128,3 +129,6 @@ export const isProTheme = (key: ThemeKey): boolean => PRO_THEME_KEYS.includes(ke
 export function availableTheme(key: ThemeKey, pro: boolean): ThemeKey {
     return (key === "violetDusk" && !FEATURES.themes.enabled) || (isProTheme(key) && !pro) ? "amoled" : key;
 }
+
+/** Stylesheet URL for a theme: the file path plus a content version, so a deploy with new colours bypasses the week-long browser cache. */
+export const themeHref = (path: string) => `${path}?v=${THEME_CSS_VERSION}`;

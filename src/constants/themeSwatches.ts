@@ -26,3 +26,6 @@ export const THEME_SWATCHES: Record<ThemeKey, { native: ThemeMode; dark: ThemeSw
     latteLinen: { native: "light", dark: { bg: "#1f1813", surface: "#2d231c", text: "#f6ece0", main: "#e0a37c" }, light: { bg: "#f6f0e6", surface: "#fdf9f3", text: "#33261d", main: "#8a4b2a" } },
     violetDusk: { native: "dark", dark: { bg: "#1b1428", surface: "#30223f", text: "#f4ecff", main: "#d4a9ff" }, light: { bg: "#f0ebf7", surface: "#fcfaff", text: "#22173a", main: "#7339b8" } },
 };
+
+/** Hash of every public/themes/*.css file. Appended as `?v=` so browsers fetch new theme CSS after a deploy (they cache /themes/* for a week). */
+export const THEME_CSS_VERSION = "6e884746a4";

@@ -1,4 +1,4 @@
-import { THEME } from "@/constants/themes";
+import { THEME, themeHref } from "@/constants/themes";
 import { $config } from "@/store/config";
 import { useStore } from "@nanostores/react";
 import { useEffect, useState } from "react";
@@ -9,7 +9,7 @@ const ThemeWatcher = () => {
 
     useEffect(()=>{
         setTheme(localTheme);
-        document.querySelector("#currentTheme")?.setAttribute("href", THEME[localTheme].path);
+        document.querySelector("#currentTheme")?.setAttribute("href", themeHref(THEME[localTheme].path));
     }, [localTheme]);
     return ( <div></div> );
 }

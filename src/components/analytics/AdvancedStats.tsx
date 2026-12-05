@@ -10,7 +10,8 @@ import HandsChart from "./HandsChart";
 import ProLock from "@/components/ui/ProLock";
 import ProNudge from "@/components/ui/ProNudge";
 import { $bigramTotals } from "@/store/bigramAnalytics";
-import { rankBigrams, type BigramTotals } from "@/lib/bigramStats";
+import { type BigramTotals } from "@/lib/bigramStats";
+import KeyPairs from "./KeyPairs";
 import { FEATURES } from "@/lib/entitlements";
 import "@/styles/results.css";
 
@@ -85,22 +86,12 @@ export function AdvancedStatsView({ view, locale = "en", id, nudge = false }: { 
                 </Card>
                 </ProLock>
             )}
-            {FEATURES.advancedStats.enabled && view.bigrams && Object.keys(view.bigrams).length > 0 && <ProLock feature="advancedStats" locale={locale} title={tr(locale, "Find the key pairs that slow you down", "Finde die Tastenpaare, die dich bremsen")} preview={<KeyPairs totals={samplePairs} locale={locale} />}>
-                <KeyPairs totals={view.bigrams} locale={locale} />
+            {FEATURES.advancedStats.enabled && view.bigrams && Object.keys(view.bigrams).length > 0 && <ProLock feature="advancedStats" locale={locale} title={tr(locale, "Find the key pairs that slow you down", "Finde die Tastenpaare, die dich bremsen")} preview={<KeyPairs totals={samplePairs} locale={locale} info={keyPairsInfo(locale)} />}>
+                <KeyPairs totals={view.bigrams} locale={locale} info={keyPairsInfo(locale)} />
             </ProLock>}
             {nudge && <ProNudge feature="advancedStats" locale={locale}>{tr(locale, "Your detailed stats are saved as you practise.", "Deine Detailstatistiken werden beim Üben gespeichert.")}</ProNudge>}
         </section>
     );
 }
 
-function KeyPairs({ totals, locale }: { totals: BigramTotals; locale: LearnLocale }) {
-    const { slow, errors } = rankBigrams(totals);
-    return <Card>
-        <Card.Header><div className="res-card-head"><Card.Title>{tr(locale, "Key pairs", "Tastenpaare")}</Card.Title>{about(locale, tr(locale, "Key pairs", "Tastenpaare"), "Two keys typed one after the other, such as “th”. Slowest pairs have the longest average delay between the two keys; most errors are the pairs you mistype most often. Practise these pairs in words to smooth out your typing.", "Zwei direkt nacheinander getippte Tasten, etwa „ch“. Die langsamsten Paare haben die längste Pause zwischen beiden Tasten, bei den häufigsten Fehlern vertippst du dich am öftesten. Übe diese Paare in Wörtern, um flüssiger zu tippen.")}</div><Card.Description>{tr(locale, "Two consecutive keys, ranked by delay or error rate.", "Zwei aufeinanderfolgende Tasten, sortiert nach Verzögerung oder Fehlerrate.")}</Card.Description></Card.Header>
-        <Card.Content className="res-pair">
-            {slow.length > 0 && <div><strong>{tr(locale, "Slowest pairs", "Langsamste Paare")}</strong><ul>{slow.map(row => <li key={row.pair}><kbd>{row.pair}</kbd> · {Math.round(row.avgMs!)} ms</li>)}</ul></div>}
-            {errors.length > 0 && <div><strong>{tr(locale, "Most errors", "Häufigste Fehler")}</strong><ul>{errors.map(row => <li key={row.pair}><kbd>{row.pair}</kbd> · {Math.round(row.errorRate)}%</li>)}</ul></div>}
-            {!slow.length && !errors.length && <p>{tr(locale, "Keep practising to collect enough samples.", "Übe weiter, um genügend Daten zu sammeln.")}</p>}
-        </Card.Content>
-    </Card>;
-}
+const keyPairsInfo = (locale: LearnLocale) => about(locale, tr(locale, "Key pairs", "Tastenpaare"), "Two keys typed one after the other, such as “th”. Slowest pairs have the longest average delay between the two keys; most errors are the pairs you mistype most often. Practise these pairs in words to smooth out your typing.", "Zwei direkt nacheinander getippte Tasten, etwa „ch“. Die langsamsten Paare haben die längste Pause zwischen beiden Tasten, bei den häufigsten Fehlern vertippst du dich am öftesten. Übe diese Paare in Wörtern, um flüssiger zu tippen.");
