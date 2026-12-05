@@ -63,7 +63,7 @@ const themeBoot = {
 <script>
     import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
     import { $config } from "@/store/config";
-    import { THEME, availableTheme } from "@/constants/themes";
+    import { THEME, availableTheme, themeHref } from "@/constants/themes";
     import { $account } from "@/store/account";
     import { $activeCustomId, $customThemes, activeCustomTheme, applyCustomTheme, cachedPro } from "@/store/customThemes";
     import { $themePreview } from "@/store/themePreview";
